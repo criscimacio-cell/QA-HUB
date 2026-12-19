@@ -10,6 +10,7 @@ import httpx
 from fastapi import FastAPI
 
 from app import APP_VERSION
+from app.api import health as health_api
 from app.api import settings as settings_api
 from app.config import Config, load_config
 from app.db import init_database
@@ -48,6 +49,7 @@ def create_app(
     app.state.config = config
     app.state.ollama_transport = ollama_transport
     install_error_handlers(app)
+    app.include_router(health_api.router)
     app.include_router(settings_api.router)
     app.add_middleware(
         LocalOnlyMiddleware,
