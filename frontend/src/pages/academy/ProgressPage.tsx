@@ -20,7 +20,7 @@ export default function ProgressPage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-semibold">Progress</h1>
+      <h1>Progress</h1>
       {error && <Notice tone="error">{error}</Notice>}
       {!p && !error && <p>Loading progress…</p>}
       {p && (

@@ -2,22 +2,108 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/*
+ * Design tokens. A quiet, paper-and-ink look on purpose: warm neutrals, one deep green accent,
+ * hairline rules instead of shadows, small radii, a serif only for page titles. No gradients,
+ * glass effects or glow. Fonts are bundled (the CSP allows no outside font hosts).
+ *
+ * The slate scale is replaced with warm neutrals so every existing slate-* class follows.
+ * Contrast (WCAG AA) was checked for text pairs: slate-600 on slate-50 ≈ 6.9:1,
+ * slate-300 on slate-950 ≈ 11:1, white on accent-700 ≈ 8.4:1, accent-300 on slate-950 ≈ 8:1.
+ */
 @theme {
-  --color-accent-50: #f0fdfa;
-  --color-accent-100: #ccfbf1;
-  --color-accent-600: #0d9488;
-  --color-accent-700: #0f766e;
-  --color-accent-800: #115e59;
-  --color-accent-300: #5eead4;
-  --color-accent-200: #99f6e4;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
+  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+
+  --color-slate-50: #f7f6f2;
+  --color-slate-100: #efede7;
+  --color-slate-200: #e2dfd7;
+  --color-slate-300: #cdc8bd;
+  --color-slate-400: #a39c90;
+  --color-slate-500: #7a7469;
+  --color-slate-600: #5a554c;
+  --color-slate-700: #433f38;
+  --color-slate-800: #2c2a25;
+  --color-slate-900: #1c1b18;
+  --color-slate-950: #121110;
+
+  --color-accent-50: #eef5f0;
+  --color-accent-100: #d6e8dc;
+  --color-accent-200: #acd0b9;
+  --color-accent-300: #84b996;
+  --color-accent-600: #2d6b4c;
+  --color-accent-700: #22573d;
+  --color-accent-800: #1a4430;
+
+  --radius-sm: 0.1875rem;
+  --radius: 0.3125rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
 }
 
 html {
-  @apply bg-slate-50 text-slate-900;
+  @apply bg-slate-50 font-sans text-slate-900 antialiased;
+  font-size: 15px;
+  font-feature-settings: 'ss02';
 }
 html.dark {
   @apply bg-slate-950 text-slate-100;
   color-scheme: dark;
+}
+
+@layer base {
+  /* Page titles: the one serif element. */
+  main h1 {
+    @apply font-serif text-[1.875rem] leading-tight font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50;
+    font-variation-settings: 'opsz' 40;
+  }
+  main h2 {
+    @apply tracking-[-0.005em];
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Quiet underlines: still visible (links must not rely on colour alone), never heavy. */
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  }
+  a:hover {
+    text-decoration-color: currentColor;
+  }
+  th {
+    @apply text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-300;
+  }
+  code,
+  pre,
+  kbd {
+    @apply font-mono;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: var(--color-accent-700);
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='file']),
+  textarea,
+  select {
+    @apply transition-colors duration-100;
+  }
+  input:not([type='checkbox']):not([type='radio']):not([type='file']):hover,
+  textarea:hover,
+  select:hover {
+    @apply border-slate-500;
+  }
+  ::selection {
+    @apply bg-accent-200 text-slate-900;
+  }
+  input[type='file'] {
+    @apply text-sm;
+  }
+  input[type='file']::file-selector-button {
+    @apply mr-3 cursor-pointer rounded border border-slate-400 bg-white px-3 py-1.5 text-sm font-medium text-slate-900 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800;
+  }
 }
 
 /* Visible focus ring everywhere (AC12). */
@@ -29,9 +115,13 @@ html.dark :focus-visible {
   outline-color: var(--color-accent-300);
 }
 
+@layer components {
 /* Lesson text rendered from Markdown (no typography plugin: kept small on purpose). */
+.lesson-body {
+  @apply max-w-[68ch] text-[1.0625rem] leading-relaxed;
+}
 .lesson-body h2 {
-  @apply mt-8 mb-2 text-xl font-semibold;
+  @apply mt-10 mb-3 border-t border-slate-200 pt-6 font-serif text-[1.375rem] font-semibold dark:border-slate-800;
 }
 .lesson-body p,
 .lesson-body ul,
@@ -64,4 +154,5 @@ html.dark :focus-visible {
 }
 .lesson-body th {
   @apply bg-slate-100 dark:bg-slate-800;
+}
 }

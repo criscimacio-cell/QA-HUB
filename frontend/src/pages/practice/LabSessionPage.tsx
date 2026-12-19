@@ -56,7 +56,7 @@ export default function LabSessionPage() {
           ← {s.lab.title} lab
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">{s.lab.title} lab</h1>
+      <h1>{s.lab.title} lab</h1>
       <p>
         {s.mode === 'guided' ? 'Guided' : 'Independent'} session. {s.lab.objective}
       </p>

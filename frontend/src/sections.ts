@@ -5,17 +5,19 @@ export interface Section {
   label: string
   purpose: string
   phase?: number
+  /** Sidebar group heading shown above the first section of each group. */
+  group?: 'Work' | 'Learn'
 }
 
 export const SECTIONS: Section[] = [
   { path: '/', label: 'Dashboard', purpose: 'Status of the app and quick links.' },
-  { path: '/academy', label: 'Academy', purpose: 'Lessons that teach QA step by step, in plain English.' },
-  { path: '/practice', label: 'Practice', purpose: 'Hands-on labs with fictional data and known defects to find.' },
-  { path: '/tickets', label: 'Tickets', purpose: 'Turn rough notes into clear defect tickets, tasks and comments.' },
-  { path: '/test-cases', label: 'Test Cases', purpose: 'Draft test cases from requirements and flag unclear rules.' },
-  { path: '/mentor', label: 'Mentor', purpose: 'Ask questions about a lesson and get explanations from the local AI.' },
-  { path: '/toolbox', label: 'Toolbox', purpose: 'Everyday QA utilities such as JSON formatting and test data.' },
-  { path: '/knowledge', label: 'Knowledge', purpose: 'Your notes and documents, searchable on this computer.' },
-  { path: '/progress', label: 'Progress', purpose: 'Which lessons you have passed, based on quiz results.' },
+  { path: '/tickets', label: 'Tickets', purpose: 'Turn rough notes into clear defect tickets, tasks and comments.', group: 'Work' },
+  { path: '/test-cases', label: 'Test Cases', purpose: 'Draft test cases from requirements and flag unclear rules.', group: 'Work' },
+  { path: '/knowledge', label: 'Knowledge', purpose: 'Your notes and documents, searchable on this computer.', group: 'Work' },
+  { path: '/toolbox', label: 'Toolbox', purpose: 'Everyday QA utilities such as JSON formatting and test data.', group: 'Work' },
+  { path: '/academy', label: 'Academy', purpose: 'Lessons that teach QA step by step, in plain English.', group: 'Learn' },
+  { path: '/practice', label: 'Practice', purpose: 'Hands-on labs with fictional data and known defects to find.', group: 'Learn' },
+  { path: '/mentor', label: 'Mentor', purpose: 'Ask questions about a lesson and get explanations from the local AI.', group: 'Learn' },
+  { path: '/progress', label: 'Progress', purpose: 'Which lessons you have passed, based on quiz results.', group: 'Learn' },
   { path: '/settings', label: 'Settings', purpose: 'Theme, local AI and backups.' },
 ]

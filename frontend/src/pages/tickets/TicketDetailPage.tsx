@@ -66,7 +66,7 @@ export default function TicketDetailPage() {
   if (error) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold">Ticket</h1>
+        <h1>Ticket</h1>
         <Notice tone="error">{error}</Notice>
         <Link to="/tickets" className="underline">
           Back to Tickets
@@ -83,7 +83,7 @@ export default function TicketDetailPage() {
           ← All tickets
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">{ticket.title}</h1>
+      <h1>{ticket.title}</h1>
       <p className="text-slate-700 dark:text-slate-200">
         {TICKET_TYPE_LABELS[ticket.ticket_type] ?? ticket.ticket_type} · version {ticket.current.version_no} · saved{' '}
         {formatDate(ticket.updated_at)}

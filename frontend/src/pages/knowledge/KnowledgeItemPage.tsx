@@ -59,7 +59,7 @@ export default function KnowledgeItemPage() {
       <Link to="/knowledge" className="text-accent-700 underline dark:text-accent-300">
         ← Knowledge
       </Link>
-      <h1 className="text-2xl font-semibold">{item.title}</h1>
+      <h1>{item.title}</h1>
       <p className="text-sm text-slate-600 dark:text-slate-300">
         {item.source_type === 'upload' ? 'Uploaded document' : 'Note'} · updated {formatDate(item.updated_at)}
       </p>

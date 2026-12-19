@@ -19,6 +19,7 @@ Recorded 2026-12-19 from the installed packages, updated after Phases 2–5 (loc
 | watchfiles | 1.3.0 | auto-reload in `scripts/dev.sh` | dev | MIT |
 | react, react-dom | 19.3.1 | UI | runtime (bundled) | MIT |
 | react-router | 8.5.5 | navigation | runtime (bundled) | MIT |
+| @fontsource/ibm-plex-sans, @fontsource/ibm-plex-mono, @fontsource-variable/source-serif-4 | 5.3.1 / 5.3.2 / 5.3.2 | bundled fonts (served from this computer; no font host) | runtime (bundled) | OFL-1.1 |
 | react-markdown, remark-gfm | 10.1.0 / 4.0.1 | lesson rendering, no raw HTML (Phase 3) | runtime (bundled) | MIT |
 | tailwindcss, @tailwindcss/vite | 4.3.5 | styling | build | MIT |
 | vite | 8.4.4 | build and dev server | build | MIT |

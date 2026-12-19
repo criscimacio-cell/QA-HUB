@@ -12,7 +12,7 @@ export default function TestCasesPage() {
   usePageTitle('Test Cases')
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-semibold">Test Cases</h1>
+      <h1>Test Cases</h1>
       <p>
         Paste a requirement. The app lists the testable statements, flags unclear words and gaps, and drafts cases you
         then review. Cases have no pass/fail column: this is for designing tests, not running them.

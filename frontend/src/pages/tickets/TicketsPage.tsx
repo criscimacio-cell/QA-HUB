@@ -25,7 +25,7 @@ export default function TicketsPage() {
   return (
     <div className="max-w-4xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">Tickets</h1>
+        <h1>Tickets</h1>
         <Link to="/tickets/templates" className="text-accent-700 underline dark:text-accent-300">
           Manage templates
         </Link>

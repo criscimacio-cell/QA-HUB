@@ -30,7 +30,7 @@ export default function LessonPage() {
   if (error) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold">Lesson</h1>
+        <h1>Lesson</h1>
         <Notice tone="error">{error}</Notice>
         <Link to="/academy" className="underline">
           Back to Academy
@@ -48,7 +48,7 @@ export default function LessonPage() {
           ← Academy
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">{lesson.title}</h1>
+      <h1>{lesson.title}</h1>
       <p className="flex flex-wrap items-center gap-2">
         {lesson.level} · about {lesson.minutes} minutes
         {lesson.mastered && <StatusBadge tone="good">Mastered</StatusBadge>}

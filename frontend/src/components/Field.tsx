@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react'
 
-const INPUT =
-  'mt-1 w-full rounded border border-slate-400 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-950'
+export const INPUT =
+  'mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] placeholder:text-slate-500 ' +
+  'aria-[invalid=true]:border-red-700 dark:border-slate-700 dark:bg-slate-950 dark:placeholder:text-slate-400'
 
 interface FieldProps {
   label: string
@@ -32,7 +33,7 @@ export function TextField({ label, value, onChange, multiline, rows = 3, help, e
   }
   return (
     <div>
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block text-sm font-medium text-slate-800 dark:text-slate-200">
         {label}
         {required && <span className="font-normal text-slate-600 dark:text-slate-300"> (required)</span>}
         {badge}
@@ -68,7 +69,7 @@ export function SelectField({ label, value, onChange, options, inline }: SelectP
   const id = useId()
   return (
     <div className={inline ? 'flex items-center gap-2' : ''}>
-      <label htmlFor={id} className={inline ? 'text-sm font-medium' : 'block font-medium'}>
+      <label htmlFor={id} className={inline ? 'text-sm font-medium' : 'block text-sm font-medium text-slate-800 dark:text-slate-200'}>
         {label}
       </label>
       <select
@@ -77,7 +78,7 @@ export function SelectField({ label, value, onChange, options, inline }: SelectP
         onChange={(e) => onChange(e.target.value)}
         className={
           (inline ? '' : 'mt-1 ') +
-          'rounded border border-slate-400 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-950'
+          'rounded-md border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] dark:border-slate-700 dark:bg-slate-950'
         }
       >
         {options.map((o) => (

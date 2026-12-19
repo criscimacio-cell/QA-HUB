@@ -60,7 +60,7 @@ export default function TemplatesPage() {
           ← Tickets
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">Ticket templates</h1>
+      <h1>Ticket templates</h1>
       <p>Built-in templates cannot be changed. Copy one to make your own version.</p>
       <p role="status">{message}</p>
       {error && <Notice tone="error">{error}</Notice>}

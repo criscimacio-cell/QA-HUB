@@ -33,7 +33,7 @@ export default function DictionaryPage() {
           ← Academy
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">QA dictionary</h1>
+      <h1>QA dictionary</h1>
       <p>Each word in plain English, an everyday example, the technical meaning, and a Taglish line.</p>
       {!reviewed && <Notice tone="warn">Draft: the owner has not reviewed these entries, including the Taglish lines.</Notice>}
       <TextField label="Search words" value={q} onChange={setQ} help="English or Taglish, e.g. regression or nasira" />

@@ -1,4 +1,10 @@
 # Changelog
+## App 0.2.1 — UI restyle (2026-12-19)
+- New visual design: warm paper-and-ink neutrals, one deep green accent, hairline borders instead of shadows, ink primary buttons, serif page titles (Source Serif 4), IBM Plex Sans and Mono. No gradients, glass effects or glow. Fonts are bundled (OFL-1.1); nothing loads from the internet.
+- Sidebar grouped into Work and Learn; sticky header with global search (press "/" to focus).
+- Dashboard: quick-start row, recent tickets, status and backups side by side.
+- Dates shown without seconds; quieter link underlines; status badges use a dot plus words.
+- All 210 backend, 76 frontend and 46 end-to-end tests pass, including axe-core in both themes. Fixed during the restyle: the logo link's accessible name did not match its visible text.
 ## App 0.2.0 — Phases 2–5 built in one go (2026-12-19)
 Built under the owner's override of the phase gate (AGENTS.md). Automated tests pass in the cloud session; owner checks pending, so no phase after 1 is closed (docs/PHASES2-5_EVIDENCE.md).
 - Phase 2: templates; Ticket Studio with template and local-AI drafts (guards remove invented steps/facts; fallback when AI is off or down); append-only versions; sensitive-data warning before save; plain/Markdown/Jira wiki output; PDF/Markdown/text export. Test Case Studio with rule-based requirement gaps and AI drafts; CSV/XLSX/PDF export.

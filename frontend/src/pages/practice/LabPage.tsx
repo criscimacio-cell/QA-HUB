@@ -39,7 +39,7 @@ export default function LabPage() {
           ← Practice
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">{lab.title} lab</h1>
+      <h1>{lab.title} lab</h1>
       <p>{lab.objective}</p>
       <Card title="The rules this system must follow">
         <ul className="list-disc space-y-1 pl-6">

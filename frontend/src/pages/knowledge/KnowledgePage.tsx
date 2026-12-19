@@ -24,7 +24,7 @@ export default function KnowledgePage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-semibold">Knowledge</h1>
+      <h1>Knowledge</h1>
       <p className="text-slate-700 dark:text-slate-300">
         Your own notes and documents (PDF, text, Markdown), stored and searched on this computer only.
       </p>

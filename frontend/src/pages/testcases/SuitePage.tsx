@@ -46,7 +46,7 @@ export default function SuitePage() {
   if (error && !suite) {
     return (
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-2xl font-semibold">Test suite</h1>
+        <h1>Test suite</h1>
         <Notice tone="error">{error}</Notice>
         <Link to="/test-cases" className="underline">
           Back to Test Cases
@@ -64,7 +64,7 @@ export default function SuitePage() {
           ← All suites
         </Link>
       </p>
-      <h1 className="text-2xl font-semibold">{suite.name}</h1>
+      <h1>{suite.name}</h1>
       <p>
         {suite.cases.length} cases, {reviewed} reviewed · updated {formatDate(suite.updated_at)}
       </p>

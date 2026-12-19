@@ -47,7 +47,7 @@ export default function ToolboxPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Toolbox</h1>
+      <h1>Toolbox</h1>
       <p className="text-slate-700 dark:text-slate-300">
         Everyday QA utilities. They run in your browser or on this computer: nothing you paste here is sent anywhere.
       </p>
@@ -60,10 +60,10 @@ export default function ToolboxPage() {
                 aria-pressed={t.key === active}
                 onClick={() => choose(t.key)}
                 className={
-                  'rounded border px-3 py-1 text-sm ' +
+                  'rounded-md border px-3 py-1 text-sm transition-colors duration-100 ' +
                   (t.key === active
-                    ? 'border-accent-700 bg-accent-700 text-white'
-                    : 'border-slate-400 hover:bg-slate-100 dark:border-slate-600 dark:hover:bg-slate-800')
+                    ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                    : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800')
                 }
               >
                 {t.label}

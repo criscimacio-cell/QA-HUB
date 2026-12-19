@@ -23,7 +23,7 @@ export default function PracticePage() {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-semibold">Practice</h1>
+      <h1>Practice</h1>
       <p>
         Hands-on labs. Each one is a small pretend system with a written set of rules and some planted defects. Nothing
         here touches a real system, and all data is fictional. Reset a lab any time to start again.

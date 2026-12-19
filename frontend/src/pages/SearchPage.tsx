@@ -34,7 +34,7 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">Search</h1>
+      <h1>Search</h1>
       {!q && <p>Type in the search box at the top to search tickets, test suites, knowledge, notes, lessons and the dictionary.</p>}
       {error && <Notice tone="error">{error}</Notice>}
       {results && (

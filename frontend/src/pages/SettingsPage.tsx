@@ -25,7 +25,7 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-semibold">Settings</h1>
+      <h1>Settings</h1>
       {loadError && (
         <div role="alert" className="space-y-2 text-red-800 dark:text-red-200">
           <p>Settings could not be loaded: {loadError.message}</p>

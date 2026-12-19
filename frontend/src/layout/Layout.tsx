@@ -19,6 +19,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const firstRender = useRef(true)
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     try {
@@ -37,6 +38,19 @@ export default function Layout({ children }: { children: ReactNode }) {
     mainRef.current?.focus()
   }, [location.pathname])
 
+  // "/" focuses the search box, as in most work tools (not while typing in a field).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return
+      e.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   return (
     <div className="min-h-screen">
       <a
@@ -45,20 +59,30 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 dark:border-slate-800 dark:bg-slate-900">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
         <button
           type="button"
           onClick={() => setCollapsed((c) => !c)}
           aria-expanded={!collapsed}
           aria-controls="sidebar"
-          className="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+          className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
         >
           {collapsed ? 'Show menu' : 'Hide menu'}
         </button>
-        <span className="text-lg font-semibold text-accent-700 dark:text-accent-300">QA Companion</span>
+        <NavLink to="/" className="flex items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className="grid h-7 w-7 place-items-center rounded-[5px] bg-slate-900 font-mono text-[0.6875rem] font-medium tracking-tight text-slate-50 dark:bg-slate-100 dark:text-slate-900"
+          >
+            QA
+          </span>
+          <span className="font-serif text-[1.125rem] font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50">
+            QA Companion
+          </span>
+        </NavLink>
         <form
           role="search"
-          className="ml-auto"
+          className="relative ml-auto"
           onSubmit={(e) => {
             e.preventDefault()
             if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`)
@@ -69,12 +93,21 @@ export default function Layout({ children }: { children: ReactNode }) {
           </label>
           <input
             id="global-search"
+            ref={searchRef}
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search…"
-            className="w-48 rounded border border-slate-400 bg-white px-3 py-1 text-sm md:w-72 dark:border-slate-600 dark:bg-slate-950"
+            placeholder="Search tickets, notes, lessons…"
+            aria-describedby="global-search-hint"
+            className="w-56 rounded-md border border-slate-300 bg-slate-50 py-1.5 pr-9 pl-3 text-sm placeholder:text-slate-500 md:w-80 dark:border-slate-700 dark:bg-slate-950 dark:placeholder:text-slate-400"
           />
+          <kbd
+            id="global-search-hint"
+            aria-label="Press slash to search"
+            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-slate-300 px-1.5 text-[0.6875rem] leading-4 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+          >
+            /
+          </kbd>
         </form>
       </header>
       <div className="flex">
@@ -82,32 +115,44 @@ export default function Layout({ children }: { children: ReactNode }) {
           id="sidebar"
           aria-label="Main"
           hidden={collapsed}
-          className="w-56 shrink-0 border-r border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+          className="sticky top-14 h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50 px-3 py-5 dark:border-slate-800 dark:bg-slate-950"
         >
-          <ul className="space-y-1">
-            {SECTIONS.map((s) => (
-              <li key={s.path}>
-                <NavLink
-                  to={s.path}
-                  end={s.path === '/'}
-                  className={({ isActive }) =>
-                    'flex items-center justify-between rounded px-3 py-2 text-sm ' +
-                    (isActive
-                      ? 'bg-accent-100 font-semibold text-accent-800 dark:bg-accent-800 dark:text-white'
-                      : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800')
-                  }
-                >
-                  <span>{s.label}</span>
-                  {s.phase !== undefined && (
-                    <span className="text-xs text-slate-600 dark:text-slate-300">Phase {s.phase}</span>
+          <ul>
+            {SECTIONS.map((s, i) => {
+              const startsGroup = s.group && s.group !== SECTIONS[i - 1]?.group
+              const endsGroups = !s.group && i > 0 && SECTIONS[i - 1]?.group
+              return (
+                <li key={s.path} className={endsGroups ? 'mt-6 border-t border-slate-200 pt-4 dark:border-slate-800' : ''}>
+                  {startsGroup && (
+                    <p
+                      aria-hidden="true"
+                      className="mt-6 mb-1.5 px-3 text-[0.6875rem] font-medium tracking-[0.08em] text-slate-600 uppercase dark:text-slate-300"
+                    >
+                      {s.group}
+                    </p>
                   )}
-                </NavLink>
-              </li>
-            ))}
+                  <NavLink
+                    to={s.path}
+                    end={s.path === '/'}
+                    className={({ isActive }) =>
+                      'relative flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition-colors duration-100 ' +
+                      (isActive
+                        ? 'bg-white font-medium text-slate-900 shadow-[inset_2px_0_0_var(--color-accent-700)] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-50 dark:shadow-[inset_2px_0_0_var(--color-accent-300)] dark:ring-slate-800'
+                        : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50')
+                    }
+                  >
+                    <span>{s.label}</span>
+                    {s.phase !== undefined && (
+                      <span className="text-xs text-slate-600 dark:text-slate-300">Phase {s.phase}</span>
+                    )}
+                  </NavLink>
+                </li>
+              )
+            })}
           </ul>
         </nav>
-        <main id="content" ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 p-6 focus:outline-none">
-          {children}
+        <main id="content" ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+          <div className="mx-auto max-w-[72rem] px-6 py-8 md:px-10 md:py-10">{children}</div>
         </main>
       </div>
     </div>
