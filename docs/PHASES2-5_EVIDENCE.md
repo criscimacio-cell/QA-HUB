@@ -64,4 +64,4 @@ Command: `scripts/test.sh`
 | 8 | Knowledge: upload a work PDF, ask a question, open the cited source | pending |
 | 9 | Backup, change something, restore; the change is gone and attachments are back | pending |
 | 10 | QA-024: run the 10-case AI evaluation set (docs/planning/15_AI_MODEL_SELECTION.md) | pending |
-| 11 | Rootless Docker: follow the setup steps on Practice > Automation lab, click Check again, run the starter tests (expect valid, 0 of 4 caught), then your own | pending |
+| 11 | Rootless Docker: follow the setup steps on Practice > Automation lab, click Check again, run the starter tests (expect valid, 0 of 4 caught), then your own | deferred by owner (2026-12-19) |

@@ -24,7 +24,7 @@ Phases 2–5 are built in one go without per-phase plan approval (see AGENTS.md,
 
 | ID | Question | Why it matters | Proposed default |
 |---|---|---|---|
-| Q-10 | **Answered 2026-12-19: (a) rootless Docker.** Docker is not rootless and your user is in the `docker` group (root-equivalent). For the Phase 4 sandbox runner: (a) set up rootless Docker for the app, (b) use rootless Podman for the runner only, or (c) accept the risk? | With (c), any bug or malicious dependency in the app can gain root on your machine through Docker. | (a) rootless Docker, set up at the start of Phase 4. |
+| Q-10 | **Answered 2026-12-19: (a) rootless Docker.** Setup deferred by the owner the same day: the automation lab stays unavailable (it refuses root Docker) until rootless Docker is set up. Docker is not rootless and your user is in the `docker` group (root-equivalent). For the Phase 4 sandbox runner: (a) set up rootless Docker for the app, (b) use rootless Podman for the runner only, or (c) accept the risk? | With (c), any bug or malicious dependency in the app can gain root on your machine through Docker. | (a) rootless Docker, set up at the start of Phase 4. |
 
 ## Open questions as originally asked (v1.1)
 
