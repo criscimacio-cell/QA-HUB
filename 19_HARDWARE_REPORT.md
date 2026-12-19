@@ -52,7 +52,7 @@ Practical rules from this hardware:
 
 ## Still to do for QA-001
 
-1. Check what is using 14 GiB of RAM (`ollama ps`, then `ps aux --sort=-%mem | head`).
-2. Check Docker mode (`docker info --format '{{.SecurityOptions}}'` — contains `rootless` if rootless).
+1. ~~Check what is using 14 GiB of RAM.~~ Checked: no Ollama model was loaded. No single process uses more than ~0.7 GB; the top seven (Chrome tabs, Postman, Slack) total about 3.5 GB. The rest is most likely the **ZFS ARC cache**: on ZFS, file cache is reported as "used" by `free`, not as "buff/cache", and it shrinks when programs need memory. Confirm with `awk '/^size/ {printf "%.1f GiB\n", $3/2^30}' /proc/spl/kstat/zfs/arcstats`. Consequence: real free memory is higher than 8.2 GiB; no action needed for the app. Close busy browser tabs before benchmarking (one Chrome tab was using 168% CPU).
+2. Check Docker mode (first attempt: output cut off at `[name=apparmor,pro`; rerun needed): `docker info --format '{{.SecurityOptions}}'` — contains `rootless` if rootless; and `id -nG | grep -w docker` — prints `docker` if your user is in the root-equivalent docker group.
 3. Pull `qwen3:4b` (owner's choice: 2.5 GB download, free) and do a quick speed check: `ollama run qwen3:4b --verbose`, type `/set nothink`, then a short ticket prompt; read `eval rate` (tokens per second) at the end. Then `ollama ps` must show `100% GPU`. A repeatable benchmark script is part of QA-024.
 4. Run the 10-case evaluation set (QA-024) on `qwen3:4b` and `llama3.2:3b`; record results here; then set the AI targets in AC14.
