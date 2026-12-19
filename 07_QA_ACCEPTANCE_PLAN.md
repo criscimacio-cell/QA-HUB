@@ -21,7 +21,7 @@ Run unit, integration and end-to-end tests per approved phase. Record actual evi
 Measurable versions of v1.0 criteria:
 - AC06 measurable: the content linter (`16_CONTENT_SPEC.md`) passes for every lesson; this checks required sections, including analogy and definitions, exist.
 - AC12 measurable: WCAG 2.2 AA; axe-core run in Playwright reports 0 serious/critical violations on every main page in light and dark theme; every action reachable by keyboard with a visible focus ring; layout usable at 1280×720 and 768 px wide.
-- AC14 interim targets (non-AI, on the owner's machine): app start ≤ 5 s; page navigation ≤ 1 s; template ticket draft ≤ 300 ms; XLSX export of 500 test cases ≤ 5 s. AI targets set after QA-001 benchmark and recorded here (hardware known since 2026-12-19, benchmark pending; see `19_HARDWARE_REPORT.md`).
+- AC14 interim targets (non-AI, on the owner's machine): app start ≤ 5 s; page navigation ≤ 1 s; template ticket draft ≤ 300 ms; XLSX export of 500 test cases ≤ 5 s. AI targets (proposed from the 2026-12-19 benchmark: GTX 1060, 34 tokens/s, see `19_HARDWARE_REPORT.md`): structured defect draft ≤ 20 s; requirement analysis of one page ≤ 30 s; first visible progress (a loading state with a Cancel button) within 1 s; cancel stops generation within 2 s. Re-confirm after the evaluation set with the non-thinking model.
 
 New criteria for requirements that had none (see `11_TRACEABILITY_MATRIX.md`):
 - AC16 (FR-006): Every save creates a new ticket version; older versions are viewable and restorable; AI-generated and user-edited versions are distinguishable.

@@ -50,9 +50,36 @@ Practical rules from this hardware:
 - **Turn off Qwen3 "thinking" for drafts** (Ollama API `think: false`). Thinking mode writes long hidden reasoning first, which makes drafts much slower and can break JSON output. Mentor explanations may use it later if the evaluation shows a benefit.
 - Context window: start at 8k tokens; larger contexts use more VRAM.
 
-## Still to do for QA-001
+## QA-001 results (2026-12-19)
 
-1. ~~Check what is using 14 GiB of RAM.~~ Checked: no Ollama model was loaded. No single process uses more than ~0.7 GB; the top seven (Chrome tabs, Postman, Slack) total about 3.5 GB. The rest is most likely the **ZFS ARC cache**: on ZFS, file cache is reported as "used" by `free`, not as "buff/cache", and it shrinks when programs need memory. Confirm with `awk '/^size/ {printf "%.1f GiB\n", $3/2^30}' /proc/spl/kstat/zfs/arcstats`. Consequence: real free memory is higher than 8.2 GiB; no action needed for the app. Close busy browser tabs before benchmarking (one Chrome tab was using 168% CPU).
-2. Check Docker mode (first attempt: output cut off at `[name=apparmor,pro`; rerun needed): `docker info --format '{{.SecurityOptions}}'` — contains `rootless` if rootless; and `id -nG | grep -w docker` — prints `docker` if your user is in the root-equivalent docker group.
-3. Pull `qwen3:4b` (owner's choice: 2.5 GB download, free) and do a quick speed check: `ollama run qwen3:4b --verbose`, type `/set nothink`, then a short ticket prompt; read `eval rate` (tokens per second) at the end. Then `ollama ps` must show `100% GPU`. A repeatable benchmark script is part of QA-024.
-4. Run the 10-case evaluation set (QA-024) on `qwen3:4b` and `llama3.2:3b`; record results here; then set the AI targets in AC14.
+**Memory.** ZFS ARC cache measured at 7.1 GiB. With ~3.5 GB in the top desktop apps (Chrome, Postman, Slack), that explains the 14 GiB "used". Real headroom is about 15 GiB. No action needed.
+
+**Docker.** Security options: AppArmor, seccomp, cgroup namespaces. **Not rootless.** The owner's user is in the `docker` group, which is root-equivalent; it is also in the `lxd` group, which is root-equivalent too. Consequence for ADR-006: if the app starts sandbox containers through this Docker, the app (and every dependency it loads) can gain root on the host. Decision needed before Phase 4: see Q-10. Nothing changes for Phases 1–3.
+
+**GPU speed, `qwen3:4b`.** One manual run, not the evaluation set:
+
+| Measure | Result |
+|---|---|
+| Processor | `100% GPU` (GTX 1060 is used; no CPU fallback) |
+| Loaded size | 3.5 GB VRAM at 4,096-token context |
+| Generation speed | 34 tokens/s (two runs: 34.25 and 34.04) |
+| Prompt reading speed | 198–472 tokens/s (short prompts; will be higher for long ones) |
+| Model load time | ~0.1 s (already cached) |
+
+Estimate from this: a structured defect draft of 300–500 output tokens takes about **9–15 s** without thinking. A ~60-token title takes about 2 s.
+
+**Finding 1 — thinking could not be turned off.** After `/set nothink` the model still wrote its reasoning, ending with a bare `</think>` tag. That pattern matches a thinking-only model build. The `qwen3:4b` tag in the Ollama library now appears to point to a thinking variant (likely the 2507 "Thinking" release), which ignores the no-think setting. Effect: 922 tokens and 27 s for a one-line title, most of it reasoning. **Action:** check with `ollama show qwen3:4b`, then pull the instruct (non-thinking) tag from the Ollama library page for qwen3 (expected name: `qwen3:4b-instruct-2507-q4_K_M` or similar; verify on the page) and repeat the speed check. The AI adapter must also strip any `<think>…</think>` text before JSON parsing.
+
+**Finding 2 — free chat invents facts, which confirms threat T-03.** The prompt gave only one sentence. The model:
+- invented reproduction steps ("Create prescription with date X…");
+- invented a cause ("discounts/expirations based on time") and a context ("prescription");
+- contradicted itself in its reasoning ("changing the service date… shouldn't affect the price");
+- added explanations and an emoji nobody asked for.
+
+The title itself was good: "Medicine price remains unchanged when service date is modified." Conclusion: the model can't be used as a free chat for tickets. Every AI call must go through the adapter: strict system prompt, JSON schema with separate `assumptions` and `questions`, no-thinking model, and a validator that rejects reproduction steps the input does not contain. These are already in `13_API_CONTRACTS.md` and `15_AI_MODEL_SELECTION.md`. This run shows they are required, not optional. This was one unstructured prompt, not a verdict on the model; the evaluation set (QA-024) decides.
+
+## Still to do (moves to QA-024)
+
+1. Pull the instruct variant of qwen3 4B and repeat the speed check.
+2. Run the 10-case evaluation set on the qwen3 4B instruct variant and on `llama3.2:3b`; record results here.
+3. Confirm or change the proposed AI targets in AC14.

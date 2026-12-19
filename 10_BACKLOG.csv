@@ -1,5 +1,5 @@
 ID,Phase,Task,Priority,Status,Acceptance reference
-QA-001,0,Hardware and license assessment,Critical,In progress,AC14
+QA-001,0,Hardware and license assessment,Critical,Done,AC14
 QA-002,0,Approve scope and contracts,Critical,Planned,AC01
 QA-003,1,App shell and navigation,Critical,Planned,AC01
 QA-004,1,Settings and persistence,Critical,Planned,AC02
@@ -22,7 +22,7 @@ QA-020,2,PDF export,Medium,Planned,AC18
 QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
 QA-022,1,Loopback/Origin checks and log hygiene,Critical,Planned,AC13 AC25
 QA-023,2,PHI and secret warning before save,High,Planned,AC13
-QA-024,2,AI evaluation set and model choice,High,Planned,AC04 AC14
+QA-024,2,AI evaluation set and model choice (qwen3 4B instruct vs llama3.2:3b),High,Planned,AC04 AC14
 QA-025,3,Content linter for lessons and quizzes,High,Planned,AC06
 QA-026,3,Dictionary search,Medium,Planned,AC19
 QA-027,3,Mentor with lesson grounding and fallback,Medium,Planned,AC20

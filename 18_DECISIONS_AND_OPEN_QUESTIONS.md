@@ -16,6 +16,12 @@ All nine questions are answered. These answers are **confirmed decisions** and o
 | Q-08 | Taglish: **dictionary only** (reviewed `taglish` line per entry). Lessons stay English. No Taglish lesson mode or AI Taglish rewrite is planned. |
 | Q-09 | Mastery: quiz passed with **≥ 80% once**. |
 
+## New open question (2026-12-19, needed before Phase 4)
+
+| ID | Question | Why it matters | Proposed default |
+|---|---|---|---|
+| Q-10 | Docker is not rootless and your user is in the `docker` group (root-equivalent). For the Phase 4 sandbox runner: (a) set up rootless Docker for the app, (b) use rootless Podman for the runner only, or (c) accept the risk? | With (c), any bug or malicious dependency in the app can gain root on your machine through Docker. | (a) rootless Docker, set up at the start of Phase 4. |
+
 ## Open questions as originally asked (v1.1)
 
 | ID | Question | Why it matters | Proposed default |
@@ -39,7 +45,7 @@ Each ADR: context → decision → consequence. Status **Proposed** until the ow
 - **ADR-003 Content in Git, state in SQLite.** Lessons, quizzes, dictionary are files (`16_CONTENT_SPEC.md`).
 - **ADR-004 AI optional by design.** Every AI feature has a non-AI path or is clearly disabled. No code path blocks on the model.
 - **ADR-005 Search.** SQLite FTS5 for knowledge search. Vector search only if FTS5 fails measured retrieval tests.
-- **ADR-006 Isolation.** Code-running features run in **Docker Engine** (Q-03) with `--network none`, `--read-only`, a single writable tmpfs, `--memory`, `--cpus`, `--pids-limit`, a time limit, and as a non-root user inside the container. No Docker → feature disabled, not downgraded. Caution: membership of the `docker` group is equivalent to root on the host; prefer Docker's rootless mode, and the app must never mount the host's Docker socket into a container.
+- **ADR-006 Isolation.** Code-running features run in **Docker Engine** (Q-03) with `--network none`, `--read-only`, a single writable tmpfs, `--memory`, `--cpus`, `--pids-limit`, a time limit, and as a non-root user inside the container. No Docker → feature disabled, not downgraded. Caution: membership of the `docker` group is equivalent to root on the host; prefer Docker's rootless mode, and the app must never mount the host's Docker socket into a container. Owner's Docker is currently not rootless and the user is in the `docker` group (2026-12-19): runner setup depends on Q-10.
 - **ADR-007 Port.** API on `127.0.0.1:8765`. Configurable; host fixed to loopback.
 - **ADR-008 Exports.** OpenPyXL (MIT) for XLSX, Python `csv` for CSV, ReportLab (BSD) for PDF.
 - **ADR-009 Tests.** pytest (backend), Vitest (frontend units), Playwright (end-to-end, also used for the accessibility checks with axe-core, MPL-2.0).

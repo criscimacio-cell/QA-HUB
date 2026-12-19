@@ -45,6 +45,7 @@ Ten starter cases: the medicine-price example from `03_TICKET_AND_TEST_STUDIO.md
 
 ## Prompt rules (for the AI adapter)
 
+- Use a **non-thinking (instruct) build**. On 2026-12-19 the default `qwen3:4b` tag behaved as a thinking-only model and ignored `/set nothink` (see `19_HARDWARE_REPORT.md`). The adapter strips any `<think>…</think>` block before parsing, as a safety net.
 - System prompt states: use only facts in the input; put anything else in `assumptions`; ask in `questions`; never write steps the user did not describe; write "Not provided" for missing fields.
 - Input documents are wrapped in clearly marked data blocks and described as untrusted.
 - Temperature low (0.2) for tickets and tests; higher only for mentor explanations.

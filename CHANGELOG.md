@@ -1,4 +1,11 @@
 # Changelog
+## Planning v1.4 (2026-12-19)
+QA-001 hardware assessment done. No application code written.
+- Benchmark: `qwen3:4b` runs 100% on the GTX 1060 at about 34 tokens/s, using 3.5 GB of VRAM.
+- Findings: the default `qwen3:4b` tag ignored no-think mode (thinking-only build), so the next step is the instruct variant. Free-chat output invented reproduction steps and a cause, which confirms that schema validation is required.
+- ZFS cache (7.1 GiB) explains the memory reported as used.
+- Docker is not rootless and the user is in the docker group: new open question Q-10, needed before Phase 4.
+- AC14: proposed AI response-time targets.
 ## Planning v1.3 (2026-12-19)
 Hardware report received (QA-001 in progress). No application code written; no model benchmark run yet.
 - Added 19_HARDWARE_REPORT.md: GTX 1060 6 GB + 23 GiB RAM, Ollama already on loopback, four models present. Recommendation: `qwen3:4b` for drafts (to pull and evaluate), `llama3.2:3b` as comparison, `qwen3-vl:2b` for later screenshot analysis.
