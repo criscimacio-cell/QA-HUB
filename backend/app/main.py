@@ -8,6 +8,8 @@ from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI
+from fastapi.responses import FileResponse, PlainTextResponse, Response
+from fastapi.staticfiles import StaticFiles
 
 from app import APP_VERSION
 from app.api import backups as backups_api
@@ -15,7 +17,7 @@ from app.api import health as health_api
 from app.api import settings as settings_api
 from app.config import Config, load_config
 from app.db import init_database
-from app.errors import install_error_handlers
+from app.errors import ApiError, install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
 
@@ -53,9 +55,33 @@ def create_app(
     app.include_router(health_api.router)
     app.include_router(settings_api.router)
     app.include_router(backups_api.router)
+    _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,
         allowed_hosts=config.allowed_hosts,
         allowed_origins=config.allowed_origins,
     )
     return app
+
+
+def _serve_frontend(app: FastAPI, config: Config) -> None:
+    """Serve the built React app. Unknown non-API paths get index.html (client routing)."""
+    dist = config.frontend_dist.resolve()
+    index = dist / "index.html"
+    if (dist / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    def spa(path: str) -> Response:
+        if path == "api" or path.startswith("api/"):
+            raise ApiError(404, "not_found", "No such API endpoint.")
+        if not index.is_file():
+            return PlainTextResponse(
+                "The frontend is not built yet. Run scripts/start.sh from the repository.",
+                status_code=503,
+            )
+        if path:
+            candidate = (dist / path).resolve()
+            if dist in candidate.parents and candidate.is_file():
+                return FileResponse(candidate)
+        return FileResponse(index, headers={"cache-control": "no-cache"})

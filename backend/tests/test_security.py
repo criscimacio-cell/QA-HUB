@@ -9,8 +9,10 @@ def test_openapi_is_served_locally(client):
 
 
 def test_swagger_docs_disabled_because_they_load_cdn_scripts(client):
-    assert client.get("/docs").status_code == 404
-    assert client.get("/redoc").status_code == 404
+    # /docs and /redoc fall through to the app's own pages; no CDN-loading docs page exists.
+    for path in ("/docs", "/redoc"):
+        text = client.get(path).text.lower()
+        assert "swagger" not in text and "redoc" not in text and "cdn" not in text
 
 
 def test_foreign_host_header_is_rejected(client):
