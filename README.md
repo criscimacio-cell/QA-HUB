@@ -1,4 +1,4 @@
-# QA Companion — planning pack v1.3
+# QA Companion — planning pack v1.6
 Status: proposed baseline; implementation not started. v1.1 adds a review of v1.0 and fills design gaps. v1.2 records the owner's answers to Q-01–Q-09 (confirmed decisions, see `18_DECISIONS_AND_OPEN_QUESTIONS.md`); other v1.1 additions remain **proposals** until approved.
 Open this folder in Codex or Claude Code. Start with AGENTS.md and paste CODEX_START_PROMPT.md into the agent. Review the resulting plan before approving implementation. All files are Markdown, CSV, YAML or scripts and editable. Hardware and model selection remain pending. No credentials or patient records belong in this repository.
 
@@ -22,4 +22,5 @@ Open this folder in Codex or Claude Code. Start with AGENTS.md and paste CODEX_S
 | 17_TEMPLATES.md | **v1.1** Severity/priority scales, templates, no-AI fallback rules, worked example |
 | 18_DECISIONS_AND_OPEN_QUESTIONS.md | **v1.1** Open questions Q-01–Q-09, ADRs, repo structure |
 | 19_HARDWARE_REPORT.md | **v1.3** Owner's hardware, assessment, model recommendation |
+| 20_PHASE1_PLAN.md | **v1.6** Detailed Phase 1 plan for owner approval |
 | content/ | **v1.1** Reference sample lesson and quiz (draft, not reviewed) |

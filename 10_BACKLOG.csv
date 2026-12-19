@@ -1,6 +1,6 @@
 ID,Phase,Task,Priority,Status,Acceptance reference
 QA-001,0,Hardware and license assessment,Critical,Done,AC14
-QA-002,0,Approve scope and contracts,Critical,Planned,AC01
+QA-002,0,Approve scope and contracts,Critical,In review,AC01
 QA-003,1,App shell and navigation,Critical,Planned,AC01
 QA-004,1,Settings and persistence,Critical,Planned,AC02
 QA-005,1,Initial backup,High,Planned,AC11

@@ -1,4 +1,6 @@
 # Changelog
+## Planning v1.6 (2026-12-19)
+- Added 20_PHASE1_PLAN.md: Phase 1 scope, 6 decisions for approval (P1-1 to P1-6), dependency and licence list, layout, feature details, tests mapped to ACs, manual checklist, work order, risks. Waiting for owner approval; no code written.
 ## Planning v1.5 (2026-12-19)
 - The instruct build `qwen3:4b-instruct-2507-q4_K_M` gave a title in 0.63 s with no thinking output, 100% on the GPU. It is the proposed primary drafting model, pending the evaluation set (QA-024). The settings must pin the exact tag rather than the moving `qwen3:4b` tag.
 ## Planning v1.4 (2026-12-19)
