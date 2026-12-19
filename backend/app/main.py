@@ -10,7 +10,9 @@ import httpx
 from fastapi import FastAPI
 
 from app import APP_VERSION
+from app.api import settings as settings_api
 from app.config import Config, load_config
+from app.db import init_database
 from app.errors import install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
@@ -25,6 +27,8 @@ def create_app(
     config = config or load_config()
     config.data_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     setup_logging(config.logs_dir)
+    # Fail at startup, not on the first request, if the database cannot be migrated.
+    init_database(config.db_path)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -44,6 +48,7 @@ def create_app(
     app.state.config = config
     app.state.ollama_transport = ollama_transport
     install_error_handlers(app)
+    app.include_router(settings_api.router)
     app.add_middleware(
         LocalOnlyMiddleware,
         allowed_hosts=config.allowed_hosts,
