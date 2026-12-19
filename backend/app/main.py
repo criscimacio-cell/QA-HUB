@@ -10,6 +10,7 @@ import httpx
 from fastapi import FastAPI
 
 from app import APP_VERSION
+from app.api import backups as backups_api
 from app.api import health as health_api
 from app.api import settings as settings_api
 from app.config import Config, load_config
@@ -51,6 +52,7 @@ def create_app(
     install_error_handlers(app)
     app.include_router(health_api.router)
     app.include_router(settings_api.router)
+    app.include_router(backups_api.router)
     app.add_middleware(
         LocalOnlyMiddleware,
         allowed_hosts=config.allowed_hosts,
