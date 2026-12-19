@@ -1,4 +1,13 @@
 # Changelog
+## App 0.2.0 — Phases 2–5 built in one go (2026-12-19)
+Built under the owner's override of the phase gate (AGENTS.md). Automated tests pass in the cloud session; owner checks pending, so no phase after 1 is closed (docs/PHASES2-5_EVIDENCE.md).
+- Phase 2: templates; Ticket Studio with template and local-AI drafts (guards remove invented steps/facts; fallback when AI is off or down); append-only versions; sensitive-data warning before save; plain/Markdown/Jira wiki output; PDF/Markdown/text export. Test Case Studio with rule-based requirement gaps and AI drafts; CSV/XLSX/PDF export.
+- Phase 3: Academy with 15 draft lessons in Tracks 1–3 and quizzes (unreviewed, labelled so); dictionary with Taglish lines (draft); progress (mastery ≥ 80 % once); notes; mentor with lesson grounding and a search fallback.
+- Phase 4: three labs (login, eligibility API, medicine claim) with planted defects, guided/independent modes, reset, findings, reveal and score, link to write a ticket. Code runner disabled until Q-10.
+- Phase 5: toolbox (JSON format/compare, XML, JWT decode, Base64/URL, regex, text diff, synthetic test patients, CSV, SQL playground, SHA-256, HTTP statuses, screenshot redaction); ticket attachments with AI description (suggestions only); knowledge base with PDF/text upload, full-text search and cited AI answers; global search; backup with attachments, upload and restore.
+- Tests: 210 backend, 76 frontend unit, 46 end-to-end with axe-core. All passing.
+- Defects found and fixed: damaged backup gave a server error; knowledge questions needed every word to match; unclear message for blocked SQL; an accessible-name mismatch; plus Phase 2–4 fixes listed in the evidence file.
+- Not built: toolbox HTTP client (local-only design; Postman covers it). Not measured: AI quality (QA-024 needs the owner's GPU).
 ## App 0.1.0 — Phase 1: application shell (2026-12-19)
 First application code. Built and tested in the cloud session. The owner reported all seven manual checks passed on their Ubuntu machine on 2026-12-19, so Phase 1 is closed (docs/PHASE1_EVIDENCE.md).
 - Backend (FastAPI, Python 3.12): loopback-only config; Host/Origin checks; security headers; logs without bodies or query strings; SQLite with numbered SQL migrations; settings API; health API with four local-AI states; backup (VACUUM INTO, manifest with hashes, integrity check, atomic) and verify-backup; serves the built UI.

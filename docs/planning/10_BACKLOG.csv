@@ -12,14 +12,14 @@ QA-010,3,Quizzes and progress,High,Built (owner check pending),AC07
 QA-011,3,Mentor and notes,High,Built (owner check pending),AC06
 QA-012,4,Guided labs and reset,Critical,Built (owner check pending),AC08
 QA-013,4,Sandbox runners,High,Blocked on Q-10 (runner disabled),AC08
-QA-014,5,Toolbox and uploads,High,Planned,AC09
-QA-015,5,Knowledge retrieval,High,Planned,AC10
-QA-016,5,Evidence and backup restore,High,Planned,AC11
-QA-017,5,Release regression,Critical,Planned,AC12–AC15
+QA-014,5,Toolbox and uploads,High,Built (owner check pending),AC09
+QA-015,5,Knowledge retrieval,High,Built (owner check pending),AC10
+QA-016,5,Evidence and backup restore,High,Built (owner check pending),AC11
+QA-017,5,Release regression,Critical,Automated suite passing; owner run pending,AC12–AC15
 QA-018,2,Ticket history and versions,Critical,Built (owner check pending),AC16
 QA-019,2,Requirement analysis (rule-based + AI),High,Built (owner check pending),AC17
 QA-020,2,PDF export,Medium,Built (owner check pending),AC18
-QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
+QA-021,5,Screenshot and document analysis (hardware-gated),Low,Built (not tested with a real vision model),AC24
 QA-022,1,Loopback/Origin checks and log hygiene,Critical,Done,AC13 AC25
 QA-023,2,PHI and secret warning before save,High,Built (owner check pending),AC13
 QA-024,2,AI evaluation set and model choice (qwen3:4b-instruct-2507-q4_K_M vs llama3.2:3b),High,Planned,AC04 AC14
@@ -27,7 +27,7 @@ QA-025,3,Content linter for lessons and quizzes,High,Built (owner check pending)
 QA-026,3,Dictionary search,Medium,Built (owner check pending),AC19
 QA-027,3,Mentor with lesson grounding and fallback,Medium,Built (owner check pending),AC20
 QA-028,4,Docker sandbox runner (ADR-006),High,Blocked on Q-10 (runner disabled),AC22
-QA-029,5,Toolbox tool unit tests,Medium,Planned,AC23
-QA-030,every,Accessibility checks with axe-core per phase,High,Planned,AC12
+QA-029,5,Toolbox tool unit tests,Medium,Done,AC23
+QA-030,every,Accessibility checks with axe-core per phase,High,Done (phases 1-5),AC12
 QA-031,0,Answer open questions Q-01 to Q-09,Critical,Done,AC01
 QA-032,0,Dependency licence register (docs/DEPENDENCIES.md),High,Done,AC13
