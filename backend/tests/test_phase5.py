@@ -226,7 +226,8 @@ def test_ask_drops_invented_citations(config):
 
 def test_ask_fallback_lists_sources_when_ai_down(client):
     _note(client, "Pricing", "Medicine price is looked up by service date.")
-    r = client.post("/api/v1/knowledge/ask", json={"question": "price"})
+    # A natural question: most of its words are not in the note, yet the note is found.
+    r = client.post("/api/v1/knowledge/ask", json={"question": "how is the price decided?"})
     assert r.status_code == 503
     assert r.json()["fallback"]["sources"][0]["label"] == "K1"
 
@@ -336,6 +337,8 @@ def test_sql_changes_are_thrown_away(client):
 def test_sql_blocks_escapes(client, sql):
     r = client.post("/api/v1/tools/sql", json={"sql": sql})
     assert r.status_code == 422
+    if not sql.startswith("VACUUM"):
+        assert "Not allowed" in r.json()["error"]["message"]
 
 
 def test_sql_runaway_query_is_stopped(client):

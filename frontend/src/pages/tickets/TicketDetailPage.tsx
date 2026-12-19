@@ -16,6 +16,7 @@ import {
 } from '../../lib/api'
 import { copyText, formatDate, SEVERITY_LABELS, TICKET_TYPE_LABELS } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import AttachmentsCard from './AttachmentsCard'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
 
 const FORMATS: { value: RenderFormat; label: string }[] = [
@@ -90,6 +91,7 @@ export default function TicketDetailPage() {
       </p>
       <Output ticket={ticket} />
       <Edit ticket={ticket} template={template} onSaved={setTicket} />
+      <AttachmentsCard ticketId={ticket.id} />
       <Versions ticket={ticket} onRestored={setTicket} />
       <Manage ticket={ticket} onChanged={setTicket} />
     </div>

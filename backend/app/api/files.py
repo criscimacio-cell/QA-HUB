@@ -301,16 +301,17 @@ def delete_knowledge(kid: str, request: Request, conn: Conn) -> None:
 _TOKEN = re.compile(r"\w+", re.UNICODE)
 
 
-def fts_query(q: str) -> str | None:
-    """User words → a safe FTS5 query: each word quoted, prefix match, all words required."""
+def fts_query(q: str, any_word: bool = False) -> str | None:
+    """User words → a safe FTS5 query: each word quoted with prefix match. Search needs all words;
+    a natural-language question (any_word) matches any word and relies on bm25 ranking."""
     words = _TOKEN.findall(q)[:12]
     if not words:
         return None
-    return " ".join('"' + w.replace('"', "") + '"*' for w in words)
+    return (" OR " if any_word else " ").join('"' + w.replace('"', "") + '"*' for w in words)
 
 
-def search_knowledge(conn: sqlite3.Connection, q: str, limit: int = 10) -> list[dict]:
-    query = fts_query(q)
+def search_knowledge(conn: sqlite3.Connection, q: str, limit: int = 10, any_word: bool = False) -> list[dict]:
+    query = fts_query(q, any_word)
     if query is None:
         return []
     rows = conn.execute(
@@ -328,7 +329,7 @@ class AskIn(BaseModel):
 
 @router.post("/knowledge/ask")
 async def ask_knowledge(body: AskIn, request: Request, conn: Conn):
-    hits = search_knowledge(conn, body.question, limit=5)
+    hits = search_knowledge(conn, body.question, limit=5, any_word=True)
     sources = []
     for i, h in enumerate(hits, 1):
         full = conn.execute("SELECT body FROM knowledge_items WHERE id = ?", (h["id"],)).fetchone()["body"]

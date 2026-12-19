@@ -103,16 +103,18 @@ function AiCard() {
   const [enabled, setEnabled] = useState(settings?.ai_enabled ?? true)
   const [model, setModel] = useState(settings?.ai_model ?? '')
   const [timeout, setTimeoutValue] = useState(String(settings?.ai_timeout_s ?? 60))
+  const [vision, setVision] = useState(settings?.ai_vision_model ?? 'qwen3-vl:2b')
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
-  const ids = { model: useId(), timeout: useId() }
+  const ids = { model: useId(), timeout: useId(), vision: useId() }
 
   function validate(): Record<string, string> {
     const e: Record<string, string> = {}
     if (!MODEL_PATTERN.test(model.trim())) {
       e.ai_model = 'Use the model name exactly as `ollama list` shows it, for example qwen3:4b-instruct-2507-q4_K_M.'
     }
+    if (!MODEL_PATTERN.test(vision.trim())) e.ai_vision_model = 'Use the model name exactly as `ollama list` shows it.'
     const n = Number(timeout)
     if (!Number.isInteger(n) || n < 5 || n > 300) e.ai_timeout_s = 'Enter a whole number from 5 to 300.'
     return e
@@ -126,7 +128,7 @@ function AiCard() {
     if (Object.keys(e).length) return
     setSaving(true)
     try {
-      await update({ ai_enabled: enabled, ai_model: model.trim(), ai_timeout_s: Number(timeout) })
+      await update({ ai_enabled: enabled, ai_model: model.trim(), ai_timeout_s: Number(timeout), ai_vision_model: vision.trim() })
       setMessage('AI settings saved.')
     } catch (err) {
       const apiErr = err as ApiError
@@ -160,6 +162,27 @@ function AiCard() {
           {errors.ai_model && (
             <p id={`${ids.model}-err`} className="mt-1 text-sm text-red-800 dark:text-red-200">
               {errors.ai_model}
+            </p>
+          )}
+        </div>
+        <div>
+          <label htmlFor={ids.vision} className="block font-medium">
+            Screenshot model (vision)
+          </label>
+          <input
+            id={ids.vision}
+            value={vision}
+            onChange={(e) => setVision(e.target.value)}
+            aria-invalid={!!errors.ai_vision_model}
+            aria-describedby={`${ids.vision}-help${errors.ai_vision_model ? ` ${ids.vision}-err` : ''}`}
+            className="mt-1 w-full rounded border border-slate-400 bg-white px-3 py-2 dark:border-slate-600 dark:bg-slate-950"
+          />
+          <p id={`${ids.vision}-help`} className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+            Used only when you ask the AI to describe a screenshot attached to a ticket.
+          </p>
+          {errors.ai_vision_model && (
+            <p id={`${ids.vision}-err`} className="mt-1 text-sm text-red-800 dark:text-red-200">
+              {errors.ai_vision_model}
             </p>
           )}
         </div>
@@ -238,6 +261,36 @@ function BackupsCard() {
     }
   }
 
+  async function restore(name: string) {
+    const ok = window.confirm(
+      `Restore ${name}?\n\nThis replaces ALL current tickets, test cases, notes and settings with the backup's copy. ` +
+        'Your current data is kept as qa_companion.db.pre-restore in the data folder.',
+    )
+    if (!ok) return
+    setError('')
+    setMessage('Restoring…')
+    try {
+      const r = await api.restoreBackup(name)
+      setMessage(r.message + ' Reloading…')
+      setTimeout(() => window.location.reload(), 1500)
+    } catch (err) {
+      setMessage('')
+      setError((err as ApiError).message)
+    }
+  }
+
+  async function upload(file: File | undefined) {
+    if (!file) return
+    setError('')
+    try {
+      const b = await api.uploadBackup(file)
+      setMessage(`Added as ${b.name}. Check it before restoring.`)
+      await load()
+    } catch (err) {
+      setError((err as ApiError).message)
+    }
+  }
+
   async function verify(name: string) {
     setResults((r) => ({ ...r, [name]: 'Checking…' }))
     try {
@@ -252,8 +305,9 @@ function BackupsCard() {
     <div id="backups">
       <Card title="Backups">
         <p className="mb-3 text-sm">
-          A backup is a zip file with a copy of your data, saved in the app's data folder on this computer.
-          Restoring from a backup arrives in Phase 5; you can already check that a backup is valid.
+          A backup is a zip file with a copy of your data and attachments, saved in the app's data folder on this
+          computer. Restoring replaces all current data; the app checks the backup first and keeps your current data
+          as <code>qa_companion.db.pre-restore</code>.
         </p>
         <div className="flex items-center gap-3">
           <Button onClick={() => void create()} disabled={busy}>
@@ -268,6 +322,15 @@ function BackupsCard() {
             {error}
           </p>
         )}
+        <label className="mt-4 block text-sm font-medium">
+          Add a backup file from elsewhere (zip)
+          <input
+            type="file"
+            accept=".zip,application/zip"
+            className="mt-1 block"
+            onChange={(e) => void upload(e.target.files?.[0])}
+          />
+        </label>
         {items && items.length === 0 && <p className="mt-4">No backups yet.</p>}
         {items && items.length > 0 && (
           <table className="mt-4 w-full text-left text-sm">
@@ -313,6 +376,14 @@ function BackupsCard() {
                         aria-label={`Check ${b.name}`}
                       >
                         Check
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void restore(b.name)}
+                        className="text-red-800 underline dark:text-red-300"
+                        aria-label={`Restore ${b.name}`}
+                      >
+                        Restore
                       </button>
                     </td>
                     <td className="py-2" aria-live="polite">

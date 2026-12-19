@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { NavLink, useLocation, useNavigate } from 'react-router'
 import { SECTIONS } from '../sections'
 
 const COLLAPSE_KEY = 'qa-companion-sidebar-collapsed'
@@ -17,6 +17,8 @@ export default function Layout({ children }: { children: ReactNode }) {
   const mainRef = useRef<HTMLElement>(null)
   const location = useLocation()
   const firstRender = useRef(true)
+  const navigate = useNavigate()
+  const [query, setQuery] = useState('')
 
   useEffect(() => {
     try {
@@ -54,6 +56,26 @@ export default function Layout({ children }: { children: ReactNode }) {
           {collapsed ? 'Show menu' : 'Hide menu'}
         </button>
         <span className="text-lg font-semibold text-accent-700 dark:text-accent-300">QA Companion</span>
+        <form
+          role="search"
+          className="ml-auto"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`)
+          }}
+        >
+          <label htmlFor="global-search" className="sr-only">
+            Search everything
+          </label>
+          <input
+            id="global-search"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search…"
+            className="w-48 rounded border border-slate-400 bg-white px-3 py-1 text-sm md:w-72 dark:border-slate-600 dark:bg-slate-950"
+          />
+        </form>
       </header>
       <div className="flex">
         <nav

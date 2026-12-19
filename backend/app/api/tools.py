@@ -105,15 +105,13 @@ def run_sql(sql: str) -> dict:
         for stmt in statements:
             try:
                 cur = conn.execute(stmt)
-            except sqlite3.OperationalError as exc:
+            except sqlite3.Error as exc:
                 msg = str(exc)
                 if "interrupted" in msg:
                     msg = f"Stopped: the query ran longer than {TIME_LIMIT_S:g} seconds."
                 elif "not authorized" in msg:
                     msg = "Not allowed in the playground (ATTACH, extensions and most PRAGMAs are blocked)."
                 raise ApiError(422, "sql_error", msg) from exc
-            except sqlite3.Error as exc:
-                raise ApiError(422, "sql_error", str(exc)) from exc
             if cur.description:
                 columns = [d[0] for d in cur.description]
                 fetched = cur.fetchmany(MAX_ROWS + 1)

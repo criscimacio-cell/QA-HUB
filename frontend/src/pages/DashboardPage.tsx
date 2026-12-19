@@ -100,8 +100,9 @@ export default function DashboardPage() {
 
       <Card title="What works now">
         <p>
-          This is Phase 1: the app frame, settings, status checks and backups. Ticket Studio and Test Case
-          Studio arrive in Phase 2. Sections marked with a phase in the menu are not built yet.
+          All sections are built. Still waiting on you: reviewing the 15 draft lessons (each shows “draft, not
+          reviewed”), testing the AI on your own computer, and a decision on running lab code (the code runner stays
+          off until then).
         </p>
       </Card>
     </div>

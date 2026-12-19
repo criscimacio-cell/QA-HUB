@@ -8,11 +8,12 @@ export interface Settings {
   ai_enabled: boolean
   ai_model: string
   ai_timeout_s: number
+  ai_vision_model: string
   schema_version: number
   updated_at: string
 }
 
-export type SettingsPatch = Partial<Pick<Settings, 'theme' | 'ai_enabled' | 'ai_model' | 'ai_timeout_s'>>
+export type SettingsPatch = Partial<Pick<Settings, 'theme' | 'ai_enabled' | 'ai_model' | 'ai_timeout_s' | 'ai_vision_model'>>
 
 export type AiStatus = 'disabled' | 'unavailable' | 'model_missing' | 'available'
 
@@ -57,13 +58,17 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(method: string, path: string, body?: unknown, raw?: Blob): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api/v1${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: raw
+        ? { 'content-type': 'application/octet-stream' }
+        : body === undefined
+          ? undefined
+          : { 'content-type': 'application/json' },
+      body: raw ?? (body === undefined ? undefined : JSON.stringify(body)),
     })
   } catch {
     throw new ApiError(0, 'network_error', 'Cannot reach the QA Companion server. Is it running?')
@@ -485,5 +490,115 @@ export const api = {
   labReveal: (id: string) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/reveal`),
   labScore: (id: string, found: string[]) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/score`, { found }),
 
+  // ---- Phase 5 ----
+  uploadAttachment: (ownerType: 'ticket' | 'knowledge', ownerId: string, file: Blob, name: string, redacted = false) =>
+    request<Attachment>(
+      'POST',
+      `/attachments?owner_type=${ownerType}&owner_id=${enc(ownerId)}&name=${enc(name)}&redacted=${redacted}`,
+      undefined,
+      file,
+    ),
+  listAttachments: (ownerType: 'ticket' | 'knowledge', ownerId: string) =>
+    request<{ items: Attachment[] }>('GET', `/attachments?owner_type=${ownerType}&owner_id=${enc(ownerId)}`),
+  deleteAttachment: (id: string) => request<null>('DELETE', `/attachments/${enc(id)}`),
+  attachmentUrl: (id: string) => `/api/v1/attachments/${enc(id)}/download`,
+  analyzeAttachment: (attachment_id: string) =>
+    request<FileAnalysis>('POST', '/ai/analyze-attachment', { attachment_id }),
+
+  listKnowledge: () => request<{ items: KnowledgeItem[] }>('GET', '/knowledge'),
+  getKnowledge: (id: string) => request<KnowledgeItem>('GET', `/knowledge/${enc(id)}`),
+  createKnowledge: (k: { title: string; body: string }) => request<KnowledgeItem>('POST', '/knowledge', k),
+  updateKnowledge: (id: string, k: { title: string; body: string }) =>
+    request<KnowledgeItem>('PUT', `/knowledge/${enc(id)}`, k),
+  deleteKnowledge: (id: string) => request<null>('DELETE', `/knowledge/${enc(id)}`),
+  uploadKnowledge: (file: Blob, name: string) =>
+    request<KnowledgeItem & { extracted_chars: number }>('POST', `/knowledge/upload?name=${enc(name)}`, undefined, file),
+  askKnowledge: (question: string) => request<KnowledgeAnswer>('POST', '/knowledge/ask', { question }),
+  search: (q: string) => request<{ query: string; results: SearchResult[] }>('GET', `/search?q=${enc(q)}`),
+
+  uploadBackup: (file: Blob) => request<Backup>('POST', '/backups/upload', undefined, file),
+  restoreBackup: (name: string) => request<RestoreResult>('POST', '/backups/restore', { name, confirm: true }),
+
+  runSql: (sql: string) => request<SqlResult>('POST', '/tools/sql', { sql }),
+  sqlSchema: () => request<{ tables: { name: string; columns: { name: string; type: string }[] }[]; note: string }>(
+    'GET',
+    '/tools/sql/schema',
+  ),
+
   suiteExportUrl: (id: string, format: 'csv' | 'xlsx' | 'pdf') => `/api/v1/test-suites/${enc(id)}/export?format=${format}`,
+}
+
+export interface Attachment {
+  id: string
+  name: string
+  mime_type: string
+  size_bytes: number
+  sha256: string
+  redacted: boolean
+  owner_type: string
+  owner_id: string
+  created_at: string
+}
+
+export interface FileAnalysis {
+  source: 'ai'
+  label: string
+  model: string
+  duration_ms: number
+  visible_text: string
+  observations: string[]
+  possible_issue: string | null
+  sensitive_warnings: string[]
+}
+
+export interface KnowledgeItem {
+  id: string
+  title: string
+  body: string
+  source_type: 'note' | 'upload'
+  attachment_id: string | null
+  attachment?: Attachment | null
+  created_at: string
+  updated_at: string
+}
+
+export interface KnowledgeSource {
+  label: string
+  id: string
+  title: string
+  snippet: string
+}
+
+export interface KnowledgeAnswer {
+  source: 'ai' | 'search'
+  answer: string | null
+  unsure?: boolean
+  citations?: string[]
+  dropped_citations?: string[]
+  sources: KnowledgeSource[]
+  model?: string
+  message?: string
+}
+
+export interface SearchResult {
+  kind: 'ticket' | 'test_suite' | 'knowledge' | 'note' | 'lesson' | 'dictionary'
+  title: string
+  detail: string
+  url: string
+}
+
+export interface RestoreResult {
+  name: string
+  schema_version_before: number
+  schema_version_after: number
+  attachments_restored: number
+  pre_restore_copy: string
+  message: string
+}
+
+export interface SqlResult {
+  columns: string[]
+  rows: (string | number | null)[][]
+  truncated: boolean
+  changes: number
 }

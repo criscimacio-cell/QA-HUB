@@ -13,6 +13,10 @@ import DashboardPage from './pages/DashboardPage'
 import NotFoundPage from './pages/NotFoundPage'
 import PlannedPage from './pages/PlannedPage'
 import SettingsPage from './pages/SettingsPage'
+import SearchPage from './pages/SearchPage'
+import KnowledgeItemPage from './pages/knowledge/KnowledgeItemPage'
+import KnowledgePage from './pages/knowledge/KnowledgePage'
+import ToolboxPage from './pages/toolbox/ToolboxPage'
 import SuitePage from './pages/testcases/SuitePage'
 import TestCasesPage from './pages/testcases/TestCasesPage'
 import TemplatesPage from './pages/tickets/TemplatesPage'
@@ -40,6 +44,10 @@ export default function App() {
           <Route path="/tickets/:id" element={<TicketDetailPage />} />
           <Route path="/test-cases" element={<TestCasesPage />} />
           <Route path="/test-cases/:id" element={<SuitePage />} />
+          <Route path="/toolbox" element={<ToolboxPage />} />
+          <Route path="/knowledge" element={<KnowledgePage />} />
+          <Route path="/knowledge/:id" element={<KnowledgeItemPage />} />
+          <Route path="/search" element={<SearchPage />} />
           {SECTIONS.filter((s) => s.phase !== undefined).map((s) => (
             <Route key={s.path} path={s.path} element={<PlannedPage section={s} />} />
           ))}
