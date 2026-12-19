@@ -1,5 +1,5 @@
 # Instructions for Codex
-- Read all planning files before editing code. Treat them as proposed requirements, not evidence of implemented features.
+- Read all planning files (`docs/planning/`) before editing code. Treat them as proposed requirements, not evidence of implemented features.
 - First inspect hardware and installed tools using read-only commands. Report blockers, dependency licenses, resource requirements and a proposed implementation plan. Do not install or code until the user approves.
 - Mandatory software/API/hosting cost must be zero. No paid API, cloud dependency or subscription. Do not silently switch to cloud AI.
 - Default teaching style: plain English, analogies, guided steps; optional Taglish. Define jargon before use. Professional ticket output remains concise.
