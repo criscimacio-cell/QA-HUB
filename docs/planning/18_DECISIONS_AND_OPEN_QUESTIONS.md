@@ -16,6 +16,10 @@ All nine questions are answered. These answers are **confirmed decisions** and o
 | Q-08 | Taglish: **dictionary only** (reviewed `taglish` line per entry). Lessons stay English. No Taglish lesson mode or AI Taglish rewrite is planned. |
 | Q-09 | Mastery: quiz passed with **≥ 80% once**. |
 
+## Owner override (2026-12-19)
+
+Phases 2–5 are built in one go without per-phase plan approval (see AGENTS.md, "Owner override"). The code runner stays disabled until Q-10 is answered; all lessons stay unreviewed drafts.
+
 ## New open question (2026-12-19, needed before Phase 4)
 
 | ID | Question | Why it matters | Proposed default |
