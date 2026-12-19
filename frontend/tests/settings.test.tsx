@@ -106,3 +106,25 @@ describe('settings page', () => {
     await waitFor(() => expect(screen.getByText('file:qa_companion.db: hash mismatch')).toBeInTheDocument())
   })
 })
+
+describe('theme choice', () => {
+  it('shows the choice at once and undoes it if saving fails', async () => {
+    let release: (v: [number, unknown]) => void = () => {}
+    fakeBackend()
+    const original = globalThis.fetch as unknown as (u: string, i?: RequestInit) => Promise<Response>
+    vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        const [status, body] = await new Promise<[number, unknown]>((r) => (release = r))
+        return new Response(JSON.stringify(body), { status })
+      }
+      return original(url, init)
+    })
+    renderApp('/settings')
+    const dark = await screen.findByRole('radio', { name: 'Dark' })
+    await userEvent.click(dark)
+    expect(dark).toBeChecked()
+    release([500, { error: { code: 'internal_error', message: 'Disk full', details: [] } }])
+    expect(await screen.findByText('Theme not saved: Disk full')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Same as my computer' })).toBeChecked()
+  })
+})

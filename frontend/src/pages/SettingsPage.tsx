@@ -48,16 +48,22 @@ function ThemeCard() {
   const { settings, update } = useSettings()
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  // Shows the choice at once; the server answer confirms it or the choice is undone.
+  const [selected, setSelected] = useState<Theme | null>(null)
   if (!settings) return null
+  const current = selected ?? settings.theme
 
   async function choose(theme: Theme) {
+    const previous = current
+    setSelected(theme)
     setMessage('')
     setError('')
     try {
       await update({ theme })
       setMessage('Theme saved.')
     } catch (e) {
-      setError((e as ApiError).message)
+      setSelected(previous)
+      setError(`Theme not saved: ${(e as ApiError).message}`)
     }
   }
 
@@ -72,7 +78,7 @@ function ThemeCard() {
                 type="radio"
                 name="theme"
                 value={t.value}
-                checked={settings.theme === t.value}
+                checked={current === t.value}
                 onChange={() => void choose(t.value)}
               />
               {t.label}
