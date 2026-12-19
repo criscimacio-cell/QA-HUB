@@ -93,6 +93,8 @@ def run_sql(sql: str) -> dict:
         conn.set_authorizer(_authorizer)
         deadline = time.monotonic() + TIME_LIMIT_S
         conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
+        if "\x00" in sql:
+            raise ApiError(422, "sql_error", "The SQL contains a NUL character. Remove it and try again.")
         statements = [s for s in _split(sql) if s.strip()]
         if not statements:
             raise ApiError(422, "empty_sql", "Write a SQL statement.")

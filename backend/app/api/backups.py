@@ -93,13 +93,30 @@ async def verify_backup(request: Request, body: VerifyIn, conn: Conn) -> VerifyO
 
 
 @router.post("/upload", response_model=BackupOut, status_code=201)
-async def upload_backup(request: Request) -> BackupOut:
-    """Raw zip body (application/zip). Stored under a new backup name; verify it before restoring."""
+async def upload_backup(request: Request, conn: Conn) -> BackupOut:
+    """Raw zip body (application/zip). Checked at once: a file that fails verification is deleted
+    and refused, so the backup list never holds a damaged file that only fails at restore time."""
     chunks = [chunk async for chunk in request.stream()]
+    backups_dir = request.app.state.config.backups_dir
     try:
-        info = await run_in_threadpool(svc.save_upload, request.app.state.config.backups_dir, chunks)
+        info = await run_in_threadpool(svc.save_upload, backups_dir, chunks)
     except svc.NotABackupError as exc:
         raise ApiError(422, "invalid_backup", str(exc)) from exc
+    path = backups_dir / info.name
+    try:
+        result = await run_in_threadpool(svc.verify_backup, path, schema_version(conn))
+    except svc.NotABackupError as exc:
+        path.unlink(missing_ok=True)
+        raise ApiError(422, "invalid_backup", str(exc)) from exc
+    if not result.valid:
+        path.unlink(missing_ok=True)
+        failed = [c for c in result.checks if not c.ok]
+        raise ApiError(
+            422,
+            "invalid_backup",
+            "The file is not a usable QA Companion backup, so it was not kept.",
+            [{"field": c.name, "issue": c.detail} for c in failed],
+        )
     return BackupOut(**asdict(info))
 
 

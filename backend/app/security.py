@@ -82,6 +82,6 @@ class LocalOnlyMiddleware:
                 "%s %s %s %.0fms",
                 scope.get("method", "-"),
                 scope.get("path", "-"),
-                status_holder["status"],
+                status_holder["status"] or 500,  # 0: an unhandled error, answered by the outer handler
                 (time.perf_counter() - start) * 1000,
             )

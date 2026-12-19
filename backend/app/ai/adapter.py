@@ -23,6 +23,14 @@ from pydantic import BaseModel, ValidationError
 log = logging.getLogger("qa_companion.ai")
 PROMPTS_DIR = Path(__file__).parent / "prompts"
 _THINK = re.compile(r"<think>.*?</think>", re.S)
+_FENCE = re.compile(r"^```[a-zA-Z]*\s*\n(.*)\n```$", re.S)
+
+# Context window sent to Ollama, and the part of it kept free for the answer. If a prompt is
+# larger than the rest, Ollama silently drops its start, which is where the system prompt and
+# its "do not invent facts" rules are. So the adapter refuses such input instead.
+NUM_CTX = 8192
+OUTPUT_RESERVE_TOKENS = 2048
+CHARS_PER_TOKEN = 3.0  # conservative: English is ~4; Taglish, IDs and code use more tokens
 
 
 class AiError(Exception):
@@ -46,6 +54,20 @@ class AiTimeout(AiError):
 class AiInvalidOutput(AiError):
     status = 502
     code = "ai_invalid_output"
+
+
+class AiInputTooLarge(AiError):
+    status = 413
+    code = "ai_input_too_large"
+
+
+def estimate_tokens(text: str) -> int:
+    return int(len(text) / CHARS_PER_TOKEN) + 1
+
+
+def input_budget_chars() -> int:
+    """Characters of user content that fit beside a typical system prompt."""
+    return int((NUM_CTX - OUTPUT_RESERVE_TOKENS) * CHARS_PER_TOKEN) - 6_000
 
 
 @dataclass
@@ -74,7 +96,9 @@ def strip_thinking(content: str) -> str:
     content = _THINK.sub("", content)
     if "</think>" in content:  # thinking-only builds omit the opening tag
         content = content.split("</think>", 1)[1]
-    return content.strip()
+    content = content.strip()
+    fenced = _FENCE.match(content)  # some models wrap JSON in a Markdown code fence
+    return fenced.group(1).strip() if fenced else content
 
 
 def untrusted_block(label: str, text: str) -> str:
@@ -96,6 +120,13 @@ async def generate[T: BaseModel](
         raise AiDisabled("Local AI is turned off in Settings.")
     system, prompt_hash = load_prompt(prompt_name)
     model = model or ai.model
+    used = estimate_tokens(system) + estimate_tokens(user_content)
+    limit = NUM_CTX - OUTPUT_RESERVE_TOKENS
+    if used > limit:
+        raise AiInputTooLarge(
+            f"The text is too long for the local AI (about {used} tokens; the limit is {limit}). "
+            "Shorten it or split it into parts."
+        )
     message: dict = {"role": "user", "content": user_content}
     if images:
         message["images"] = images
@@ -105,7 +136,7 @@ async def generate[T: BaseModel](
         "format": schema.model_json_schema(),
         "stream": False,
         "think": False,
-        "options": {"temperature": temperature, "num_ctx": 8192},
+        "options": {"temperature": temperature, "num_ctx": NUM_CTX},
     }
     start = time.perf_counter()
     last_error = ""

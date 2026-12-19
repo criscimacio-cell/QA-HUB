@@ -284,10 +284,12 @@ function BackupsCard() {
     setError('')
     try {
       const b = await api.uploadBackup(file)
-      setMessage(`Added as ${b.name}. Check it before restoring.`)
+      setMessage(`Added as ${b.name}. It passed the backup checks.`)
       await load()
     } catch (err) {
-      setError((err as ApiError).message)
+      const e = err as ApiError
+      const reasons = e.details.map((d) => d.issue).filter(Boolean)
+      setError(reasons.length ? `${e.message} ${reasons.join('; ')}.` : e.message)
     }
   }
 

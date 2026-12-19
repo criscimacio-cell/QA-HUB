@@ -12,7 +12,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.ai.adapter import AiError, ai_settings_from, generate, untrusted_block
+from app.ai.adapter import AiError, ai_settings_from, generate, input_budget_chars, untrusted_block
 from app.api.settings import read_settings
 from app.db import Conn
 from app.errors import ApiError, error_body
@@ -177,7 +177,7 @@ async def analyze_attachment(body: AnalyzeIn, request: Request, conn: Conn):
             if not text.strip():
                 raise ApiError(422, "no_text", "No text could be read from this file.")
             result = await generate(
-                ai, "file_analysis", untrusted_block("DOCUMENT", text[:20_000]), FileAnalysis
+                ai, "file_analysis", untrusted_block("DOCUMENT", text[: input_budget_chars()]), FileAnalysis
             )
     except AiError as exc:
         return JSONResponse({**error_body(exc.code, str(exc)), "fallback": fallback}, status_code=exc.status)
@@ -327,9 +327,25 @@ class AskIn(BaseModel):
     question: Annotated[str, Field(min_length=1, max_length=2_000)]
 
 
+def excerpt(text: str, words: list[str], size: int) -> str:
+    """The `size` characters of `text` around the first place a question word appears, so a long
+    document is not cut off before the passage that matched."""
+    if len(text) <= size:
+        return text
+    low = text.lower()
+    found = [i for i in (low.find(w) for w in words) if i >= 0]
+    if not found:
+        return text[:size]
+    start = max(0, min(min(found) - size // 4, len(text) - size))
+    head = "… " if start else ""
+    return head + text[start : start + size]
+
+
 @router.post("/knowledge/ask")
 async def ask_knowledge(body: AskIn, request: Request, conn: Conn):
     hits = search_knowledge(conn, body.question, limit=5, any_word=True)
+    words = [w.lower() for w in _TOKEN.findall(body.question) if len(w) > 2]
+    per_source = min(4000, (input_budget_chars() - len(body.question)) // max(len(hits), 1) - 200)
     sources = []
     for i, h in enumerate(hits, 1):
         full = conn.execute("SELECT body FROM knowledge_items WHERE id = ?", (h["id"],)).fetchone()["body"]
@@ -339,7 +355,7 @@ async def ask_knowledge(body: AskIn, request: Request, conn: Conn):
                 "id": h["id"],
                 "title": h["title"],
                 "snippet": h["snippet"],
-                "text": full[:4000],
+                "text": excerpt(full, words, per_source),
             }
         )
     public = [{k: s[k] for k in ("label", "id", "title", "snippet")} for s in sources]
