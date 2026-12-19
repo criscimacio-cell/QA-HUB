@@ -36,9 +36,7 @@ def _forbidden_body(message: str) -> bytes:
 
 
 class LocalOnlyMiddleware:
-    def __init__(
-        self, app: ASGIApp, allowed_hosts: Iterable[str], allowed_origins: Iterable[str]
-    ) -> None:
+    def __init__(self, app: ASGIApp, allowed_hosts: Iterable[str], allowed_origins: Iterable[str]) -> None:
         self.app = app
         self.allowed_hosts = frozenset(allowed_hosts)
         self.allowed_origins = frozenset(allowed_origins)

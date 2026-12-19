@@ -31,7 +31,7 @@ def test_ai_states_and_health_still_200(config, transport, expected):
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert body["db"] == {"status": "ok", "schema_version": 1}
+    assert body["db"]["status"] == "ok" and body["db"]["schema_version"] >= 1
     assert body["ai"]["status"] == expected
     assert body["ai"]["model"] == MODEL
     assert body["ai"]["message"]

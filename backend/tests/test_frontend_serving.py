@@ -17,9 +17,7 @@ def build_fake_dist(tmp_path):
 def client_for(tmp_path, dist):
     config = make_config(tmp_path)
     config = type(config)(data_dir=config.data_dir, port=config.port, frontend_dist=dist)
-    return TestClient(
-        create_app(config, ollama_transport=ollama_transport(down=True)), base_url=BASE_URL
-    )
+    return TestClient(create_app(config, ollama_transport=ollama_transport(down=True)), base_url=BASE_URL)
 
 
 def test_index_and_client_routes(tmp_path):

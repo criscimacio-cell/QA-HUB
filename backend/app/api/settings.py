@@ -38,8 +38,7 @@ class SettingsPatch(BaseModel):
 
 def read_settings(conn: sqlite3.Connection) -> Settings:
     row = conn.execute(
-        "SELECT theme, ai_enabled, ai_model, ai_timeout_s, updated_at FROM settings"
-        " WHERE id = 'singleton'"
+        "SELECT theme, ai_enabled, ai_model, ai_timeout_s, updated_at FROM settings WHERE id = 'singleton'"
     ).fetchone()
     if row is None:
         raise ApiError(500, "internal_error", "Settings row is missing.")

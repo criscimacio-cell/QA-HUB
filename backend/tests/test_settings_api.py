@@ -83,8 +83,6 @@ def test_empty_patch_is_rejected(client):
 
 
 def test_malformed_json_is_rejected(client):
-    r = client.patch(
-        "/api/v1/settings", content="{not json", headers={"content-type": "application/json"}
-    )
+    r = client.patch("/api/v1/settings", content="{not json", headers={"content-type": "application/json"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "validation_error"

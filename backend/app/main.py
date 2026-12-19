@@ -15,11 +15,15 @@ from app import APP_VERSION
 from app.api import backups as backups_api
 from app.api import health as health_api
 from app.api import settings as settings_api
+from app.api import templates as templates_api
+from app.api import testsuites as testsuites_api
+from app.api import tickets as tickets_api
 from app.config import Config, load_config
-from app.db import init_database
+from app.db import connect, init_database
 from app.errors import ApiError, install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
+from app.services.templates_builtin import seed_builtin_templates
 
 log = logging.getLogger("qa_companion")
 
@@ -33,6 +37,11 @@ def create_app(
     setup_logging(config.logs_dir)
     # Fail at startup, not on the first request, if the database cannot be migrated.
     init_database(config.db_path)
+    conn = connect(config.db_path)
+    try:
+        seed_builtin_templates(conn)
+    finally:
+        conn.close()
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
@@ -64,6 +73,9 @@ def create_app(
     app.include_router(health_api.router)
     app.include_router(settings_api.router)
     app.include_router(backups_api.router)
+    app.include_router(templates_api.router)
+    app.include_router(tickets_api.router)
+    app.include_router(testsuites_api.router)
     _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,

@@ -52,8 +52,7 @@ async def probe(
         return AiHealth(
             status="unavailable",
             model=model,
-            message="Ollama is not reachable. Start it with: ollama serve "
-            "(or: sudo systemctl start ollama).",
+            message="Ollama is not reachable. Start it with: ollama serve (or: sudo systemctl start ollama).",
         )
     if not any(_matches(n, model) for n in names):
         return AiHealth(

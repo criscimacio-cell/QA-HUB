@@ -22,9 +22,7 @@ def setup_logging(logs_dir: Path) -> Path:
     for handler in list(root.handlers):
         root.removeHandler(handler)
         handler.close()
-    file_handler = RotatingFileHandler(
-        log_file, maxBytes=1_000_000, backupCount=3, encoding="utf-8"
-    )
+    file_handler = RotatingFileHandler(log_file, maxBytes=1_000_000, backupCount=3, encoding="utf-8")
     file_handler.setFormatter(logging.Formatter(_FORMAT))
     console = logging.StreamHandler()
     console.setFormatter(logging.Formatter(_FORMAT))

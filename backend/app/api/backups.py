@@ -56,9 +56,7 @@ def _path_or_404(request: Request, name: str):
 async def create_backup(request: Request) -> BackupOut:
     config = request.app.state.config
     try:
-        info = await run_in_threadpool(
-            svc.create_backup, config.db_path, config.backups_dir, APP_VERSION
-        )
+        info = await run_in_threadpool(svc.create_backup, config.db_path, config.backups_dir, APP_VERSION)
     except svc.BackupError as exc:
         raise ApiError(500, "backup_failed", str(exc)) from exc
     return BackupOut(**asdict(info))

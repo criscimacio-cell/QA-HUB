@@ -121,9 +121,7 @@ def create_backup(db_path: Path, backups_dir: Path, app_version: str) -> BackupI
             "app_version": app_version,
             "schema_version": version,
             "created_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
-            "files": [
-                {"path": DB_NAME, "sha256": _sha256(copy), "size_bytes": copy.stat().st_size}
-            ],
+            "files": [{"path": DB_NAME, "sha256": _sha256(copy), "size_bytes": copy.stat().st_size}],
         }
         name = _unique_name(backups_dir, now)
         tmp_zip = tmp_dir / name
@@ -188,13 +186,9 @@ def verify_backup(path: Path, current_schema_version: int) -> VerifyResult:
         names = [i.filename for i in infos]
         total = sum(i.file_size for i in infos)
         size_ok = len(infos) <= MAX_ENTRIES and total <= MAX_UNCOMPRESSED_BYTES
-        checks.append(
-            Check("size_limits", size_ok, f"{len(infos)} entries, {total} bytes uncompressed")
-        )
+        checks.append(Check("size_limits", size_ok, f"{len(infos)} entries, {total} bytes uncompressed"))
         unsafe = [n for n in names if not _safe_member(n)]
-        checks.append(
-            Check("safe_paths", not unsafe, "ok" if not unsafe else f"unsafe paths: {unsafe}")
-        )
+        checks.append(Check("safe_paths", not unsafe, "ok" if not unsafe else f"unsafe paths: {unsafe}"))
         if not size_ok or unsafe:
             return result
 
@@ -210,9 +204,7 @@ def verify_backup(path: Path, current_schema_version: int) -> VerifyResult:
             return result
         result.manifest = manifest
 
-        fmt_ok = (
-            manifest.get("format") == FORMAT and manifest.get("format_version") == FORMAT_VERSION
-        )
+        fmt_ok = manifest.get("format") == FORMAT and manifest.get("format_version") == FORMAT_VERSION
         checks.append(
             Check(
                 "manifest",
@@ -260,9 +252,7 @@ def verify_backup(path: Path, current_schema_version: int) -> VerifyResult:
                     Check(
                         f"file:{rel}",
                         ok,
-                        "hash and size match"
-                        if ok
-                        else ("hash mismatch" if not sha_ok else "size mismatch"),
+                        "hash and size match" if ok else ("hash mismatch" if not sha_ok else "size mismatch"),
                     )
                 )
             db_result = integrity_check(Path(tmp) / DB_NAME)

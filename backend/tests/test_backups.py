@@ -23,7 +23,7 @@ def test_backup_contents_and_manifest(client, config):
         manifest = json.loads(zf.read("manifest.json"))
         db_bytes = zf.read("qa_companion.db")
     assert manifest["format"] == "qa-companion-backup"
-    assert manifest["schema_version"] == 1
+    assert manifest["schema_version"] >= 2
     assert manifest["files"][0]["sha256"] == hashlib.sha256(db_bytes).hexdigest()
     # The copy contains the saved setting.
     copy = config.data_dir / "copy.db"
@@ -146,9 +146,7 @@ def test_verify_not_a_zip_is_422(client, config):
 
 
 def test_verify_unknown_name_is_404(client):
-    r = client.post(
-        "/api/v1/backups/verify", json={"name": "qa-companion-backup-20200101-000000.zip"}
-    )
+    r = client.post("/api/v1/backups/verify", json={"name": "qa-companion-backup-20200101-000000.zip"})
     assert r.status_code == 404
 
 

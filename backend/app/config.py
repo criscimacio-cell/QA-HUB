@@ -43,9 +43,7 @@ class Config:
                 f"got {self.ollama_url!r}. Remote AI is not allowed."
             )
         if parts.path not in {"", "/"} or parts.query or parts.username or parts.password:
-            raise ConfigError(
-                f"Ollama URL must be only scheme, host and port; got {self.ollama_url!r}."
-            )
+            raise ConfigError(f"Ollama URL must be only scheme, host and port; got {self.ollama_url!r}.")
         data_dir = self.data_dir.expanduser().resolve()
         if data_dir == REPO_ROOT or REPO_ROOT in data_dir.parents:
             raise ConfigError(
