@@ -1,0 +1,18 @@
+ID,Phase,Task,Priority,Status,Acceptance reference
+QA-001,0,Hardware and license assessment,Critical,Planned,AC14
+QA-002,0,Approve scope and contracts,Critical,Planned,AC01
+QA-003,1,App shell and navigation,Critical,Planned,AC01
+QA-004,1,Settings and persistence,Critical,Planned,AC02
+QA-005,1,Initial backup,High,Planned,AC11
+QA-006,2,Ticket templates and editor,Critical,Planned,AC03
+QA-007,2,Local AI and fallback,Critical,Planned,AC04
+QA-008,2,Test case generator and exports,Critical,Planned,AC05
+QA-009,3,Academy and dictionary,Critical,Planned,AC06
+QA-010,3,Quizzes and progress,High,Planned,AC07
+QA-011,3,Mentor and notes,High,Planned,AC06
+QA-012,4,Guided labs and reset,Critical,Planned,AC08
+QA-013,4,Sandbox runners,High,Planned,AC08
+QA-014,5,Toolbox and uploads,High,Planned,AC09
+QA-015,5,Knowledge retrieval,High,Planned,AC10
+QA-016,5,Evidence and backup restore,High,Planned,AC11
+QA-017,5,Release regression,Critical,Planned,AC12–AC15

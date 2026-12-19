@@ -1,0 +1,4 @@
+# UI and UX
+Proposed teal accent, light/dark mode, collapsible sidebar, responsive desktop-first layout, keyboard access, clear labels and global search.
+Navigation: Dashboard, Academy, Practice, Tickets, Test Cases, Mentor, Toolbox, Knowledge, Progress, Settings.
+Dashboard: continue learning, skill progress, recent tickets, quick actions, AI availability. Academy: tracks → lesson → guided practice → quiz → recap. Ticket Studio: input panel → missing facts → editable draft → copy/export/save. Test Studio: requirements → coverage selection → cases and clarifications → review/export. Labs: instructions, sandbox, hints, reset, report defect. Settings: model status, explanation style, templates, backups. Show loading, empty, error and offline states. No fake progress or placeholder actions presented as functional.
