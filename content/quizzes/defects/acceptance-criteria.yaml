@@ -1,0 +1,38 @@
+lesson: defects.acceptance-criteria
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which is a testable acceptance criterion?"
+    choices:
+      - { id: a, text: "The page should be fast" }
+      - { id: b, text: "Given 1,000 claims, when the clerk searches by member ID, then results appear within 2 seconds" }
+      - { id: c, text: "The page should be user-friendly" }
+    answer: [b]
+    hint: "Can you answer yes or no?"
+    explanation: "It has a measurable result. 'Fast' and 'user-friendly' mean different things to different people."
+  - id: q2
+    type: order
+    prompt: "Put the parts of the format in order."
+    choices:
+      - { id: a, text: "Given" }
+      - { id: b, text: "When" }
+      - { id: c, text: "Then" }
+    answer: [a, b, c]
+    hint: "Situation, action, result."
+    explanation: "Given (situation), When (action), Then (observable result)."
+  - id: q3
+    type: true_false
+    prompt: "Acceptance criteria should only cover the happy path."
+    answer: [false]
+    hint: "What happens when data is missing?"
+    explanation: "Include error and edge cases, or they will be guessed later."
+  - id: q4
+    type: single
+    prompt: "\"Add a dropdown for member type\" as an AC is a problem because…"
+    choices:
+      - { id: a, text: "It describes a solution, not the behaviour the user needs" }
+      - { id: b, text: "Dropdowns are not allowed" }
+    answer: [a]
+    hint: "What should AC describe?"
+    explanation: "AC describe observable behaviour; the team chooses how to build it."

@@ -17,6 +17,7 @@ DEFAULT_PORT = 8765
 DEFAULT_OLLAMA_URL = "http://127.0.0.1:11434"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_FRONTEND_DIST = REPO_ROOT / "frontend" / "dist"
+DEFAULT_CONTENT_DIR = REPO_ROOT / "content"
 
 
 class ConfigError(ValueError):
@@ -30,6 +31,7 @@ class Config:
     port: int = DEFAULT_PORT
     ollama_url: str = DEFAULT_OLLAMA_URL
     frontend_dist: Path = DEFAULT_FRONTEND_DIST
+    content_dir: Path = DEFAULT_CONTENT_DIR
 
     def __post_init__(self) -> None:
         if self.host != LOOPBACK_HOST:
@@ -90,4 +92,5 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
         port=port,
         ollama_url=env.get("QA_COMPANION_OLLAMA_URL", DEFAULT_OLLAMA_URL),
         frontend_dist=Path(env.get("QA_COMPANION_FRONTEND_DIST") or DEFAULT_FRONTEND_DIST),
+        content_dir=Path(env.get("QA_COMPANION_CONTENT_DIR") or DEFAULT_CONTENT_DIR),
     )

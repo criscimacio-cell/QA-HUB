@@ -1,0 +1,44 @@
+lesson: defects.writing-defect-tickets
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which title follows the template?"
+    choices:
+      - { id: a, text: "Bug in claims!!!" }
+      - { id: b, text: "[Claims] Medicine price not refreshed after service date change" }
+      - { id: c, text: "Please fix ASAP" }
+    answer: [b]
+    hint: "[Module] What is wrong — when/where."
+    explanation: "It names the module, what is wrong and when it happens."
+  - id: q2
+    type: single
+    prompt: "You did not record the exact steps. What goes in Steps to Reproduce?"
+    choices:
+      - { id: a, text: "Steps that probably happened" }
+      - { id: b, text: "Not provided" }
+      - { id: c, text: "Copy steps from another ticket" }
+    answer: [b]
+    hint: "Never invent what you did not observe."
+    explanation: "Write Not provided. Invented steps send developers the wrong way."
+  - id: q3
+    type: single
+    prompt: "No document confirms the correct price. How do you write the expected result?"
+    choices:
+      - { id: a, text: "As a fact" }
+      - { id: b, text: "Prefixed with 'Proposed:'" }
+      - { id: c, text: "Leave the whole ticket unsent" }
+    answer: [b]
+    hint: "Is it a confirmed rule?"
+    explanation: "Mark it Proposed until someone confirms the rule and its source."
+  - id: q4
+    type: multi
+    prompt: "Which must never appear in a ticket? Select all that apply."
+    choices:
+      - { id: a, text: "A real patient's full name" }
+      - { id: b, text: "A login password or token" }
+      - { id: c, text: "The build number" }
+      - { id: d, text: "A fictional test member ID" }
+    answer: [a, b]
+    hint: "Think privacy and secrets."
+    explanation: "Real patient data and secrets must not be in tickets. Build numbers and test IDs are fine."

@@ -28,3 +28,40 @@ html.dark {
 html.dark :focus-visible {
   outline-color: var(--color-accent-300);
 }
+
+/* Lesson text rendered from Markdown (no typography plugin: kept small on purpose). */
+.lesson-body h2 {
+  @apply mt-8 mb-2 text-xl font-semibold;
+}
+.lesson-body p,
+.lesson-body ul,
+.lesson-body ol,
+.lesson-body table,
+.lesson-body pre {
+  @apply my-3;
+}
+.lesson-body ul {
+  @apply list-disc pl-6;
+}
+.lesson-body ol {
+  @apply list-decimal pl-6;
+}
+.lesson-body code {
+  @apply rounded bg-slate-200 px-1 text-sm dark:bg-slate-800;
+}
+.lesson-body pre {
+  @apply overflow-x-auto rounded border border-slate-300 bg-slate-100 p-3 text-sm dark:border-slate-700 dark:bg-slate-900;
+}
+.lesson-body pre code {
+  @apply bg-transparent p-0;
+}
+.lesson-body table {
+  @apply block overflow-x-auto border-collapse text-sm;
+}
+.lesson-body th,
+.lesson-body td {
+  @apply border border-slate-300 px-2 py-1 text-left align-top dark:border-slate-700;
+}
+.lesson-body th {
+  @apply bg-slate-100 dark:bg-slate-800;
+}

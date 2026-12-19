@@ -1,0 +1,40 @@
+lesson: manual.equivalence-partitioning
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Co-pay rule: regular 20%, senior 10%, indigent 0%. What is the minimum number of valid-partition tests?"
+    choices:
+      - { id: a, text: "1" }
+      - { id: b, text: "3" }
+      - { id: c, text: "One per member in the database" }
+    answer: [b]
+    hint: "How many different behaviours are there?"
+    explanation: "Three member types, three behaviours, three valid partitions. Add invalid ones too."
+  - id: q2
+    type: multi
+    prompt: "Upload accepts PDF, JPG, PNG up to 10 MB. Which are invalid partitions? Select all that apply."
+    choices:
+      - { id: a, text: "A 2 MB PDF" }
+      - { id: b, text: "An .exe file" }
+      - { id: c, text: "A 15 MB PNG" }
+      - { id: d, text: "An empty (0 byte) file" }
+    answer: [b, c, d]
+    hint: "Check both type and size."
+    explanation: "Wrong type, too big, and empty are invalid partitions. A 2 MB PDF is valid."
+  - id: q3
+    type: true_false
+    prompt: "Equivalence partitioning replaces the need for boundary value analysis."
+    answer: [false]
+    hint: "Where do off-by-one defects hide?"
+    explanation: "EP picks one value per group; boundaries test the edges between groups. Use both."
+  - id: q4
+    type: single
+    prompt: "'SENIOR' gets 10% but 'Senior' gets 20%. What did the tester discover?"
+    choices:
+      - { id: a, text: "A hidden partition caused by letter case" }
+      - { id: b, text: "A performance problem" }
+      - { id: c, text: "Nothing; both are fine" }
+    answer: [a]
+    hint: "Should letter case change the price?"
+    explanation: "The system treats two spellings differently, revealing a partition the requirement did not intend."

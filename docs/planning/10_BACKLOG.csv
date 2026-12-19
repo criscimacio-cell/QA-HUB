@@ -7,9 +7,9 @@ QA-005,1,Initial backup (restore in QA-016),High,Done,AC11
 QA-006,2,Ticket templates and editor,Critical,Built (owner check pending),AC03
 QA-007,2,Local AI and fallback,Critical,Built (owner check pending),AC04
 QA-008,2,Test case generator and exports,Critical,Built (owner check pending),AC05
-QA-009,3,Academy and dictionary,Critical,Planned,AC06
-QA-010,3,Quizzes and progress,High,Planned,AC07
-QA-011,3,Mentor and notes,High,Planned,AC06
+QA-009,3,Academy and dictionary,Critical,Built (owner check pending),AC06
+QA-010,3,Quizzes and progress,High,Built (owner check pending),AC07
+QA-011,3,Mentor and notes,High,Built (owner check pending),AC06
 QA-012,4,Guided labs and reset,Critical,Planned,AC08
 QA-013,4,Sandbox runners,High,Planned,AC08
 QA-014,5,Toolbox and uploads,High,Planned,AC09
@@ -23,9 +23,9 @@ QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
 QA-022,1,Loopback/Origin checks and log hygiene,Critical,Done,AC13 AC25
 QA-023,2,PHI and secret warning before save,High,Built (owner check pending),AC13
 QA-024,2,AI evaluation set and model choice (qwen3:4b-instruct-2507-q4_K_M vs llama3.2:3b),High,Planned,AC04 AC14
-QA-025,3,Content linter for lessons and quizzes,High,Planned,AC06
-QA-026,3,Dictionary search,Medium,Planned,AC19
-QA-027,3,Mentor with lesson grounding and fallback,Medium,Planned,AC20
+QA-025,3,Content linter for lessons and quizzes,High,Built (owner check pending),AC06
+QA-026,3,Dictionary search,Medium,Built (owner check pending),AC19
+QA-027,3,Mentor with lesson grounding and fallback,Medium,Built (owner check pending),AC20
 QA-028,4,Docker sandbox runner (ADR-006),High,Planned,AC22
 QA-029,5,Toolbox tool unit tests,Medium,Planned,AC23
 QA-030,every,Accessibility checks with axe-core per phase,High,Planned,AC12

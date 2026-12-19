@@ -1,0 +1,40 @@
+lesson: foundations.test-levels-types
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "You re-run the steps of one fixed defect to confirm the fix. This is…"
+    choices:
+      - { id: a, text: "Retesting (confirmation testing)" }
+      - { id: b, text: "Regression testing" }
+      - { id: c, text: "Smoke testing" }
+    answer: [a]
+    hint: "Are you checking the specific fix, or everything around it?"
+    explanation: "Retesting confirms the specific defect is fixed. Regression checks that nothing else broke."
+  - id: q2
+    type: single
+    prompt: "Checking that corrected prices reach the insurer's system is mainly which level?"
+    choices:
+      - { id: a, text: "Unit" }
+      - { id: b, text: "Integration" }
+      - { id: c, text: "Acceptance" }
+    answer: [b]
+    hint: "Two systems pass data to each other."
+    explanation: "Data passing between systems or components is integration testing."
+  - id: q3
+    type: true_false
+    prompt: "A smoke test is a quick check that the build is stable enough for deeper testing."
+    answer: [true]
+    hint: "Think of switching on a new device to see if smoke comes out."
+    explanation: "Smoke tests are short checks of key flows before investing time in full testing."
+  - id: q4
+    type: multi
+    prompt: "Which are non-functional test types? Select all that apply."
+    choices:
+      - { id: a, text: "Performance" }
+      - { id: b, text: "Security" }
+      - { id: c, text: "Checking the claim total is calculated correctly" }
+      - { id: d, text: "Accessibility" }
+    answer: [a, b, d]
+    hint: "Non-functional = how well, not what."
+    explanation: "Performance, security and accessibility are about how well the system works. A calculation result is functional."

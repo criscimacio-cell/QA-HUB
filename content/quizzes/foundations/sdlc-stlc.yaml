@@ -1,0 +1,41 @@
+lesson: foundations.sdlc-stlc
+pass_pct: 80
+questions:
+  - id: q1
+    type: order
+    prompt: "Put the STLC activities in order."
+    choices:
+      - { id: a, text: "Analyse requirements" }
+      - { id: b, text: "Plan testing" }
+      - { id: c, text: "Design test cases" }
+      - { id: d, text: "Execute tests" }
+      - { id: e, text: "Close: write the test summary" }
+    answer: [a, b, c, d, e]
+    hint: "You cannot run cases you have not designed, or design them before understanding the requirement."
+    explanation: "Analyse → plan → design → execute → close. Environment setup happens before execution."
+  - id: q2
+    type: single
+    prompt: "When is the cheapest time to find a missing business rule?"
+    choices:
+      - { id: a, text: "During requirement analysis" }
+      - { id: b, text: "During UAT" }
+      - { id: c, text: "After release" }
+    answer: [a]
+    hint: "Which stage has no code to change yet?"
+    explanation: "A question during requirement analysis costs minutes. Later it means code changes, retesting and maybe production fixes."
+  - id: q3
+    type: true_false
+    prompt: "Agile teams do not plan testing."
+    answer: [false]
+    hint: "Short cycles still need a plan, just a smaller one."
+    explanation: "Agile teams plan in each sprint. The plan is lighter and more frequent, not absent."
+  - id: q4
+    type: single
+    prompt: "What belongs in test closure?"
+    choices:
+      - { id: a, text: "A summary of what was tested, open defects and remaining risks" }
+      - { id: b, text: "Only the number of passed tests" }
+      - { id: c, text: "Nothing; closure is optional" }
+    answer: [a]
+    hint: "What would a manager need to decide on release?"
+    explanation: "Closure tells people what was covered, what was not, and what risk remains. Pass counts alone hide gaps."

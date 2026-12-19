@@ -1,0 +1,46 @@
+lesson: defects.defect-lifecycle
+pass_pct: 80
+questions:
+  - id: q1
+    type: order
+    prompt: "Put the usual stages in order."
+    choices:
+      - { id: a, text: "New" }
+      - { id: b, text: "Assigned" }
+      - { id: c, text: "Fixed" }
+      - { id: d, text: "Retest" }
+      - { id: e, text: "Closed" }
+    answer: [a, b, c, d, e]
+    hint: "Reported, given to someone, repaired, checked, done."
+    explanation: "New → Assigned → Fixed → Retest → Closed."
+  - id: q2
+    type: single
+    prompt: "The fix does not work when you retest. What status?"
+    choices:
+      - { id: a, text: "Reopened" }
+      - { id: b, text: "Duplicate" }
+      - { id: c, text: "Deferred" }
+    answer: [a]
+    hint: "The same defect is still there."
+    explanation: "Reopen it with the build, environment and what you saw."
+  - id: q3
+    type: single
+    prompt: "The business accepts the risk and plans the fix for next quarter."
+    choices:
+      - { id: a, text: "Closed" }
+      - { id: b, text: "Deferred" }
+      - { id: c, text: "Rejected" }
+    answer: [b]
+    hint: "It is still a defect, just not fixed now."
+    explanation: "Deferred keeps it visible as an accepted, open risk."
+  - id: q4
+    type: multi
+    prompt: "What should a closing comment include? Select all that apply."
+    choices:
+      - { id: a, text: "Build and environment retested" }
+      - { id: b, text: "What was checked around the fix" }
+      - { id: c, text: "What was not checked" }
+      - { id: d, text: "The developer's personal phone number" }
+    answer: [a, b, c]
+    hint: "What would help if the defect comes back?"
+    explanation: "Build, environment, coverage and gaps make the close auditable."

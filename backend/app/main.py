@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import APP_VERSION
+from app.api import academy as academy_api
 from app.api import backups as backups_api
 from app.api import health as health_api
 from app.api import settings as settings_api
@@ -23,6 +24,7 @@ from app.db import connect, init_database
 from app.errors import ApiError, install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
+from app.services.content import load_content
 from app.services.templates_builtin import seed_builtin_templates
 
 log = logging.getLogger("qa_companion")
@@ -69,6 +71,9 @@ def create_app(
     )
     app.state.config = config
     app.state.ollama_transport = ollama_transport
+    app.state.content = load_content(config.content_dir)
+    for problem in app.state.content.problems:
+        log.warning("Content problem: %s", problem)
     install_error_handlers(app)
     app.include_router(health_api.router)
     app.include_router(settings_api.router)
@@ -76,6 +81,7 @@ def create_app(
     app.include_router(templates_api.router)
     app.include_router(tickets_api.router)
     app.include_router(testsuites_api.router)
+    app.include_router(academy_api.router)
     _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,

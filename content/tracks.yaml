@@ -1,0 +1,38 @@
+# Track order, titles and lesson order. Every lesson file must be listed under its track.
+tracks:
+  - key: foundations
+    number: 1
+    title: Foundations
+    description: What QA is, how software is built, and the basic kinds of testing.
+    lessons:
+      - foundations.qa-qc-testing
+      - foundations.sdlc-stlc
+      - foundations.agile-scrum
+      - foundations.testing-principles
+      - foundations.test-levels-types
+  - key: manual
+    number: 2
+    title: Manual testing
+    description: Turning requirements into scenarios and test cases, and choosing test data well.
+    lessons:
+      - manual.scenarios-vs-cases
+      - manual.boundary-values
+      - manual.equivalence-partitioning
+      - manual.decision-tables
+      - manual.exploratory-testing
+  - key: defects
+    number: 3
+    title: Defects
+    description: Finding, describing and following up defects so they get fixed.
+    lessons:
+      - defects.defect-lifecycle
+      - defects.severity-priority
+      - defects.writing-defect-tickets
+      - defects.acceptance-criteria
+      - defects.root-cause-basics
+  - key: api
+    number: 5
+    title: API
+    description: How programs talk to each other, and how to test that. (Sample lesson only for now.)
+    lessons:
+      - api.what-is-an-api

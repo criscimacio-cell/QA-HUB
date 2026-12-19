@@ -1,0 +1,38 @@
+lesson: defects.root-cause-basics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Price recalculation only triggers on quantity edits because the story only mentioned quantity. The root cause category is…"
+    choices:
+      - { id: a, text: "Requirement gap" }
+      - { id: b, text: "Environment difference" }
+      - { id: c, text: "Hardware failure" }
+    answer: [a]
+    hint: "Where did the missing rule start?"
+    explanation: "The story never said the service date affects price: a requirement gap."
+  - id: q2
+    type: true_false
+    prompt: "\"Developer error\" is usually a complete root cause."
+    answer: [false]
+    hint: "Why was the error possible?"
+    explanation: "Ask why the mistake could happen: unclear rule, missing test, missing review."
+  - id: q3
+    type: single
+    prompt: "Login works in SIT but fails in UAT with the same build. The most likely category?"
+    choices:
+      - { id: a, text: "Environment or configuration difference" }
+      - { id: b, text: "Requirement gap" }
+    answer: [a]
+    hint: "Same code, different place."
+    explanation: "Same build, different result points to environment or configuration."
+  - id: q4
+    type: single
+    prompt: "You are not sure of the root cause. How do you write it in the ticket?"
+    choices:
+      - { id: a, text: "As a fact" }
+      - { id: b, text: "As 'likely', until the team confirms" }
+      - { id: c, text: "Leave the ticket empty" }
+    answer: [b]
+    hint: "Same rule as for expected results."
+    explanation: "Mark guesses as likely; confirmed facts only once the team agrees."

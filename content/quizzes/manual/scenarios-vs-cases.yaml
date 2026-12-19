@@ -1,0 +1,44 @@
+lesson: manual.scenarios-vs-cases
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "\"Check that ineligible members' claims are rejected\" is a…"
+    choices:
+      - { id: a, text: "Test scenario" }
+      - { id: b, text: "Test case" }
+      - { id: c, text: "Defect" }
+    answer: [a]
+    hint: "Does it have data, steps and an exact expected result?"
+    explanation: "It says what to check but not how, so it is a scenario."
+  - id: q2
+    type: single
+    prompt: "Which is the best expected result?"
+    choices:
+      - { id: a, text: "System works correctly" }
+      - { id: b, text: "Claim is rejected and the message 'Member not eligible on service date' is shown" }
+      - { id: c, text: "No errors" }
+    answer: [b]
+    hint: "Could two testers disagree on whether it passed?"
+    explanation: "A good expected result is specific and observable, so anyone gets the same verdict."
+  - id: q3
+    type: single
+    prompt: "The requirement does not say what message to show. What do you put in the expected result?"
+    choices:
+      - { id: a, text: "Your best guess" }
+      - { id: b, text: "'Not provided' plus a clarification question" }
+      - { id: c, text: "Leave the case out" }
+    answer: [b]
+    hint: "Guessing hides a gap in the requirement."
+    explanation: "Mark it Not provided and ask. A guessed expected result can make a wrong behaviour look correct."
+  - id: q4
+    type: multi
+    prompt: "Which make a good test case? Select all that apply."
+    choices:
+      - { id: a, text: "Linked to a requirement" }
+      - { id: b, text: "Checks one condition" }
+      - { id: c, text: "Depends on the previous case's leftover data" }
+      - { id: d, text: "Can be repeated by someone else" }
+    answer: [a, b, d]
+    hint: "One option makes cases fragile."
+    explanation: "Traceable, single-purpose and repeatable cases are reliable. Depending on another case's data makes them fail for unrelated reasons."

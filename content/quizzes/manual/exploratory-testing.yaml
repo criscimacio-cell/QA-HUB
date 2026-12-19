@@ -1,0 +1,39 @@
+lesson: manual.exploratory-testing
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which is a well-formed charter?"
+    choices:
+      - { id: a, text: "Test the app" }
+      - { id: b, text: "Explore claim editing with date changes to discover pricing problems" }
+      - { id: c, text: "Click everything" }
+    answer: [b]
+    hint: "Target, resources, information."
+    explanation: "A charter names what to explore, how, and what you hope to learn."
+  - id: q2
+    type: true_false
+    prompt: "Exploratory testing means testing without any notes or plan."
+    answer: [false]
+    hint: "How would you reproduce a defect later?"
+    explanation: "Exploration is structured: a charter, a time box and notes."
+  - id: q3
+    type: multi
+    prompt: "What should come out of a session? Select all that apply."
+    choices:
+      - { id: a, text: "Defects found" }
+      - { id: b, text: "Open questions" }
+      - { id: c, text: "Ideas for new scripted cases" }
+      - { id: d, text: "A promise that no other defects exist" }
+    answer: [a, b, c]
+    hint: "One option breaks a testing principle."
+    explanation: "Sessions produce defects, questions and case ideas. They cannot prove absence of defects."
+  - id: q4
+    type: single
+    prompt: "Exploratory testing is best used…"
+    choices:
+      - { id: a, text: "Instead of all regression testing" }
+      - { id: b, text: "Alongside scripted testing, to find what scripts did not anticipate" }
+    answer: [b]
+    hint: "Each approach finds different things."
+    explanation: "Scripted tests give repeatable coverage; exploration finds the unexpected. Use both."

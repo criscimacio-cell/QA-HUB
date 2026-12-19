@@ -1,5 +1,10 @@
 import { Route, Routes } from 'react-router'
 import Layout from './layout/Layout'
+import AcademyPage from './pages/academy/AcademyPage'
+import DictionaryPage from './pages/academy/DictionaryPage'
+import LessonPage from './pages/academy/LessonPage'
+import MentorPage from './pages/academy/MentorPage'
+import ProgressPage from './pages/academy/ProgressPage'
 import { SettingsProvider } from './lib/settings'
 import DashboardPage from './pages/DashboardPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -19,6 +24,11 @@ export default function App() {
         <Routes>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/academy" element={<AcademyPage />} />
+          <Route path="/academy/dictionary" element={<DictionaryPage />} />
+          <Route path="/academy/:key" element={<LessonPage />} />
+          <Route path="/mentor" element={<MentorPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
           <Route path="/tickets" element={<TicketsPage />} />
           <Route path="/tickets/templates" element={<TemplatesPage />} />
           <Route path="/tickets/:id" element={<TicketDetailPage />} />

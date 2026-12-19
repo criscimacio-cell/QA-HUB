@@ -238,6 +238,118 @@ export interface Analysis {
   gaps: { requirement_ref: string | null; text: string }[]
 }
 
+// ---- Phase 3: Academy -----------------------------------------------------------------
+
+export interface LessonSummary {
+  key: string
+  title: string
+  level: string
+  minutes: number
+  reviewed: boolean
+  prerequisites: string[]
+  mastered: boolean
+  best_score_pct: number | null
+  attempts: number
+  last_attempt_at: string | null
+}
+
+export interface Track {
+  key: string
+  number: number
+  title: string
+  description: string
+  lessons: LessonSummary[]
+}
+
+export interface Term {
+  term: string
+  slug: string
+  plain: string
+  analogy?: string
+  technical?: string
+  taglish: string
+  related?: string[]
+  lesson?: string
+  lesson_title?: string | null
+}
+
+export interface Lesson extends LessonSummary {
+  track: string
+  reviewed_by: string | null
+  reviewed_on: string | null
+  body: string
+  prerequisite_titles: { key: string; title: string; mastered: boolean }[]
+  terms: Term[]
+  has_quiz: boolean
+  previous: string | null
+  next: string | null
+}
+
+export type QuestionType = 'single' | 'multi' | 'order' | 'true_false'
+
+export interface Question {
+  id: string
+  type: QuestionType
+  prompt: string
+  hint: string
+  choices?: { id: string; text: string }[]
+}
+
+export interface Quiz {
+  lesson: string
+  pass_pct: number
+  version: string
+  questions: Question[]
+}
+
+export type Answer = (string | boolean)[]
+
+export interface AttemptResult {
+  score_pct: number
+  passed: boolean
+  pass_pct: number
+  correct: number
+  total: number
+  mastered: boolean
+  results: { id: string; correct: boolean; your_answer: Answer; correct_answer: Answer; explanation: string }[]
+}
+
+export interface Progress {
+  rule: string
+  lessons_total: number
+  lessons_mastered: number
+  tracks: { key: string; title: string; total: number; mastered: number; lessons: LessonSummary[] }[]
+  recent_attempts: { lesson_key: string; title: string; score_pct: number; passed: boolean; created_at: string }[]
+}
+
+export interface Note {
+  id: string
+  lesson_key: string | null
+  title: string
+  body: string
+  created_at: string
+  updated_at: string
+}
+
+export interface MentorMatch {
+  kind: 'lesson' | 'dictionary'
+  lesson_key: string | null
+  lesson_title: string
+  section: string
+  text: string
+}
+
+export interface MentorAnswer {
+  source: 'ai' | 'lessons'
+  answer: string | null
+  unsure?: boolean
+  sections?: string[]
+  model?: string
+  duration_ms?: number
+  matches: MentorMatch[]
+  message: string
+}
+
 const enc = encodeURIComponent
 
 export const api = {
@@ -290,5 +402,21 @@ export const api = {
   patchGap: (id: string, gapId: string, patch: { status: Gap['status']; answer?: string | null }) =>
     request<Suite>('PATCH', `/test-suites/${enc(id)}/gaps/${enc(gapId)}`, patch),
   aiCases: (id: string) => request<Suite>('POST', `/test-suites/${enc(id)}/ai-cases`),
+  tracks: () => request<{ tracks: Track[]; content_problems: string[] }>('GET', '/academy/tracks'),
+  lesson: (key: string) => request<Lesson>('GET', `/academy/lessons/${enc(key)}`),
+  quiz: (key: string) => request<Quiz>('GET', `/academy/lessons/${enc(key)}/quiz`),
+  submitQuiz: (key: string, answers: Record<string, Answer>) =>
+    request<AttemptResult>('POST', `/academy/lessons/${enc(key)}/attempts`, { answers }),
+  progress: () => request<Progress>('GET', '/progress'),
+  dictionary: (q = '') => request<{ reviewed: boolean; items: Term[] }>('GET', `/dictionary${q ? `?q=${enc(q)}` : ''}`),
+  listNotes: (lessonKey?: string) =>
+    request<{ items: Note[] }>('GET', `/notes${lessonKey ? `?lesson_key=${enc(lessonKey)}` : ''}`),
+  createNote: (n: { lesson_key?: string | null; title?: string; body: string }) => request<Note>('POST', '/notes', n),
+  updateNote: (id: string, n: { lesson_key?: string | null; title?: string; body: string }) =>
+    request<Note>('PUT', `/notes/${enc(id)}`, n),
+  deleteNote: (id: string) => request<null>('DELETE', `/notes/${enc(id)}`),
+  askMentor: (question: string, lesson_key: string | null, style: 'beginner' | 'professional') =>
+    request<MentorAnswer>('POST', '/mentor/ask', { question, lesson_key, style }),
+
   suiteExportUrl: (id: string, format: 'csv' | 'xlsx' | 'pdf') => `/api/v1/test-suites/${enc(id)}/export?format=${format}`,
 }

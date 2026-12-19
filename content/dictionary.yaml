@@ -1,0 +1,124 @@
+# QA dictionary. Taglish lines are drafts until the owner reviews the file (Q-06, Q-08).
+reviewed_by: null
+reviewed_on: null
+terms:
+  - term: QA
+    slug: qa
+    plain: "Quality Assurance: improving how work is done so fewer defects are made."
+    analogy: "A recipe card and clean kitchen rules that stop bad bread being baked."
+    technical: "Planned process activities that give confidence a product will meet its requirements."
+    related: [qc, testing]
+    lesson: foundations.qa-qc-testing
+    taglish: "Pinapaganda yung proseso para mas kaunti ang mali bago pa gawin ang system."
+  - term: QC
+    slug: qc
+    plain: "Quality Control: checking the finished product to find what is wrong."
+    analogy: "Tasting a loaf from each batch before it goes on the shelf."
+    technical: "Activities that examine a work product against requirements to detect defects."
+    related: [qa, testing]
+    lesson: foundations.qa-qc-testing
+    taglish: "Chine-check yung tapos na product para mahanap ang mga mali."
+  - term: Testing
+    slug: testing
+    plain: "Using the software on purpose to see if it behaves as expected."
+    analogy: "Test-driving a car before buying it."
+    technical: "Executing or examining a system to find defects and check it meets its requirements."
+    related: [qc, test-case]
+    lesson: foundations.qa-qc-testing
+    taglish: "Ginagamit mo yung system nang sinasadya para makita kung tama ang galaw niya."
+  - term: Defect / Bug
+    slug: defect
+    plain: "Something in the software that does not work as it should."
+    analogy: "A tap that drips even when it is turned off."
+    technical: "A flaw in a work product that can cause it to fail to meet its requirements."
+    related: [severity, priority, root-cause]
+    lesson: defects.defect-lifecycle
+    taglish: "Mali o sira sa system na hindi tugma sa dapat mangyari."
+  - term: Severity
+    slug: severity
+    plain: "How bad a defect is for the system or the user."
+    analogy: "A cracked wall is low severity; a broken water heater is high."
+    technical: "The degree of impact a defect has on the operation of a system (S1 Critical to S4 Trivial in this app)."
+    related: [priority, defect]
+    lesson: defects.severity-priority
+    taglish: "Gaano kalala yung epekto ng bug sa system o sa user."
+  - term: Priority
+    slug: priority
+    plain: "How soon a defect should be fixed. The business decides."
+    analogy: "Fixing the paint by the door first because guests arrive tomorrow."
+    technical: "The order in which defects should be fixed, set by business need (P1 now to P4 backlog in this app)."
+    related: [severity, defect]
+    lesson: defects.severity-priority
+    taglish: "Gaano kabilis dapat ayusin yung bug; ang business ang nagdedesisyon."
+  - term: Test case
+    slug: test-case
+    plain: "Exact data, steps and expected result for checking one thing, so anyone can repeat it."
+    analogy: "A recipe precise enough that anyone gets the same cake."
+    technical: "A set of preconditions, inputs, steps and expected results developed to check a test condition."
+    related: [test-scenario, acceptance-criteria]
+    lesson: manual.scenarios-vs-cases
+    taglish: "Detalyadong steps, data at expected result para ma-check ang isang bagay."
+  - term: Test scenario
+    slug: test-scenario
+    plain: "One line saying what you want to check, without the detailed steps."
+    analogy: "'Check the brakes work in the rain' before writing how."
+    technical: "A high-level description of a situation to be tested, usually traced to a requirement."
+    related: [test-case]
+    lesson: manual.scenarios-vs-cases
+    taglish: "Isang linya kung ano ang ite-test, wala pang detalyadong steps."
+  - term: Acceptance criteria
+    slug: acceptance-criteria
+    plain: "Agreed, testable conditions a story must meet to be accepted."
+    analogy: "A cake order that says flavour, size, message and pick-up time."
+    technical: "Specific conditions, often written Given/When/Then, that a user story must satisfy."
+    related: [test-case]
+    lesson: defects.acceptance-criteria
+    taglish: "Mga kondisyon na napagkasunduan para masabing tapos at tama ang story."
+  - term: Regression testing
+    slug: regression-testing
+    plain: "Re-checking things that used to work, after a change, to make sure they still work."
+    analogy: "After fixing a leaking pipe, you check the other taps still run."
+    technical: "Re-execution of tests on changed software to detect defects introduced or uncovered by the change."
+    related: [smoke-testing, retesting]
+    lesson: foundations.test-levels-types
+    taglish: "I-check ulit yung dating gumagana pagkatapos ng bagong change, baka may nasira."
+  - term: Smoke testing
+    slug: smoke-testing
+    plain: "A quick check that a new build works well enough to test further."
+    analogy: "Switching on a new device to make sure no smoke comes out."
+    technical: "A small set of tests on key functions to decide whether a build is stable enough for detailed testing."
+    related: [regression-testing]
+    lesson: foundations.test-levels-types
+    taglish: "Mabilisang check kung buhay at pwede nang i-test nang mas malalim ang bagong build."
+  - term: Retesting
+    slug: retesting
+    plain: "Running a fixed defect's steps again to confirm the fix works."
+    analogy: "Checking the tap that the plumber just repaired."
+    technical: "Confirmation testing: re-executing the tests that found a defect to verify its fix."
+    related: [regression-testing, defect]
+    lesson: foundations.test-levels-types
+    taglish: "Inuulit yung steps ng na-fix na bug para siguraduhing ayos na talaga."
+  - term: Boundary value analysis
+    slug: boundary-value-analysis
+    plain: "Testing exactly at and just beyond the edges of allowed values."
+    analogy: "Checking children who are 119, 120 and 121 cm tall at a ride's height limit."
+    technical: "A test design technique using values at and adjacent to the boundaries of equivalence partitions."
+    related: [equivalence-partitioning]
+    lesson: manual.boundary-values
+    taglish: "Tine-test yung mismong hangganan at isang hakbang lampas dito, kasi doon madalas ang mali."
+  - term: Equivalence partitioning
+    slug: equivalence-partitioning
+    plain: "Grouping inputs that should behave the same and testing one from each group."
+    analogy: "Testing one child, one adult and one senior ticket price instead of every age."
+    technical: "A test design technique that divides inputs into classes expected to be processed the same way."
+    related: [boundary-value-analysis]
+    lesson: manual.equivalence-partitioning
+    taglish: "Pinapangkat yung mga input na pareho ang dapat na resulta, tapos isa lang ang tine-test bawat grupo."
+  - term: Root cause
+    slug: root-cause
+    plain: "The real reason a defect happened, not just where it showed up."
+    analogy: "The loose pipe joint, not the wet floor."
+    technical: "The underlying source of a defect, found by root cause analysis such as the 5 Whys."
+    related: [defect]
+    lesson: defects.root-cause-basics
+    taglish: "Yung totoong dahilan kung bakit nagka-bug, hindi lang kung saan ito lumabas."

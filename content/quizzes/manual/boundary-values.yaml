@@ -1,0 +1,41 @@
+lesson: manual.boundary-values
+pass_pct: 80
+questions:
+  - id: q1
+    type: multi
+    prompt: "Rule: quantity 1 to 30 inclusive. Which values are the two-value boundary tests? Select all that apply."
+    choices:
+      - { id: a, text: "0" }
+      - { id: b, text: "1" }
+      - { id: c, text: "15" }
+      - { id: d, text: "30" }
+      - { id: e, text: "31" }
+    answer: [a, b, d, e]
+    hint: "At each edge, and one step outside it."
+    explanation: "0, 1, 30 and 31 sit on and just outside each edge. 15 is a middle value."
+  - id: q2
+    type: single
+    prompt: "Quantity 30 is rejected, but the rule says up to 30 inclusive. What is the likely cause?"
+    choices:
+      - { id: a, text: "An off-by-one comparison such as < 30 instead of <= 30" }
+      - { id: b, text: "The database is down" }
+      - { id: c, text: "The tester used the wrong browser" }
+    answer: [a]
+    hint: "Only the edge value fails."
+    explanation: "When only the boundary fails, a wrong comparison operator is the usual cause."
+  - id: q3
+    type: single
+    prompt: "\"Password must be 8 to 64 characters.\" Which lengths test the upper edge?"
+    choices:
+      - { id: a, text: "63 and 64" }
+      - { id: b, text: "64 and 65" }
+      - { id: c, text: "100" }
+    answer: [b]
+    hint: "On the edge, and one step over."
+    explanation: "64 should be accepted and 65 rejected."
+  - id: q4
+    type: true_false
+    prompt: "If a requirement says \"between 1 and 30\", you should assume 1 and 30 are allowed."
+    answer: [false]
+    hint: "Is 'between' clear about the ends?"
+    explanation: "'Between' is ambiguous. Ask whether the ends are included."

@@ -1,0 +1,49 @@
+lesson: foundations.qa-qc-testing
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Reviewing a requirement for unclear words before any code is written is an example of…"
+    choices:
+      - { id: a, text: "Quality Assurance (preventing defects)" }
+      - { id: b, text: "Quality Control (detecting defects in the product)" }
+      - { id: c, text: "Regression testing" }
+    answer: [a]
+    hint: "Is there a product to check yet?"
+    explanation: "No product exists yet, so this improves the process to prevent defects. That is QA."
+  - id: q2
+    type: single
+    prompt: "Running test cases on a new build to find defects is mainly…"
+    choices:
+      - { id: a, text: "QA" }
+      - { id: b, text: "QC" }
+    answer: [b]
+    hint: "Are you checking the process or the product?"
+    explanation: "Testing a build checks the product, so it is Quality Control."
+  - id: q3
+    type: true_false
+    prompt: "Thorough testing can prove that software has no defects."
+    answer: [false]
+    hint: "Can you try every possible input and situation?"
+    explanation: "Testing shows defects are present; it cannot prove they are absent. It reduces risk."
+  - id: q4
+    type: multi
+    prompt: "Which are QA (process) activities? Select all that apply."
+    choices:
+      - { id: a, text: "Adding a checklist for date-based pricing rules" }
+      - { id: b, text: "Training the team on writing acceptance criteria" }
+      - { id: c, text: "Retesting a fixed defect" }
+      - { id: d, text: "Agreeing a coding standard" }
+    answer: [a, b, d]
+    hint: "Which ones change how work is done rather than check one result?"
+    explanation: "Checklists, training and standards improve the process (QA). Retesting a fix checks the product (QC)."
+  - id: q5
+    type: single
+    prompt: "The same type of price defect escapes three sprints in a row. What is the most useful QA response?"
+    choices:
+      - { id: a, text: "Test harder next sprint" }
+      - { id: b, text: "Find which process step lets it through and change that step" }
+      - { id: c, text: "Lower its severity" }
+    answer: [b]
+    hint: "Repeated defects point to a process gap."
+    explanation: "A repeated defect means the process allows it. Fixing the step (for example a missing acceptance criterion) prevents it."

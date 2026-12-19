@@ -1,0 +1,39 @@
+lesson: foundations.agile-scrum
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "\"I am blocked: there is no test data in SIT.\" Where should you raise this first?"
+    choices:
+      - { id: a, text: "Daily stand-up" }
+      - { id: b, text: "Sprint review" }
+      - { id: c, text: "Next quarter's planning" }
+    answer: [a]
+    hint: "Which meeting is for daily blockers?"
+    explanation: "The stand-up is where blockers are raised each day so they can be removed quickly."
+  - id: q2
+    type: single
+    prompt: "What is the Definition of Done?"
+    choices:
+      - { id: a, text: "A checklist every backlog item must meet before it counts as done" }
+      - { id: b, text: "The date the sprint ends" }
+      - { id: c, text: "The Product Owner's opinion" }
+    answer: [a]
+    hint: "It is agreed by the team and applies to every item."
+    explanation: "The DoD is the shared checklist, for example: reviewed, tested, no open S1/S2 defects."
+  - id: q3
+    type: multi
+    prompt: "Which are signs of a \"mini-waterfall\" sprint? Select all that apply."
+    choices:
+      - { id: a, text: "All testing squeezed into the last two days" }
+      - { id: b, text: "Stories tested as soon as each is built" }
+      - { id: c, text: "Builds handed to testers only at the end" }
+    answer: [a, c]
+    hint: "Waterfall means one stage after another."
+    explanation: "Testing at the end of the sprint, with builds arriving late, repeats waterfall in small form. Testing each story as it is ready avoids it."
+  - id: q4
+    type: true_false
+    prompt: "In Scrum, testers are part of the Developers."
+    answer: [true]
+    hint: "Scrum's term covers everyone who builds the increment."
+    explanation: "Scrum uses 'Developers' for everyone who builds the product, including testers."

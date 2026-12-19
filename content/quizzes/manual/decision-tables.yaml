@@ -1,0 +1,39 @@
+lesson: manual.decision-tables
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A rule has 3 yes/no conditions. How many combinations does the full decision table have?"
+    choices:
+      - { id: a, text: "3" }
+      - { id: b, text: "6" }
+      - { id: c, text: "8" }
+    answer: [c]
+    hint: "2 to the power of the number of conditions."
+    explanation: "2³ = 8 combinations."
+  - id: q2
+    type: single
+    prompt: "The requirement does not say what happens in one column. What do you do?"
+    choices:
+      - { id: a, text: "Pick the most likely result" }
+      - { id: b, text: "Mark it with ? and ask the business" }
+      - { id: c, text: "Delete the column" }
+    answer: [b]
+    hint: "An unanswered combination is a gap in the requirement."
+    explanation: "Raise a clarification. Guessing turns a missing rule into a hidden defect."
+  - id: q3
+    type: true_false
+    prompt: "You may merge columns as soon as you believe they give the same result."
+    answer: [false]
+    hint: "Who decides the business rule?"
+    explanation: "Merge only after the business confirms. Otherwise you may hide a combination that behaves differently."
+  - id: q4
+    type: single
+    prompt: "Why are decision tables useful for testers?"
+    choices:
+      - { id: a, text: "They show every combination, so missing rules become visible" }
+      - { id: b, text: "They replace the need for requirements" }
+      - { id: c, text: "They make tests run faster" }
+    answer: [a]
+    hint: "What does a paragraph of text hide?"
+    explanation: "Listing combinations exposes ones nobody decided, before code is written."

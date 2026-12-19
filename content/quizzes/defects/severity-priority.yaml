@@ -1,0 +1,38 @@
+lesson: defects.severity-priority
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Member B can open member A's claim by changing the ID in the URL. Suggested severity?"
+    choices:
+      - { id: a, text: "S1 Critical" }
+      - { id: b, text: "S3 Minor" }
+      - { id: c, text: "S4 Trivial" }
+    answer: [a]
+    hint: "Is personal data exposed?"
+    explanation: "Exposing another member's data is a security and privacy breach: S1."
+  - id: q2
+    type: single
+    prompt: "A typo in a letter sent to the regulator tomorrow. Which is most likely?"
+    choices:
+      - { id: a, text: "S4 severity, P1 priority" }
+      - { id: b, text: "S1 severity, P4 priority" }
+    answer: [a]
+    hint: "How bad vs how soon."
+    explanation: "A typo is cosmetic (S4), but the deadline and audience make it urgent (P1)."
+  - id: q3
+    type: true_false
+    prompt: "Testers should decide the final priority."
+    answer: [false]
+    hint: "Who weighs business deadlines and cost?"
+    explanation: "Testers suggest severity and give facts; the business or team sets priority."
+  - id: q4
+    type: single
+    prompt: "Wrong amount shown, but re-adding the line fixes it. Suggested severity?"
+    choices:
+      - { id: a, text: "S1" }
+      - { id: b, text: "S2" }
+      - { id: c, text: "S4" }
+    answer: [b]
+    hint: "Main feature wrong, workaround exists."
+    explanation: "S2 Major: a main feature is wrong but a workaround exists."

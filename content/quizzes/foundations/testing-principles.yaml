@@ -1,0 +1,39 @@
+lesson: foundations.testing-principles
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "The same regression suite has passed for months but missed a new date-handling defect. Which principle?"
+    choices:
+      - { id: a, text: "Pesticide paradox" }
+      - { id: b, text: "Defect clustering" }
+      - { id: c, text: "Early testing" }
+    answer: [a]
+    hint: "What happens to pests sprayed with the same pesticide for years?"
+    explanation: "Tests repeated unchanged stop finding new defects. Review and refresh them."
+  - id: q2
+    type: single
+    prompt: "A manager asks you to confirm the release is defect-free. What is the honest answer?"
+    choices:
+      - { id: a, text: "Yes, all tests passed" }
+      - { id: b, text: "Testing found no open critical defects in what we covered; here is what was not covered and the remaining risk" }
+    answer: [b]
+    hint: "Can testing prove absence?"
+    explanation: "Testing shows presence, not absence. Report coverage and risk instead of promising zero defects."
+  - id: q3
+    type: true_false
+    prompt: "Software with zero known defects is always a success."
+    answer: [false]
+    hint: "Think of the absence-of-errors fallacy."
+    explanation: "If it does not meet users' needs, it fails even with no defects."
+  - id: q4
+    type: multi
+    prompt: "Which actions follow the principles? Select all that apply."
+    choices:
+      - { id: a, text: "Spend more testing time on modules with many past defects" }
+      - { id: b, text: "Review requirements before coding" }
+      - { id: c, text: "Try to test every input combination" }
+      - { id: d, text: "Refresh test data each release" }
+    answer: [a, b, d]
+    hint: "One option breaks principle 2."
+    explanation: "Following clusters, testing early and refreshing tests are good practice. Testing every combination is impossible."
