@@ -15,6 +15,7 @@ from app import APP_VERSION
 from app.api import academy as academy_api
 from app.api import backups as backups_api
 from app.api import health as health_api
+from app.api import labs as labs_api
 from app.api import settings as settings_api
 from app.api import templates as templates_api
 from app.api import testsuites as testsuites_api
@@ -82,6 +83,7 @@ def create_app(
     app.include_router(tickets_api.router)
     app.include_router(testsuites_api.router)
     app.include_router(academy_api.router)
+    app.include_router(labs_api.router)
     _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,

@@ -10,7 +10,7 @@ export interface Section {
 export const SECTIONS: Section[] = [
   { path: '/', label: 'Dashboard', purpose: 'Status of the app and quick links.' },
   { path: '/academy', label: 'Academy', purpose: 'Lessons that teach QA step by step, in plain English.' },
-  { path: '/practice', label: 'Practice', purpose: 'Hands-on labs with fictional data and known defects to find.', phase: 4 },
+  { path: '/practice', label: 'Practice', purpose: 'Hands-on labs with fictional data and known defects to find.' },
   { path: '/tickets', label: 'Tickets', purpose: 'Turn rough notes into clear defect tickets, tasks and comments.' },
   { path: '/test-cases', label: 'Test Cases', purpose: 'Draft test cases from requirements and flag unclear rules.' },
   { path: '/mentor', label: 'Mentor', purpose: 'Ask questions about a lesson and get explanations from the local AI.' },

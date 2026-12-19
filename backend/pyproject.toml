@@ -39,3 +39,5 @@ ignore = ["S101"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S"]
+# Lab definitions are mostly learner-facing prose.
+"app/labs/*" = ["E501"]

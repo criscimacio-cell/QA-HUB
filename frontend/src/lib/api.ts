@@ -350,6 +350,56 @@ export interface MentorAnswer {
   message: string
 }
 
+// ---- Phase 4: labs ---------------------------------------------------------------------
+
+export interface RunnerStatus {
+  available: boolean
+  reason: string
+  decision: string
+}
+
+export interface LabSummary {
+  key: string
+  title: string
+  summary: string
+  defect_count: number
+  best_score_pct: number | null
+  completed: number
+  lesson_keys: string[]
+}
+
+export interface LabDetail extends LabSummary {
+  objective: string
+  contract: string[]
+  actions: string[]
+  sessions?: { id: string; mode: string; seed: number; started_at: string; finished_at: string | null; score_pct: number | null }[]
+}
+
+export interface LabDefect {
+  id: string
+  title: string
+  severity: string
+  contract_ref: string
+  how_to_find: string
+  explanation: string
+}
+
+export interface LabSession {
+  id: string
+  lab: LabDetail
+  mode: 'guided' | 'independent'
+  seed: number
+  started_at: string
+  finished_at: string | null
+  view: Record<string, unknown>
+  findings: { id: string; text: string; created_at: string }[]
+  revealed: boolean
+  score_pct: number | null
+  found_defects: string[] | null
+  tasks: { text: string; hint: string }[]
+  defects?: LabDefect[]
+}
+
 const enc = encodeURIComponent
 
 export const api = {
@@ -417,6 +467,23 @@ export const api = {
   deleteNote: (id: string) => request<null>('DELETE', `/notes/${enc(id)}`),
   askMentor: (question: string, lesson_key: string | null, style: 'beginner' | 'professional') =>
     request<MentorAnswer>('POST', '/mentor/ask', { question, lesson_key, style }),
+
+  labs: () => request<{ items: LabSummary[]; runner: RunnerStatus }>('GET', '/labs'),
+  lab: (key: string) => request<LabDetail>('GET', `/labs/${enc(key)}`),
+  startLab: (key: string, mode: 'guided' | 'independent', seed = 1) =>
+    request<LabSession>('POST', `/labs/${enc(key)}/sessions`, { mode, seed }),
+  labSession: (id: string) => request<LabSession>('GET', `/labs/sessions/${enc(id)}`),
+  labAct: (id: string, action: string, params: Record<string, unknown>) =>
+    request<{ result: Record<string, unknown>; session: LabSession }>('POST', `/labs/sessions/${enc(id)}/act`, {
+      action,
+      params,
+    }),
+  labReset: (id: string) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/reset`),
+  labAddFinding: (id: string, text: string) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/findings`, { text }),
+  labDeleteFinding: (id: string, fid: string) =>
+    request<LabSession>('DELETE', `/labs/sessions/${enc(id)}/findings/${enc(fid)}`),
+  labReveal: (id: string) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/reveal`),
+  labScore: (id: string, found: string[]) => request<LabSession>('POST', `/labs/sessions/${enc(id)}/score`, { found }),
 
   suiteExportUrl: (id: string, format: 'csv' | 'xlsx' | 'pdf') => `/api/v1/test-suites/${enc(id)}/export?format=${format}`,
 }

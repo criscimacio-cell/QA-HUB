@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
 import { SelectField, TextField } from '../../components/Field'
@@ -48,7 +48,8 @@ function NewTicket({ templates }: { templates: Template[] }) {
     templates.find((t) => t.id === 'builtin-defect')?.id ?? templates[0].id,
   )
   const template = useMemo(() => templates.find((t) => t.id === templateId)!, [templates, templateId])
-  const [observation, setObservation] = useState('')
+  const [params] = useSearchParams()
+  const [observation, setObservation] = useState(() => params.get('notes')?.slice(0, 20_000) ?? '')
   const [values, setValues] = useState<Record<string, string>>({})
   const [confirmedExpected, setConfirmedExpected] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)

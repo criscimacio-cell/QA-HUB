@@ -5,6 +5,9 @@ import DictionaryPage from './pages/academy/DictionaryPage'
 import LessonPage from './pages/academy/LessonPage'
 import MentorPage from './pages/academy/MentorPage'
 import ProgressPage from './pages/academy/ProgressPage'
+import LabPage from './pages/practice/LabPage'
+import LabSessionPage from './pages/practice/LabSessionPage'
+import PracticePage from './pages/practice/PracticePage'
 import { SettingsProvider } from './lib/settings'
 import DashboardPage from './pages/DashboardPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -28,6 +31,9 @@ export default function App() {
           <Route path="/academy/dictionary" element={<DictionaryPage />} />
           <Route path="/academy/:key" element={<LessonPage />} />
           <Route path="/mentor" element={<MentorPage />} />
+          <Route path="/practice" element={<PracticePage />} />
+          <Route path="/practice/:key" element={<LabPage />} />
+          <Route path="/practice/session/:id" element={<LabSessionPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/tickets" element={<TicketsPage />} />
           <Route path="/tickets/templates" element={<TemplatesPage />} />
