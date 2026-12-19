@@ -33,3 +33,4 @@ test-results/
 .idea/
 .vscode/
 .ruff_cache/
+*.tsbuildinfo
