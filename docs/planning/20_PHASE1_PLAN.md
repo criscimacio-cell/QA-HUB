@@ -1,6 +1,6 @@
 # Phase 1 plan: application shell (for owner approval)
 
-Status: **approved by the owner on 2026-12-19, with all six recommended decisions (P1-1 to P1-6)**. This closes QA-002. Implementation is in progress.
+Status: **approved by the owner on 2026-12-19, with all six recommended decisions (P1-1 to P1-6)**. This closes QA-002. Implementation done and tested in the cloud session (2026-12-19); waiting for the owner's manual checks in `docs/PHASE1_EVIDENCE.md` before Phase 1 is closed.
 
 Source of scope: `08_ROADMAP.md` v1.0 Phase 1 (confirmed by Q-04): application shell, navigation, themes, SQLite, settings, health checks, initial backup mechanism.
 

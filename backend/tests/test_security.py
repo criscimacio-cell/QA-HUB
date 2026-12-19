@@ -77,3 +77,13 @@ def test_logs_contain_no_body_or_query(config):
     log_text = (config.logs_dir / "app.log").read_text()
     assert "/api/v1/openapi.json" in log_text
     assert marker not in log_text
+
+
+def test_fastapi_telemetry_is_off_even_if_environment_asks(config, monkeypatch):
+    monkeypatch.setenv("FASTAPI_OTEL_AUTO_CONFIGURE", "true")
+    monkeypatch.setenv("OTEL_EXPORTER_OTLP_ENDPOINT", "https://collector.example")
+    app = create_app(config, ollama_transport=ollama_transport(down=True))
+    assert app._telemetry["auto_configure"] is False
+    assert not app._native_telemetry.enabled()
+    with TestClient(app, base_url=BASE_URL) as c:
+        assert c.get("/api/v1/openapi.json").status_code == 200

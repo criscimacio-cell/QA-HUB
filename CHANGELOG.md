@@ -1,4 +1,12 @@
 # Changelog
+## App 0.1.0 — Phase 1: application shell (2026-12-19)
+First application code. Built and tested in the cloud session; the owner's manual checks are pending (docs/PHASE1_EVIDENCE.md).
+- Backend (FastAPI, Python 3.12): loopback-only config; Host/Origin checks; security headers; logs without bodies or query strings; SQLite with numbered SQL migrations; settings API; health API with four local-AI states; backup (VACUUM INTO, manifest with hashes, integrity check, atomic) and verify-backup; serves the built UI.
+- Frontend (React, TypeScript, Tailwind): sidebar with all ten sections; "Planned for Phase N" pages with no controls; light/dark/system theme saved on the server and applied before first paint; Dashboard status; Settings for theme, AI and backups.
+- Tests: 89 backend, 37 frontend unit, 31 end-to-end including axe-core on every page in both themes. All passing.
+- Defects found and fixed during the phase: theme radio lagged behind the server response; FastAPI's built-in telemetry could be enabled by environment variables (now off in code).
+- Decisions applied: P1-1 to P1-6. Planning files moved to docs/planning/; hardware check moved to scripts/.
+- Not done in Phase 1 by plan: restore (Phase 5), global search (Phase 5), PHI warning (Phase 2), explanation-style setting (Phase 3).
 ## Planning v1.6 (2026-12-19)
 - Added 20_PHASE1_PLAN.md: Phase 1 scope, 6 decisions for approval (P1-1 to P1-6), dependency and licence list, layout, feature details, tests mapped to ACs, manual checklist, work order, risks. Waiting for owner approval; no code written.
 ## Planning v1.5 (2026-12-19)

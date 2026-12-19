@@ -17,7 +17,7 @@ Codes: `validation_error` 422, `not_found` 404, `conflict` 409, `payload_too_lar
 
 ## Health and settings
 
-`GET /health` → `{ "status": "ok", "db": "ok", "ai": { "status": "available"|"unavailable"|"disabled", "model": "qwen3:4b"|null } }`. Never fails because AI is down.
+`GET /health` → `{ "status": "ok", "app_version", "db": { "status": "ok", "schema_version": 1 }, "ai": { "status": "available"|"model_missing"|"unavailable"|"disabled", "model", "message" } }`. Never fails because AI is down; answers 503 with `status: "error"` only when the database fails. (As implemented in Phase 1.)
 
 `GET /settings`, `PATCH /settings` (partial body; unknown keys → 422).
 
@@ -60,7 +60,7 @@ CRUD `/knowledge`, `GET /knowledge/search?q=` → each hit has `source_type`, `s
 
 `POST /exports` `{ "kind": "xlsx"|"csv"|"pdf", "suite_id" | "ticket_id" }` → file download.
 
-`POST /backups` → backup zip download. `POST /backups/restore` multipart → `{ "restored": true, "previous_db_kept_as": "…" }` or 422 with reason; live data untouched on failure (AC11).
+`POST /backups` → 201 `{name, size_bytes, created_at}`; `GET /backups` → `{items}`; `GET /backups/{name}/download` → zip; `POST /backups/verify` `{name}` → `{name, valid, checks[], manifest}`, 422 `invalid_backup` if not a zip; backup failure → 500 `backup_failed`. (As implemented in Phase 1.) `POST /backups/restore` multipart → `{ "restored": true, "previous_db_kept_as": "…" }` or 422 with reason; live data untouched on failure (AC11).
 
 ## AI adapter contract (internal)
 

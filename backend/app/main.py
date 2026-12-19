@@ -48,6 +48,15 @@ def create_app(
         redoc_url=None,
         openapi_url="/api/v1/openapi.json",
         lifespan=lifespan,
+        # FastAPI has built-in OpenTelemetry that environment variables can switch on to
+        # export data. Off explicitly: no telemetry (AC13).
+        telemetry={
+            "tracing": False,
+            "metrics": False,
+            "logs": False,
+            "operation_spans": False,
+            "auto_configure": False,
+        },
     )
     app.state.config = config
     app.state.ollama_transport = ollama_transport

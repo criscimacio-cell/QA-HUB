@@ -1,7 +1,26 @@
 # QA Companion
-Free, local-only QA learning and productivity app for one user. Status: **Phase 1 (application shell) in progress**; planning pack v1.6 approved for Phase 1.
+Free, local-only QA learning and productivity app for one user. Status: **Phase 1 (application shell) built and tested in the cloud session; waiting for the owner's manual checks** ([evidence](docs/PHASE1_EVIDENCE.md)). No ticket, test-case, lesson or AI-drafting features yet: those start in Phase 2.
 
 No credentials, patient records or real work data belong in this repository. The app keeps its data outside the repository (`~/.local/share/qa-companion/`).
+
+## Run it (Ubuntu)
+
+Needs: [uv](https://docs.astral.sh/uv/), Node.js 20 or newer, Git. All free.
+
+```bash
+git clone -b claude/youthful-bohr-ub7lh5 https://github.com/criscimacio-cell/QA-HUB.git
+cd QA-HUB
+scripts/setup.sh     # installs project dependencies inside this folder; Python 3.12 via uv
+scripts/start.sh     # builds the UI and starts http://127.0.0.1:8765
+```
+
+Open http://127.0.0.1:8765. Stop with Ctrl+C.
+
+- Data (database, backups, logs) is stored in `~/.local/share/qa-companion/`, outside the repository. Change it with `QA_COMPANION_DATA_DIR=/some/folder scripts/start.sh`; a folder inside the repository is refused.
+- The app only listens on 127.0.0.1. Other devices cannot connect, and other websites in your browser are refused.
+- Local AI: the Dashboard shows whether Ollama is running and the model in Settings (default `qwen3:4b-instruct-2507-q4_K_M`) is installed. In Phase 1 the AI is only checked, never used.
+- Tests: `(cd e2e && npx playwright install chromium)` once, then `scripts/test.sh`.
+- Development with live reload: `scripts/dev.sh`, then open http://127.0.0.1:5173.
 
 ## Repository map
 | Path | Purpose |
@@ -11,7 +30,12 @@ No credentials, patient records or real work data belong in this repository. The
 | docs/planning/ | Requirements, decisions, plans (00–20) and backlog |
 | docs/planning/20_PHASE1_PLAN.md | Approved Phase 1 plan |
 | content/ | Lesson and quiz content (sample lesson, draft) |
-| scripts/ | Hardware check and run scripts |
+| backend/ | FastAPI server, SQLite, migrations, tests |
+| frontend/ | React + TypeScript + Tailwind UI, unit tests |
+| e2e/ | Playwright end-to-end and accessibility tests |
+| scripts/ | setup, start, dev, test, hardware check |
+| docs/DEPENDENCIES.md | Licence register |
+| docs/PHASE1_EVIDENCE.md | Phase 1 test results and the owner's manual checklist |
 | CHANGELOG.md | What changed, per version |
 
 ## Planning files

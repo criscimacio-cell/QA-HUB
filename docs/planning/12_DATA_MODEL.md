@@ -1,6 +1,6 @@
 # Data model (proposed v1.1)
 
-SQLite, one file `data/qa_companion.db`. Migrations with Alembic (MIT). Attachments on disk under `data/attachments/<sha256-prefix>/<sha256>`; the database stores metadata only.
+SQLite, one file `qa_companion.db` in the data folder (`~/.local/share/qa-companion/`, outside the repository; decision P1-2). Migrations: numbered `.sql` files run by a small runner with plain `sqlite3` (decision P1-1, replaces the earlier Alembic proposal). The schema version is the highest applied migration in `schema_migrations`, not a settings column. Attachments on disk under `data/attachments/<sha256-prefix>/<sha256>`; the database stores metadata only.
 
 Conventions for every table:
 - `id` TEXT primary key, UUIDv7 (sortable by time).
