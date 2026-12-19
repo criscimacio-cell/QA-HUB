@@ -1,0 +1,54 @@
+lesson: api.what-is-an-api
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "In the waiter analogy, what plays the role of the menu?"
+    choices:
+      - { id: a, text: "The database" }
+      - { id: b, text: "The API contract" }
+      - { id: c, text: "The status code" }
+    answer: [b]
+    hint: "The menu tells you what you can order and what you will get."
+    explanation: "The API contract lists the requests a system accepts and the responses it returns, like a menu lists dishes."
+
+  - id: q2
+    type: single
+    prompt: "The API returns 200 OK but the body says a member with expired coverage is eligible. Is this a defect?"
+    choices:
+      - { id: a, text: "No, 200 means success" }
+      - { id: b, text: "Yes, if the contract or business rule says expired members are not eligible" }
+      - { id: c, text: "Only if the screen also shows it" }
+    answer: [b]
+    hint: "Does the status code check whether the data is correct?"
+    explanation: "A 200 status only says the request was processed. The data can still be wrong. Compare against the contract or confirmed business rule."
+
+  - id: q3
+    type: single
+    prompt: "A logged-in user opens another member's claim by changing the ID in the URL. Which control failed?"
+    choices:
+      - { id: a, text: "Authentication" }
+      - { id: b, text: "Authorization" }
+      - { id: c, text: "Encryption" }
+    answer: [b]
+    hint: "Logging in proves who you are. What decides what you may open?"
+    explanation: "Authentication = who you are. Authorization = what you may access. The user was authenticated but not authorized for that claim (IDOR)."
+
+  - id: q4
+    type: multi
+    prompt: "Which details belong in an API defect ticket? Select all that apply."
+    choices:
+      - { id: a, text: "HTTP method and URL" }
+      - { id: b, text: "Request body (with secrets removed)" }
+      - { id: c, text: "Response status and body" }
+      - { id: d, text: "The full login token so developers can reproduce" }
+    answer: [a, b, c]
+    hint: "What would let a developer repeat your request safely?"
+    explanation: "Method, URL, request body and response are needed to reproduce. Tokens are secrets: never paste them; say which test account was used instead."
+
+  - id: q5
+    type: true_false
+    prompt: "If there is no API contract, an unexpected 404 should be logged as a defect immediately."
+    answer: [false]
+    hint: "Can you call something wrong without knowing what is right?"
+    explanation: "Without a contract or business rule, expected behaviour is unknown. Raise a clarification question first."

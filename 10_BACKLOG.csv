@@ -16,3 +16,18 @@ QA-014,5,Toolbox and uploads,High,Planned,AC09
 QA-015,5,Knowledge retrieval,High,Planned,AC10
 QA-016,5,Evidence and backup restore,High,Planned,AC11
 QA-017,5,Release regression,Critical,Planned,AC12–AC15
+QA-018,1,Ticket history and versions,Critical,Planned,AC16
+QA-019,2,Requirement analysis (rule-based + AI),High,Planned,AC17
+QA-020,2,PDF export,Medium,Planned,AC18
+QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
+QA-022,1,Loopback/Origin checks and log hygiene,Critical,Planned,AC13 AC25
+QA-023,1,PHI and secret warning before save,High,Planned,AC13
+QA-024,2,AI evaluation set and model choice,High,Planned,AC04 AC14
+QA-025,3,Content linter for lessons and quizzes,High,Planned,AC06
+QA-026,3,Dictionary search,Medium,Planned,AC19
+QA-027,3,Mentor with lesson grounding and fallback,Medium,Planned,AC20
+QA-028,4,Container sandbox runner (needs Q-03),High,Planned,AC22
+QA-029,5,Toolbox tool unit tests,Medium,Planned,AC23
+QA-030,every,Accessibility checks with axe-core per phase,High,Planned,AC12
+QA-031,0,Answer open questions Q-01 to Q-09,Critical,Planned,AC01
+QA-032,0,Dependency licence register (docs/DEPENDENCIES.md),High,Planned,AC13
