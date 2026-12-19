@@ -1,9 +1,9 @@
 ID,Phase,Task,Priority,Status,Acceptance reference
 QA-001,0,Hardware and license assessment,Critical,Done,AC14
 QA-002,0,Approve scope and contracts,Critical,Done,AC01
-QA-003,1,App shell and navigation,Critical,Built; owner check pending,AC01
-QA-004,1,Settings and persistence,Critical,Built; owner check pending,AC02
-QA-005,1,Initial backup,High,Built; owner check pending,AC11
+QA-003,1,App shell and navigation,Critical,Done,AC01
+QA-004,1,Settings and persistence,Critical,Done,AC02
+QA-005,1,Initial backup (restore in QA-016),High,Done,AC11
 QA-006,2,Ticket templates and editor,Critical,Planned,AC03
 QA-007,2,Local AI and fallback,Critical,Planned,AC04
 QA-008,2,Test case generator and exports,Critical,Planned,AC05
@@ -20,7 +20,7 @@ QA-018,2,Ticket history and versions,Critical,Planned,AC16
 QA-019,2,Requirement analysis (rule-based + AI),High,Planned,AC17
 QA-020,2,PDF export,Medium,Planned,AC18
 QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
-QA-022,1,Loopback/Origin checks and log hygiene,Critical,Built; owner check pending,AC13 AC25
+QA-022,1,Loopback/Origin checks and log hygiene,Critical,Done,AC13 AC25
 QA-023,2,PHI and secret warning before save,High,Planned,AC13
 QA-024,2,AI evaluation set and model choice (qwen3:4b-instruct-2507-q4_K_M vs llama3.2:3b),High,Planned,AC04 AC14
 QA-025,3,Content linter for lessons and quizzes,High,Planned,AC06

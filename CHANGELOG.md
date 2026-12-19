@@ -1,6 +1,6 @@
 # Changelog
 ## App 0.1.0 — Phase 1: application shell (2026-12-19)
-First application code. Built and tested in the cloud session; the owner's manual checks are pending (docs/PHASE1_EVIDENCE.md).
+First application code. Built and tested in the cloud session. The owner reported all seven manual checks passed on their Ubuntu machine on 2026-12-19, so Phase 1 is closed (docs/PHASE1_EVIDENCE.md).
 - Backend (FastAPI, Python 3.12): loopback-only config; Host/Origin checks; security headers; logs without bodies or query strings; SQLite with numbered SQL migrations; settings API; health API with four local-AI states; backup (VACUUM INTO, manifest with hashes, integrity check, atomic) and verify-backup; serves the built UI.
 - Frontend (React, TypeScript, Tailwind): sidebar with all ten sections; "Planned for Phase N" pages with no controls; light/dark/system theme saved on the server and applied before first paint; Dashboard status; Settings for theme, AI and backups.
 - Tests: 89 backend, 37 frontend unit, 31 end-to-end including axe-core on every page in both themes. All passing.

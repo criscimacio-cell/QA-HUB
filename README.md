@@ -1,5 +1,5 @@
 # QA Companion
-Free, local-only QA learning and productivity app for one user. Status: **Phase 1 (application shell) built and tested in the cloud session; waiting for the owner's manual checks** ([evidence](docs/PHASE1_EVIDENCE.md)). No ticket, test-case, lesson or AI-drafting features yet: those start in Phase 2.
+Free, local-only QA learning and productivity app for one user. Status: **Phase 1 (application shell) done**: automated tests pass and the owner's manual checks passed ([evidence](docs/PHASE1_EVIDENCE.md)). No ticket, test-case, lesson or AI-drafting features yet: those start in Phase 2.
 
 No credentials, patient records or real work data belong in this repository. The app keeps its data outside the repository (`~/.local/share/qa-companion/`).
 

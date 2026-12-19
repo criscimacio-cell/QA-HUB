@@ -35,16 +35,16 @@ Defects found during Phase 1 and fixed:
 | AC13 loopback only, no telemetry, no secret logging | backend: non-loopback host refused, remote Ollama URL refused, logs contain no body/query, FastAPI telemetry off |
 | AC25 foreign Host/Origin rejected | backend: Host/Origin/null-origin tests; e2e: page on another origin cannot read the API |
 
-## Manual checks on the owner's machine (to be filled in by the owner)
+## Manual checks on the owner's machine
 
-Run each, then write the date and result.
+Owner's Ubuntu 22.04 machine (GTX 1060, Ollama 0.20.5). The owner reported on 2026-12-19 that **all seven checks passed**. The owner gave no measured figures (test counts, startup time), so none are recorded here.
 
 | # | Check | How | Result | Date |
 |---|---|---|---|---|
-| 1 | Setup and start work on a fresh clone | `scripts/setup.sh`, then `scripts/start.sh`, open http://127.0.0.1:8765 | | |
-| 2 | All automated tests pass on Ubuntu 22.04 | `(cd e2e && npx playwright install chromium)` once, then `scripts/test.sh` | | |
-| 3 | Dashboard shows AI **Ready** with Ollama running | open Dashboard | | |
-| 4 | Dashboard shows AI **Not reachable** with Ollama stopped | `sudo systemctl stop ollama`, press "Check again"; then `sudo systemctl start ollama` | | |
-| 5 | Another device on your network cannot connect | from your phone on the same Wi-Fi, open `http://<your computer's IP>:8765` (find the IP with `hostname -I`): it must fail | | |
-| 6 | Startup ≤ 5 s, page change ≤ 1 s (AC14 interim) | time from `start.sh` "Starting server" to the page loading; click through the menu | | |
-| 7 | Backup file is in the data folder, outside the repository | Settings → Create backup now; `ls ~/.local/share/qa-companion/backups` | | |
+| 1 | Setup and start work on a fresh clone | `scripts/setup.sh`, then `scripts/start.sh`, open http://127.0.0.1:8765 | Passed (owner-reported) | 2026-12-19 |
+| 2 | All automated tests pass on Ubuntu 22.04 | `(cd e2e && npx playwright install chromium)` once, then `scripts/test.sh` | Passed (owner-reported) | 2026-12-19 |
+| 3 | Dashboard shows AI **Ready** with Ollama running | open Dashboard | Passed (owner-reported) | 2026-12-19 |
+| 4 | Dashboard shows AI **Not reachable** with Ollama stopped | `sudo systemctl stop ollama`, press "Check again"; then `sudo systemctl start ollama` | Passed (owner-reported) | 2026-12-19 |
+| 5 | Another device on your network cannot connect | from your phone on the same Wi-Fi, open `http://<your computer's IP>:8765` (find the IP with `hostname -I`): it must fail | Passed (owner-reported) | 2026-12-19 |
+| 6 | Startup ≤ 5 s, page change ≤ 1 s (AC14 interim) | time from `start.sh` "Starting server" to the page loading; click through the menu | Passed (owner-reported) | 2026-12-19 |
+| 7 | Backup file is in the data folder, outside the repository | Settings → Create backup now; `ls ~/.local/share/qa-companion/backups` | Passed (owner-reported) | 2026-12-19 |
