@@ -23,6 +23,7 @@ class Settings(BaseModel):
     ai_enabled: bool
     ai_model: str
     ai_timeout_s: int
+    ai_vision_model: str
     schema_version: int
     updated_at: str
 
@@ -34,11 +35,13 @@ class SettingsPatch(BaseModel):
     ai_enabled: StrictBool | None = None
     ai_model: ModelName | None = None
     ai_timeout_s: Annotated[StrictInt, Field(ge=5, le=300)] | None = None
+    ai_vision_model: ModelName | None = None
 
 
 def read_settings(conn: sqlite3.Connection) -> Settings:
     row = conn.execute(
-        "SELECT theme, ai_enabled, ai_model, ai_timeout_s, updated_at FROM settings WHERE id = 'singleton'"
+        "SELECT theme, ai_enabled, ai_model, ai_timeout_s, ai_vision_model, updated_at FROM settings"
+        " WHERE id = 'singleton'"
     ).fetchone()
     if row is None:
         raise ApiError(500, "internal_error", "Settings row is missing.")
@@ -47,6 +50,7 @@ def read_settings(conn: sqlite3.Connection) -> Settings:
         ai_enabled=bool(row["ai_enabled"]),
         ai_model=row["ai_model"],
         ai_timeout_s=row["ai_timeout_s"],
+        ai_vision_model=row["ai_vision_model"],
         schema_version=schema_version(conn),
         updated_at=row["updated_at"],
     )

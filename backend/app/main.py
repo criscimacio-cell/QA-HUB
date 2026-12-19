@@ -14,12 +14,14 @@ from fastapi.staticfiles import StaticFiles
 from app import APP_VERSION
 from app.api import academy as academy_api
 from app.api import backups as backups_api
+from app.api import files as files_api
 from app.api import health as health_api
 from app.api import labs as labs_api
 from app.api import settings as settings_api
 from app.api import templates as templates_api
 from app.api import testsuites as testsuites_api
 from app.api import tickets as tickets_api
+from app.api import tools as tools_api
 from app.config import Config, load_config
 from app.db import connect, init_database
 from app.errors import ApiError, install_error_handlers
@@ -84,6 +86,8 @@ def create_app(
     app.include_router(testsuites_api.router)
     app.include_router(academy_api.router)
     app.include_router(labs_api.router)
+    app.include_router(files_api.router)
+    app.include_router(tools_api.router)
     _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,

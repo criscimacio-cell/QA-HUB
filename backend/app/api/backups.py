@@ -1,4 +1,4 @@
-"""Backups: create, list, download, verify. Restore is Phase 5."""
+"""Backups: create, list, download, verify, upload and restore."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import APP_VERSION
-from app.db import Conn, schema_version
+from app.db import Conn, migrate, schema_version
 from app.errors import ApiError
 from app.services import backup as svc
 
@@ -56,7 +56,9 @@ def _path_or_404(request: Request, name: str):
 async def create_backup(request: Request) -> BackupOut:
     config = request.app.state.config
     try:
-        info = await run_in_threadpool(svc.create_backup, config.db_path, config.backups_dir, APP_VERSION)
+        info = await run_in_threadpool(
+            svc.create_backup, config.db_path, config.backups_dir, APP_VERSION, config.attachments_dir
+        )
     except svc.BackupError as exc:
         raise ApiError(500, "backup_failed", str(exc)) from exc
     return BackupOut(**asdict(info))
@@ -88,3 +90,42 @@ async def verify_backup(request: Request, body: VerifyIn, conn: Conn) -> VerifyO
         checks=[CheckOut(**asdict(c)) for c in result.checks],
         manifest=result.manifest,
     )
+
+
+@router.post("/upload", response_model=BackupOut, status_code=201)
+async def upload_backup(request: Request) -> BackupOut:
+    """Raw zip body (application/zip). Stored under a new backup name; verify it before restoring."""
+    chunks = [chunk async for chunk in request.stream()]
+    try:
+        info = await run_in_threadpool(svc.save_upload, request.app.state.config.backups_dir, chunks)
+    except svc.NotABackupError as exc:
+        raise ApiError(422, "invalid_backup", str(exc)) from exc
+    return BackupOut(**asdict(info))
+
+
+class RestoreIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(min_length=1, max_length=100)
+    confirm: bool = Field(description="Must be true: restoring replaces all current data.")
+
+
+@router.post("/restore")
+async def restore_backup(request: Request, body: RestoreIn) -> dict:
+    if not body.confirm:
+        raise ApiError(
+            422, "confirmation_required", "Set confirm to true. Restoring replaces all current data."
+        )
+    config = request.app.state.config
+    path = _path_or_404(request, body.name)
+    try:
+        result = await run_in_threadpool(
+            svc.restore_backup, path, config.db_path, config.attachments_dir, migrate
+        )
+    except svc.NotABackupError as exc:
+        raise ApiError(422, "invalid_backup", str(exc)) from exc
+    except svc.RestoreError as exc:
+        raise ApiError(422, "restore_failed", str(exc)) from exc
+    return {
+        **asdict(result),
+        "message": "Restored. Your previous data was kept as " + result.pre_restore_copy + ".",
+    }

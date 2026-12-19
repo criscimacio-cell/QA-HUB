@@ -41,3 +41,4 @@ ignore = ["S101"]
 "tests/*" = ["S"]
 # Lab definitions are mostly learner-facing prose.
 "app/labs/*" = ["E501"]
+"app/api/tools.py" = ["E501"]

@@ -63,6 +63,10 @@ class Config:
         return self.data_dir / "backups"
 
     @property
+    def attachments_dir(self) -> Path:
+        return self.data_dir / "attachments"
+
+    @property
     def logs_dir(self) -> Path:
         return self.data_dir / "logs"
 

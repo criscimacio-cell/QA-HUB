@@ -3,9 +3,10 @@
 A backup is a zip with:
   manifest.json      format, versions, creation time, SHA-256 of every file
   qa_companion.db    a consistent copy made with VACUUM INTO (safe while the app runs)
-  attachments/       empty in Phase 1; kept so Phase 5 restore stays compatible
+  attachments/<sha>  every stored attachment, named by its SHA-256 (Phase 5)
 
-Verifying a backup reads it and changes nothing.
+Verifying a backup reads it and changes nothing. Restoring always verifies first and keeps
+a copy of the current database (qa_companion.db.pre-restore) so a restore can be undone.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ import sqlite3
 import tempfile
 import threading
 import zipfile
+import zlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
@@ -96,7 +98,18 @@ def _unique_name(backups_dir: Path, now: datetime) -> str:
     return name
 
 
-def create_backup(db_path: Path, backups_dir: Path, app_version: str) -> BackupInfo:
+_SHA_NAME = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _attachment_blobs(attachments_dir: Path | None) -> list[Path]:
+    if attachments_dir is None or not attachments_dir.is_dir():
+        return []
+    return sorted(p for p in attachments_dir.rglob("*") if p.is_file() and _SHA_NAME.match(p.name))
+
+
+def create_backup(
+    db_path: Path, backups_dir: Path, app_version: str, attachments_dir: Path | None = None
+) -> BackupInfo:
     backups_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     with _lock, tempfile.TemporaryDirectory(dir=backups_dir, prefix=".tmp-") as tmp:
         tmp_dir = Path(tmp)
@@ -123,12 +136,19 @@ def create_backup(db_path: Path, backups_dir: Path, app_version: str) -> BackupI
             "created_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
             "files": [{"path": DB_NAME, "sha256": _sha256(copy), "size_bytes": copy.stat().st_size}],
         }
+        blobs = _attachment_blobs(attachments_dir)
+        for blob in blobs:
+            manifest["files"].append(
+                {"path": f"attachments/{blob.name}", "sha256": blob.name, "size_bytes": blob.stat().st_size}
+            )
         name = _unique_name(backups_dir, now)
         tmp_zip = tmp_dir / name
         with zipfile.ZipFile(tmp_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             zf.writestr("manifest.json", json.dumps(manifest, indent=2))
             zf.write(copy, DB_NAME)
             zf.writestr("attachments/", "")
+            for blob in blobs:
+                zf.write(blob, f"attachments/{blob.name}")
         # Atomic: the backup appears complete or not at all.
         os.replace(tmp_zip, backups_dir / name)
 
@@ -241,9 +261,13 @@ def verify_backup(path: Path, current_schema_version: int) -> VerifyResult:
                     all_files_ok = False
                     continue
                 target = Path(tmp) / PurePosixPath(rel).name
-                with zf.open(rel) as src, target.open("wb") as dst:
-                    for chunk in iter(lambda: src.read(1024 * 1024), b""):
-                        dst.write(chunk)
+                try:
+                    _copy_member(zf, rel, target)
+                except (zipfile.BadZipFile, zlib.error, OSError, EOFError) as exc:
+                    # A damaged compressed stream is a failed check, not a server error.
+                    checks.append(Check(f"file:{rel}", False, f"cannot be read: {exc}"))
+                    all_files_ok = False
+                    continue
                 sha_ok = _sha256(target) == entry.get("sha256")
                 size_ok = target.stat().st_size == entry.get("size_bytes")
                 ok = sha_ok and size_ok
@@ -255,8 +279,111 @@ def verify_backup(path: Path, current_schema_version: int) -> VerifyResult:
                         "hash and size match" if ok else ("hash mismatch" if not sha_ok else "size mismatch"),
                     )
                 )
-            db_result = integrity_check(Path(tmp) / DB_NAME)
+            db_file = Path(tmp) / DB_NAME
+            db_result = integrity_check(db_file) if db_file.exists() else "database file could not be read"
             checks.append(Check("database_integrity", db_result == "ok", db_result))
 
     result.valid = schema_ok and all_files_ok and all(c.ok for c in checks)
     return result
+
+
+def _copy_member(zf: zipfile.ZipFile, member: str, target: Path) -> None:
+    with zf.open(member) as src, target.open("wb") as dst:
+        for chunk in iter(lambda: src.read(1024 * 1024), b""):
+            dst.write(chunk)
+
+
+@dataclass
+class RestoreResult:
+    name: str
+    schema_version_before: int
+    schema_version_after: int
+    attachments_restored: int
+    pre_restore_copy: str
+
+
+def restore_backup(path: Path, db_path: Path, attachments_dir: Path, migrate_fn) -> RestoreResult:
+    """Replace the live database with the backup's copy.
+
+    Order: verify → keep a pre-restore copy of the current database → copy attachments in
+    (existing files are kept, so the pre-restore copy still has its files) → replace the
+    database with SQLite's online backup API → apply migrations to bring an older backup up
+    to date. Raises RestoreError when anything fails before the database is replaced.
+    """
+    with _lock:
+        live = connect(db_path)
+        try:
+            current = schema_version(live)
+            check = verify_backup(path, current)
+            if not check.valid:
+                failed = [f"{c.name}: {c.detail}" for c in check.checks if not c.ok]
+                raise RestoreError(
+                    "The backup failed verification: " + "; ".join(failed or ["unknown problem"])
+                )
+            pre = db_path.with_name(db_path.name + ".pre-restore")
+            pre.unlink(missing_ok=True)
+            live.execute("VACUUM INTO ?", (str(pre),))
+            restored = 0
+            with zipfile.ZipFile(path) as zf, tempfile.TemporaryDirectory(prefix="qa-restore-") as tmp:
+                attachments_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+                for entry in check.manifest["files"]:
+                    rel = entry["path"]
+                    if rel == DB_NAME:
+                        continue
+                    name = PurePosixPath(rel).name
+                    if not rel.startswith("attachments/") or not _SHA_NAME.match(name):
+                        continue
+                    target = attachments_dir / name
+                    if target.exists():
+                        continue
+                    part = target.with_suffix(".part")
+                    _copy_member(zf, rel, part)
+                    os.replace(part, target)
+                    restored += 1
+                src_file = Path(tmp) / DB_NAME
+                _copy_member(zf, DB_NAME, src_file)
+                src = sqlite3.connect(src_file)
+                try:
+                    src.backup(live)
+                finally:
+                    src.close()
+            after = migrate_fn(live)
+        except sqlite3.Error as exc:
+            raise RestoreError(f"The database could not be restored: {exc}") from exc
+        finally:
+            live.close()
+    return RestoreResult(path.name, current, after, restored, pre.name)
+
+
+class RestoreError(RuntimeError):
+    pass
+
+
+MAX_UPLOAD_BYTES = 1024**3
+
+
+def save_upload(backups_dir: Path, chunks) -> BackupInfo:
+    """Store an uploaded backup zip under a new backup name. The caller verifies it afterwards."""
+    backups_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, tmp_name = tempfile.mkstemp(dir=backups_dir, prefix=".upload-")
+    tmp = Path(tmp_name)
+    try:
+        size = 0
+        with os.fdopen(fd, "wb") as fh:
+            for chunk in chunks:
+                size += len(chunk)
+                if size > MAX_UPLOAD_BYTES:
+                    raise NotABackupError("The file is larger than 1 GB.")
+                fh.write(chunk)
+        if not zipfile.is_zipfile(tmp):
+            raise NotABackupError("The file is not a zip archive.")
+        with _lock:
+            name = _unique_name(backups_dir, datetime.now(UTC))
+            os.replace(tmp, backups_dir / name)
+    finally:
+        tmp.unlink(missing_ok=True)
+    final = backups_dir / name
+    created = datetime.fromtimestamp(final.stat().st_mtime, UTC)
+    return BackupInfo(
+        name, final.stat().st_size, created.isoformat(timespec="seconds").replace("+00:00", "Z")
+    )
