@@ -32,4 +32,5 @@ Stop rule: after each phase, if the previous phase's features are not used weekl
 | AI invents facts in tickets | Medium | High | Schema with assumptions/questions; eval set; mandatory review | Any eval case fails "no invention" |
 | Company/patient data exposure | Low–Medium | High | Q-01; loopback only; PHI warning; no cloud | Policy answer is "no" |
 | Lab code harms machine | Low | High | Container isolation or feature disabled (ADR-006) | No container runtime |
+| GTX 1060 (Pascal) on final NVIDIA driver branch 580; future Ollama may drop GPU support | Medium | Low | Template path works without AI; CPU fallback; check `ollama ps` after upgrades; pin Ollama version if needed | Model shows CPU instead of GPU |
 | Data loss | Low | High | Verified backups; backup before migration | Restore test fails |

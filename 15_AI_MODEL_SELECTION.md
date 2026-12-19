@@ -1,6 +1,6 @@
 # Local AI model selection (proposed v1.1)
 
-No model is chosen yet. This file gives the method and a shortlist. The final choice waits for the hardware report (QA-001).
+No model is chosen yet. This file gives the method and a shortlist. Hardware report received 2026-12-19: GTX 1060 6 GB, 23 GiB RAM — see `19_HARDWARE_REPORT.md` for the machine-specific recommendation (`qwen3:4b` first, pending the evaluation set).
 
 **Licence warning:** licences below were correct to the best of the author's knowledge when written and **must be re-checked** on the model card at install time. Some families use different licences for different sizes. New models appear often; treat this list as a starting point, not a decision.
 

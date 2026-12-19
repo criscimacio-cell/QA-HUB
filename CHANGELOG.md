@@ -1,4 +1,9 @@
 # Changelog
+## Planning v1.3 (2026-12-19)
+Hardware report received (QA-001 in progress). No application code written; no model benchmark run yet.
+- Added 19_HARDWARE_REPORT.md: GTX 1060 6 GB + 23 GiB RAM, Ollama already on loopback, four models present. Recommendation: `qwen3:4b` for drafts (to pull and evaluate), `llama3.2:3b` as comparison, `qwen3-vl:2b` for later screenshot analysis.
+- ADR-002: Python 3.12 via uv, because Ubuntu 22.04 ships 3.10.
+- Risk register: Pascal GPU on final driver branch.
 ## Planning v1.2 (2026-12-19)
 Owner answered open questions Q-01 to Q-09. No application code written.
 - Confirmed: local storage of company work data (policy checked; no PHI), Ubuntu/Linux first, Docker Engine for isolation, original v1.0 roadmap (reorder declined), 15 lessons in Tracks 1–3 reviewed by owner, Jira output in both Markdown and wiki markup, Taglish in dictionary only, mastery = ≥ 80% once.

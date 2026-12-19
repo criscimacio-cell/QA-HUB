@@ -35,7 +35,7 @@ All nine questions are answered. These answers are **confirmed decisions** and o
 Each ADR: context → decision → consequence. Status **Proposed** until the owner approves. ADR-006 runtime choice confirmed by Q-03.
 
 - **ADR-001 Stack.** React + Tailwind (Vite) frontend built to static files and served by FastAPI; SQLite; Ollama. One process to run. Two toolchains to maintain is the accepted cost.
-- **ADR-002 Python tooling.** `uv` for Python dependencies and lockfile (fast, free, MIT/Apache). Python 3.12+.
+- **ADR-002 Python tooling.** `uv` for Python dependencies and lockfile (fast, free, MIT/Apache). Python 3.12+, installed with `uv python install 3.12` because the owner's Ubuntu 22.04 ships 3.10 (see `19_HARDWARE_REPORT.md`). The system Python is never replaced.
 - **ADR-003 Content in Git, state in SQLite.** Lessons, quizzes, dictionary are files (`16_CONTENT_SPEC.md`).
 - **ADR-004 AI optional by design.** Every AI feature has a non-AI path or is clearly disabled. No code path blocks on the model.
 - **ADR-005 Search.** SQLite FTS5 for knowledge search. Vector search only if FTS5 fails measured retrieval tests.
