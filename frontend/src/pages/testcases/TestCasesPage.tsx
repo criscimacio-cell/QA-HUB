@@ -7,6 +7,7 @@ import Notice from '../../components/Notice'
 import { api, ApiError, type Analysis, type SuiteSummary } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
 export default function TestCasesPage() {
   usePageTitle('Test Cases')
@@ -31,6 +32,7 @@ function NewSuite() {
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  const { allowNavigation } = useUnsavedChanges(name.trim() !== '' || module.trim() !== '' || text.trim() !== '')
 
   async function check() {
     if (!text.trim()) {
@@ -57,6 +59,7 @@ function NewSuite() {
     setBusy(true)
     try {
       const s = await api.createSuite({ name: name.trim(), requirement_text: text, module: module.trim(), generate })
+      allowNavigation()
       navigate(`/test-cases/${s.id}`)
     } catch (err) {
       setErrors({ form: (err as ApiError).message })

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import Notice from '../components/Notice'
 import { ApiError, api, type SearchResult } from '../lib/api'
 import { usePageTitle } from './PageTitle'
+import Highlight from '../components/Highlight'
 
 const KIND_LABELS: Record<SearchResult['kind'], string> = {
   ticket: 'Ticket',
@@ -49,7 +50,7 @@ export default function SearchPage() {
                 <Link to={r.url} className="font-medium text-accent-700 underline dark:text-accent-300">
                   {r.title}
                 </Link>
-                {r.detail && <p className="text-sm text-slate-700 dark:text-slate-300">{r.detail}</p>}
+                {r.detail && <p className="text-sm text-slate-700 dark:text-slate-300"><Highlight text={r.detail} /></p>}
               </li>
             ))}
           </ul>

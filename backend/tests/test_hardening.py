@@ -148,3 +148,36 @@ def test_unhandled_error_is_logged_as_500_not_0(client, caplog, monkeypatch):
             pass
     lines = [r.getMessage() for r in caplog.records if r.name == "qa_companion.access"]
     assert any(line.startswith("POST /api/v1/tools/sql 500 ") for line in lines), lines
+
+
+# ---- search excerpts ---------------------------------------------------------------
+
+
+def test_snippet_marks_matches_with_control_characters_not_brackets(client):
+    _note(client, "Brackets", "Codes like [E-404] appear when the medicine price lookup fails.")
+    hit = client.get("/api/v1/search", params={"q": "medicine"}).json()["results"]
+    detail = next(r["detail"] for r in hit if r["kind"] == "knowledge")
+    assert "\x02medicine\x03" in detail.lower()
+    assert "[E-404]" in detail  # a real bracket in the document is left alone
+
+
+def test_rule_cases_do_not_repeat_the_requirement_id_in_the_scenario(client):
+    text = "The system shall show the price."
+    suite = client.post("/api/v1/test-suites", json={"name": "P", "requirement_text": text}).json()
+    scenarios = [c["scenario"] for c in suite["cases"]]
+    assert scenarios and all(not s.startswith("R-") for s in scenarios)
+
+
+# ---- quiz --------------------------------------------------------------------------
+
+
+def test_quiz_with_no_answers_is_refused_and_not_counted(client):
+    key = "foundations.sdlc-stlc"
+    quiz = client.get(f"/api/v1/academy/lessons/{key}/quiz").json()
+    # What the page sends untouched: only the pre-filled order questions.
+    untouched = {q["id"]: [c["id"] for c in q["choices"]] for q in quiz["questions"] if q["type"] == "order"}
+    for answers in ({}, untouched):
+        r = client.post(f"/api/v1/academy/lessons/{key}/attempts", json={"answers": answers})
+        assert r.status_code == 422 and r.json()["error"]["code"] == "no_answers"
+    lessons = [x for t in client.get("/api/v1/progress").json()["tracks"] for x in t["lessons"]]
+    assert next(x for x in lessons if x["key"] == key)["attempts"] == 0

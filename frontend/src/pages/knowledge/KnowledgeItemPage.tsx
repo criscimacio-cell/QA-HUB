@@ -6,6 +6,7 @@ import Notice from '../../components/Notice'
 import { ApiError, api, type KnowledgeItem } from '../../lib/api'
 import { formatBytes, formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
 export default function KnowledgeItemPage() {
   const { id = '' } = useParams()
@@ -15,6 +16,7 @@ export default function KnowledgeItemPage() {
   const [body, setBody] = useState('')
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
+  const { allowNavigation } = useUnsavedChanges(!!item && (title !== item.title || body !== item.body))
   usePageTitle(item?.title ?? 'Knowledge item')
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export default function KnowledgeItemPage() {
   const remove = async () => {
     if (!window.confirm(`Delete “${item.title}”${item.attachment ? ' and its file' : ''}?`)) return
     await api.deleteKnowledge(id)
+    allowNavigation()
     navigate('/knowledge')
   }
 

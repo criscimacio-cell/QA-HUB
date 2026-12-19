@@ -7,6 +7,8 @@ import Notice from '../../components/Notice'
 import { ApiError, api, type KnowledgeAnswer, type KnowledgeItem } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
+import Highlight from '../../components/Highlight'
 
 export default function KnowledgePage() {
   usePageTitle('Knowledge')
@@ -61,6 +63,7 @@ function NewNoteCard({ onSaved }: { onSaved: () => void }) {
   const [body, setBody] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  useUnsavedChanges(title.trim() !== '' || body.trim() !== '')
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -202,7 +205,7 @@ function AskCard() {
                     {s.title}
                   </Link>
                   {answer.citations?.includes(s.label) && <span className="ml-1 text-sm">(cited)</span>}
-                  <div className="text-sm text-slate-700 dark:text-slate-300">{s.snippet}</div>
+                  <div className="text-sm text-slate-700 dark:text-slate-300"><Highlight text={s.snippet} /></div>
                 </li>
               ))}
             </ul>

@@ -146,6 +146,11 @@ def attempt(key: str, body: AttemptIn, request: Request, conn: Conn) -> dict:
             "Answers refer to questions this quiz does not have.",
             [{"field": f"answers.{k}", "issue": "unknown question"} for k in sorted(unknown)],
         )
+    # Order questions arrive pre-filled in the shown order, so they do not show the learner did
+    # anything. An attempt with no other answer is refused rather than saved as a 0% attempt.
+    choice_ids = [str(x["id"]) for x in q.questions if x.get("type") != "order"]
+    if choice_ids and not any(body.answers.get(i) for i in choice_ids):
+        raise ApiError(422, "no_answers", "Answer at least one question before checking.")
     result = grade(q, body.answers)
     conn.execute(
         "INSERT INTO attempts (id, lesson_key, quiz_version_hash, answers_json, score_pct, passed,"

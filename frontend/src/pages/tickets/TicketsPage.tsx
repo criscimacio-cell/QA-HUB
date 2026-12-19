@@ -9,6 +9,7 @@ import { formatDate, SEVERITY_LABELS, TICKET_TYPE_LABELS } from '../../lib/forma
 import { useSettings } from '../../lib/settings'
 import { usePageTitle } from '../PageTitle'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
 export default function TicketsPage() {
   usePageTitle('Tickets')
@@ -57,6 +58,10 @@ function NewTicket({ templates }: { templates: Template[] }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState<'' | 'template' | 'ai' | 'save'>('')
   const [sensitive, setSensitive] = useState<SensitiveMatch[] | null>(null)
+
+  const { allowNavigation } = useUnsavedChanges(
+    observation.trim() !== '' || Object.values(values).some((v) => v.trim() !== ''),
+  )
 
   const aiOn = settings?.ai_enabled ?? false
   const confirmed = confirmedExpected ? ['expected_result'] : []
@@ -136,6 +141,7 @@ function NewTicket({ templates }: { templates: Template[] }) {
         ai_prompt_hash: draft?.prompt_hash ?? null,
         acknowledge_sensitive: acknowledge,
       })
+      allowNavigation()
       navigate(`/tickets/${t.id}`)
     } catch (e) {
       const err = e as ApiError

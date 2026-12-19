@@ -42,7 +42,7 @@ def test_generated_cases_trace_and_flag_uncertainty():
     assert [c["test_data"] for c in boundary] == ["value = 0", "value = 1", "value = 30", "value = 31"]
     assert boundary[0]["expected_result"].startswith("Rejected")
     assert boundary[1]["expected_result"].startswith("Accepted")
-    negatives = [c for c in cases if c["scenario"].startswith("R-1 not met")]
+    negatives = [c for c in cases if c["requirement_ref"] == "R-1" and c["scenario"].startswith("Not met")]
     assert negatives[0]["expected_result"].startswith("Not provided")
     assert negatives[0]["review_status"] == "needs_clarification"
     fast = [c for c in cases if c["requirement_ref"] == "R-2" and c["case_type"] == "positive"][0]

@@ -334,6 +334,7 @@ function Export({ suite }: { suite: Suite }) {
         <LinkButton href={api.suiteExportUrl(suite.id, 'xlsx')}>Download Excel</LinkButton>
         <LinkButton href={api.suiteExportUrl(suite.id, 'csv')}>Download CSV</LinkButton>
         <LinkButton href={api.suiteExportUrl(suite.id, 'pdf')}>Download PDF</LinkButton>
+        <span className="flex-1" aria-hidden="true" />
         {!confirm ? (
           <Button variant="danger" onClick={() => setConfirm(true)}>
             Delete suite

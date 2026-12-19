@@ -114,3 +114,20 @@ test('test cases: requirement check, suite, edit, export (AC06-AC08)', async ({ 
   await page.getByRole('link', { name: 'Download Excel' }).click()
   expect((await download).suggestedFilename()).toMatch(/\.xlsx$/)
 })
+
+test('warns before leaving the ticket form with unsaved notes', async ({ page }) => {
+  await page.goto('/tickets')
+  await page.getByLabel('Rough notes').fill('price does not change when the service date changes')
+  const messages: string[] = []
+  page.once('dialog', (d) => {
+    messages.push(d.message())
+    void d.dismiss()
+  })
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+  await expect.poll(() => messages).toEqual(['You have unsaved changes. Leave this page and lose them?'])
+  await expect(page).toHaveURL(/\/tickets$/)
+  await expect(page.getByLabel('Rough notes')).toHaveValue(/service date/)
+  page.once('dialog', (d) => void d.accept())
+  await page.getByRole('link', { name: 'Dashboard' }).click()
+  await expect(page).toHaveURL(/\/$/)
+})

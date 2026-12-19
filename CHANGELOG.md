@@ -1,4 +1,16 @@
 # Changelog
+## App 0.3.1 — Hardening the working modules (2026-12-19)
+Found by an edge-case sweep of all 60 API endpoints (hostile inputs, damaged files, malformed AI replies) and by walking each module in a real browser. Each fix has a regression test.
+- AI safety: a prompt longer than the model's 8,192-token context was silently cut at the start by Ollama, dropping the "do not invent facts" rules. Over-long input is now refused with a clear message, and the template fallback is still offered.
+- Knowledge questions: 5 sources x 4,000 characters went over that limit and always sent the start of each document. Sources now share the budget, and each sends the passage that matched the question. Document analysis is trimmed to the budget too.
+- AI JSON wrapped in a Markdown code fence is accepted instead of rejected.
+- Lost work: leaving a form with typed text (new ticket, ticket edit, new test suite, knowledge note and edit, lesson notes) now asks first, for menu links, search, Back and tab close or reload. The app now uses a React Router data router for this.
+- Quiz: checking an untouched quiz recorded a 0% attempt and showed every answer. It now asks for at least one answer; the server refuses such attempts as well.
+- Search excerpts showed raw brackets around matched words; matches are now highlighted, and real brackets in documents are left alone.
+- Backups: a damaged backup could be uploaded and only failed at restore. Upload now verifies the file at once, refuses it with the failed checks, and does not keep it.
+- SQL playground: a NUL character caused a server error; now a clear message. Unhandled errors were logged with status 0; now 500.
+- Test cases from rules no longer repeat the requirement ID in the scenario ("[R-1] Met: ..." instead of "[R-1] R-1 met: ..."). "Delete suite" is set apart from the export buttons.
+- 246 backend, 86 frontend and 47 end-to-end tests pass. Still not verified: any real AI model or GPU (none in this environment), and the owner checks in docs/PHASES2-5_EVIDENCE.md.
 ## App 0.3.0 — Code runner (Q-10: rootless Docker) (2026-12-19)
 - Q-10 answered: rootless Docker. New automation lab: write Python unittest tests for a pricing rule; they run against the correct code and four variants with one planted defect each; tests that fail on correct code count for nothing.
 - Runner: Docker CLI, refuses unless the daemon reports `name=rootless`; no network, read-only filesystem, read-only code mount, small noexec /tmp, user 65534, all capabilities dropped, no-new-privileges, 256 MB memory without swap, 1 CPU, 64 processes, 20 s limit (container killed), output capped, one run at a time, work folder deleted after each run.

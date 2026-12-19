@@ -1,6 +1,6 @@
 [project]
 name = "qa-companion"
-version = "0.3.0"
+version = "0.3.1"
 description = "Local-only QA learning and productivity app (backend)"
 requires-python = ">=3.12"
 dependencies = [

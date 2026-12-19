@@ -4,6 +4,7 @@ import { TextField } from '../../components/Field'
 import Notice from '../../components/Notice'
 import { api, ApiError, type Note } from '../../lib/api'
 import { formatDate } from '../../lib/format'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
 /** Notes saved on this computer. lessonKey null = general notes. */
 export default function NotesPanel({ lessonKey }: { lessonKey: string | null }) {
@@ -11,6 +12,7 @@ export default function NotesPanel({ lessonKey }: { lessonKey: string | null }) 
   const [body, setBody] = useState('')
   const [editing, setEditing] = useState<Note | null>(null)
   const [error, setError] = useState('')
+  useUnsavedChanges(editing ? body !== editing.body : body.trim() !== '')
 
   async function load() {
     try {

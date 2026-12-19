@@ -88,6 +88,11 @@ describe('Academy', () => {
     expect(screen.getByRole('table')).toBeInTheDocument()
     expect(screen.getByText(/Taglish: Sa hangganan/)).toBeInTheDocument()
 
+    // Checking an untouched quiz asks for an answer instead of recording a 0% attempt.
+    await user.click(await screen.findByRole('button', { name: 'Check my answers' }))
+    expect(await screen.findByText('Answer at least one question before checking.')).toBeInTheDocument()
+    expect(sent).toBeNull()
+
     await user.click(await screen.findByRole('button', { name: 'Show a hint for question 1' }))
     expect(screen.getByText('Hint: The smallest allowed.')).toBeInTheDocument()
     await user.click(screen.getByLabelText('1'))

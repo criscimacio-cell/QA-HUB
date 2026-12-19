@@ -8,7 +8,7 @@ const CASE = {
   case_key: 'TC-001',
   requirement_ref: 'R-1',
   module: 'Claims',
-  scenario: 'R-1 met: quantity accepted',
+  scenario: 'Met: quantity accepted',
   case_type: 'positive',
   priority: 'P2',
   preconditions: '',
@@ -87,7 +87,7 @@ describe('Test Cases', () => {
     })
     renderApp('/test-cases/s1')
     const user = userEvent.setup()
-    await user.click(await screen.findByText(/R-1 met: quantity accepted/))
+    await user.click(await screen.findByText(/Met: quantity accepted/))
     await user.selectOptions(screen.getByLabelText('Review'), 'reviewed')
     await user.click(screen.getByRole('button', { name: 'Add step' }))
     await user.type(screen.getByLabelText('Step 1 action'), 'Enter 15')
@@ -131,6 +131,6 @@ describe('Test Cases', () => {
     fail = true
     await user.click(screen.getByRole('button', { name: 'Add AI-drafted cases' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Ollama is not running. Your cases are unchanged.')
-    expect(screen.getByText(/R-1 met: quantity accepted/)).toBeInTheDocument()
+    expect(screen.getByText(/Met: quantity accepted/)).toBeInTheDocument()
   })
 })

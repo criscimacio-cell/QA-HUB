@@ -315,7 +315,7 @@ def search_knowledge(conn: sqlite3.Connection, q: str, limit: int = 10, any_word
     if query is None:
         return []
     rows = conn.execute(
-        "SELECT item_id, title, snippet(knowledge_fts, 2, '[', ']', ' … ', 24) AS snip,"
+        "SELECT item_id, title, snippet(knowledge_fts, 2, char(2), char(3), ' … ', 24) AS snip,"
         " bm25(knowledge_fts) AS rank FROM knowledge_fts WHERE knowledge_fts MATCH ? ORDER BY rank LIMIT ?",
         (query, limit),
     ).fetchall()

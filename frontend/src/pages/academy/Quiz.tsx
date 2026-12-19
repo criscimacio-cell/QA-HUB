@@ -29,6 +29,11 @@ export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string
 
   async function submit() {
     if (!quiz) return
+    const answeredChoice = quiz.questions.some((q) => q.type !== 'order' && answers[q.id]?.length)
+    if (quiz.questions.some((q) => q.type !== 'order') && !answeredChoice) {
+      setError('Answer at least one question before checking.')
+      return
+    }
     setBusy(true)
     setError('')
     try {

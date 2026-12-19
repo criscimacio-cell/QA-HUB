@@ -18,6 +18,7 @@ import { copyText, formatDate, SEVERITY_LABELS, TICKET_TYPE_LABELS } from '../..
 import { usePageTitle } from '../PageTitle'
 import AttachmentsCard from './AttachmentsCard'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
+import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
 const FORMATS: { value: RenderFormat; label: string }[] = [
   { value: 'plain', label: 'Plain text' },
@@ -162,6 +163,7 @@ function Edit({ ticket, template, onSaved }: { ticket: Ticket; template: Templat
   const [sensitive, setSensitive] = useState<SensitiveMatch[] | null>(null)
 
   useEffect(() => setValues(ticket.current.body), [ticket])
+  useUnsavedChanges(open && JSON.stringify(cleanBody(values)) !== JSON.stringify(cleanBody(ticket.current.body)))
 
   async function save(acknowledge = false) {
     setBusy(true)

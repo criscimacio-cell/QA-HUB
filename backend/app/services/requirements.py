@@ -224,7 +224,7 @@ def generate_cases(analysis: Analysis, module: str = "") -> list[dict]:
         )
         add(
             requirement_ref=st.ref,
-            scenario=f"{st.ref} met: {st.text}",
+            scenario=f"Met: {st.text}",
             case_type="positive",
             priority="P1" if st.modal in ("shall", "must", "must not") else "P2",
             expected_result=f"Behaviour matches the requirement: {st.text}",
@@ -232,7 +232,7 @@ def generate_cases(analysis: Analysis, module: str = "") -> list[dict]:
         )
         add(
             requirement_ref=st.ref,
-            scenario=f"{st.ref} not met: condition in '{st.text}' is violated",
+            scenario=f"Not met: {st.text}",
             case_type=negative_type,
             priority="P2",
             expected_result="Not provided — the requirement does not say what happens.",

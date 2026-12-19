@@ -122,7 +122,7 @@ def test_attempts_and_mastery(client):
     ok = client.post(f"/api/v1/academy/lessons/{KEY}/attempts", json={"answers": right}).json()
     assert ok["score_pct"] == 100 and ok["mastered"] is True
     # A later failed attempt does not take mastery away ("passed once").
-    again = client.post(f"/api/v1/academy/lessons/{KEY}/attempts", json={"answers": {}}).json()
+    again = client.post(f"/api/v1/academy/lessons/{KEY}/attempts", json={"answers": {"q1": ["a"]}}).json()
     assert again["passed"] is False and again["mastered"] is True
     p = client.get("/api/v1/progress").json()
     assert p["lessons_mastered"] == 1 and p["lessons_total"] == 16
