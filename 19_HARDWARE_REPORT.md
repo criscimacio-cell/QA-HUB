@@ -78,8 +78,24 @@ Estimate from this: a structured defect draft of 300–500 output tokens takes a
 
 The title itself was good: "Medicine price remains unchanged when service date is modified." Conclusion: the model can't be used as a free chat for tickets. Every AI call must go through the adapter: strict system prompt, JSON schema with separate `assumptions` and `questions`, no-thinking model, and a validator that rejects reproduction steps the input does not contain. These are already in `13_API_CONTRACTS.md` and `15_AI_MODEL_SELECTION.md`. This run shows they are required, not optional. This was one unstructured prompt, not a verdict on the model; the evaluation set (QA-024) decides.
 
+**Instruct variant, same prompt (2026-12-19).** `ollama show qwen3:4b` lists the `thinking` capability, consistent with Finding 1. Pulled `qwen3:4b-instruct-2507-q4_K_M` (2.5 GB, Apache 2.0):
+
+| Measure | Thinking build (`qwen3:4b`) | Instruct build (`qwen3:4b-instruct-2507-q4_K_M`) |
+|---|---|---|
+| Reasoning text in output | Yes, despite `/set nothink` | **None** |
+| Output tokens for a title | 922 | **14** |
+| Total time | 27.6 s | **0.63 s** |
+| Generation speed | 34 tokens/s | 35.7 tokens/s |
+| Processor / VRAM | 100% GPU / 3.5 GB | 100% GPU / 3.5 GB |
+
+Output: "Medicine Price Remains Constant Despite Service Date Change". It invented nothing, though only a title was requested. It left out the `[Module]` prefix, which is correct because no module was given. Title Case differs from the template's sentence style; the template renderer, not the model, will set the casing.
+
+**Decision (proposed): `qwen3:4b-instruct-2507-q4_K_M` is the primary drafting model**, pending the evaluation set. The thinking build `qwen3:4b` is not used for drafts; it may be removed (`ollama rm qwen3:4b`) to free 2.5 GB, or kept for a later mentor experiment.
+
+Note: `ollama ps` shows a 4,096-token context by default. The adapter must set `num_ctx` explicitly (planned 8,192) and re-check VRAM use, because a bigger context uses more of the 6 GB.
+
 ## Still to do (moves to QA-024)
 
-1. Pull the instruct variant of qwen3 4B and repeat the speed check.
+1. ~~Pull the instruct variant of qwen3 4B and repeat the speed check.~~ Done, see above.
 2. Run the 10-case evaluation set on the qwen3 4B instruct variant and on `llama3.2:3b`; record results here.
 3. Confirm or change the proposed AI targets in AC14.

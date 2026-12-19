@@ -26,6 +26,8 @@ Licence notes:
 - Qwen2.5 (older family): most sizes Apache 2.0, but at least the 3B size used a separate research licence. Another reason to verify per size.
 - Ollama itself: MIT.
 
+**Owner's machine (2026-12-19):** `qwen3:4b-instruct-2507-q4_K_M` on the GTX 1060, 0.6 s for a title, no thinking output. See `19_HARDWARE_REPORT.md`. Pin this exact tag in settings, not the moving `qwen3:4b` tag.
+
 **Starting recommendation if the machine is tier B:** `qwen3:4b` for text, no vision model. Reason: permissive licence, good instruction following and JSON output for its size, small enough to leave memory for the app. Swap only if the evaluation below shows a different model is clearly better.
 
 ## Evaluation set (run before choosing, re-run when switching)

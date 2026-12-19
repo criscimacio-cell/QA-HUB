@@ -1,4 +1,6 @@
 # Changelog
+## Planning v1.5 (2026-12-19)
+- The instruct build `qwen3:4b-instruct-2507-q4_K_M` gave a title in 0.63 s with no thinking output, 100% on the GPU. It is the proposed primary drafting model, pending the evaluation set (QA-024). The settings must pin the exact tag rather than the moving `qwen3:4b` tag.
 ## Planning v1.4 (2026-12-19)
 QA-001 hardware assessment done. No application code written.
 - Benchmark: `qwen3:4b` runs 100% on the GTX 1060 at about 34 tokens/s, using 3.5 GB of VRAM.
