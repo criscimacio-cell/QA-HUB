@@ -259,3 +259,14 @@ def test_describes_steps(text, expected):
     from app.ai.guards import describes_steps
 
     assert describes_steps(text) is expected
+
+
+def test_ai_fallback_uses_notes_as_issue_word_for_word(config):
+    with client_with(config, ollama_transport(down=True)) as c:
+        r = c.post(
+            "/api/v1/ai/ticket-draft", json={"template_id": "builtin-defect", "observation": " Price stays. "}
+        )
+    assert r.status_code == 503
+    fb = r.json()["fallback"]
+    assert fb["body"]["issue"] == "Price stays."
+    assert fb["body"]["steps_to_reproduce"] == "Not provided"

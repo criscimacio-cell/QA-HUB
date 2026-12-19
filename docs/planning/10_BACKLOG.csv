@@ -4,9 +4,9 @@ QA-002,0,Approve scope and contracts,Critical,Done,AC01
 QA-003,1,App shell and navigation,Critical,Done,AC01
 QA-004,1,Settings and persistence,Critical,Done,AC02
 QA-005,1,Initial backup (restore in QA-016),High,Done,AC11
-QA-006,2,Ticket templates and editor,Critical,Planned,AC03
-QA-007,2,Local AI and fallback,Critical,Planned,AC04
-QA-008,2,Test case generator and exports,Critical,Planned,AC05
+QA-006,2,Ticket templates and editor,Critical,Built (owner check pending),AC03
+QA-007,2,Local AI and fallback,Critical,Built (owner check pending),AC04
+QA-008,2,Test case generator and exports,Critical,Built (owner check pending),AC05
 QA-009,3,Academy and dictionary,Critical,Planned,AC06
 QA-010,3,Quizzes and progress,High,Planned,AC07
 QA-011,3,Mentor and notes,High,Planned,AC06
@@ -16,12 +16,12 @@ QA-014,5,Toolbox and uploads,High,Planned,AC09
 QA-015,5,Knowledge retrieval,High,Planned,AC10
 QA-016,5,Evidence and backup restore,High,Planned,AC11
 QA-017,5,Release regression,Critical,Planned,AC12–AC15
-QA-018,2,Ticket history and versions,Critical,Planned,AC16
-QA-019,2,Requirement analysis (rule-based + AI),High,Planned,AC17
-QA-020,2,PDF export,Medium,Planned,AC18
+QA-018,2,Ticket history and versions,Critical,Built (owner check pending),AC16
+QA-019,2,Requirement analysis (rule-based + AI),High,Built (owner check pending),AC17
+QA-020,2,PDF export,Medium,Built (owner check pending),AC18
 QA-021,5,Screenshot and document analysis (hardware-gated),Low,Planned,AC24
 QA-022,1,Loopback/Origin checks and log hygiene,Critical,Done,AC13 AC25
-QA-023,2,PHI and secret warning before save,High,Planned,AC13
+QA-023,2,PHI and secret warning before save,High,Built (owner check pending),AC13
 QA-024,2,AI evaluation set and model choice (qwen3:4b-instruct-2507-q4_K_M vs llama3.2:3b),High,Planned,AC04 AC14
 QA-025,3,Content linter for lessons and quizzes,High,Planned,AC06
 QA-026,3,Dictionary search,Medium,Planned,AC19

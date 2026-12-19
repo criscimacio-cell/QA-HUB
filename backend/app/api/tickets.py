@@ -79,6 +79,14 @@ def _template_draft(conn: sqlite3.Connection, body: DraftIn) -> dict:
     }
 
 
+def _with_notes_as_issue(body: AiDraftIn, tpl: dict) -> DraftIn:
+    """Without AI, the user's own notes fill an empty 'issue' field word for word (nothing invented)."""
+    fields = dict(body.fields)
+    if any(f["key"] == "issue" for f in tpl["fields"]) and not fields.get("issue", "").strip():
+        fields["issue"] = body.observation.strip()
+    return DraftIn(template_id=body.template_id, fields=fields, confirmed_fields=body.confirmed_fields)
+
+
 @router.post("/sensitive/scan")
 def scan(body: ScanIn) -> dict:
     return {"matches": [m.__dict__ for m in scan_fields(body.fields)]}
@@ -91,8 +99,8 @@ def template_draft(body: DraftIn, conn: Conn) -> dict:
 
 @router.post("/ai/ticket-draft")
 async def ai_draft(body: AiDraftIn, request: Request, conn: Conn):
-    fallback = _template_draft(conn, body)
     tpl = get_template(conn, body.template_id)
+    fallback = _template_draft(conn, _with_notes_as_issue(body, tpl))
     keys = [f["key"] for f in tpl["fields"]]
 
     class Out(BaseModel):
