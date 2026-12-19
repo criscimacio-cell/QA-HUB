@@ -53,6 +53,12 @@ def client_with(config, transport):
     return TestClient(create_app(config, ollama_transport=transport), base_url=BASE_URL)
 
 
+@pytest.fixture(autouse=True)
+def _no_real_docker(monkeypatch):
+    """Tests never touch the machine's Docker; test_runner.py injects a fake runner instead."""
+    monkeypatch.setenv("QA_COMPANION_RUNNER", "off")
+
+
 @pytest.fixture
 def config(tmp_path: Path) -> Config:
     return make_config(tmp_path)

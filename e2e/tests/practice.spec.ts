@@ -10,8 +10,11 @@ async function axe(page: import('@playwright/test').Page) {
 
 test('claims lab: find the price defect, reset, reveal, score, write a ticket (AC08, AC21)', async ({ page, consoleErrors }) => {
   void consoleErrors
-  await page.goto('/practice')
+  await page.goto('/practice/automation')
+  // No rootless Docker in the test environment: the runner must refuse, not run.
   await expect(page.getByRole('button', { name: 'Run code' })).toBeDisabled()
+  expect(await axe(page)).toEqual([])
+  await page.goto('/practice')
   expect(await axe(page)).toEqual([])
   await page.getByRole('link', { name: /Open the Medicine claim/ }).click()
   await page.getByRole('button', { name: 'Start guided' }).click()

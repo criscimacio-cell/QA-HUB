@@ -1,5 +1,5 @@
 # QA Companion
-Free, local-only QA learning and productivity app for one user. Status: **Phases 1–5 built.** Phase 1 is closed ([evidence](docs/PHASE1_EVIDENCE.md)). Phases 2–5 were built in one go at the owner's request; automated tests pass in the cloud session but the owner's checks on the Ubuntu machine are pending ([evidence](docs/PHASES2-5_EVIDENCE.md)). The lab code runner is disabled until Q-10 is answered, and all 15 lessons are unreviewed drafts.
+Free, local-only QA learning and productivity app for one user. Status: **Phases 1–5 built.** Phase 1 is closed ([evidence](docs/PHASE1_EVIDENCE.md)). Phases 2–5 were built in one go at the owner's request; automated tests pass in the cloud session but the owner's checks on the Ubuntu machine are pending ([evidence](docs/PHASES2-5_EVIDENCE.md)). The automation lab's code runner only runs through rootless Docker (Q-10), which is not set up on the owner's machine yet; all 15 lessons are unreviewed drafts.
 
 No credentials, patient records or real work data belong in this repository. The app keeps its data outside the repository (`~/.local/share/qa-companion/`).
 

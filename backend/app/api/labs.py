@@ -1,29 +1,30 @@
-"""Practice labs API (Phase 4). The code runner is disabled until the owner answers Q-10."""
+"""Practice labs API (Phase 4) and the automation lab, which runs code only through rootless Docker (Q-10)."""
 
 from __future__ import annotations
 
 import json
 import sqlite3
+import threading
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
+from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.db import Conn
 from app.errors import ApiError
-from app.labs import LABS, Lab, LabError
+from app.labs import LABS, Lab, LabError, automation
+from app.services.runner import Runner, RunnerUnavailable
 from app.services.sensitive import scan_text
 from app.util import new_id, now_iso
 
 router = APIRouter(prefix="/api/v1/labs", tags=["labs"])
 
-RUNNER_STATUS = {
-    "available": False,
-    "reason": "Running your own code is turned off. The owner must first decide how to isolate it (open "
-    "question Q-10): Docker on this computer is not rootless, and code run through it could get root access. "
-    "Until then, labs that only use the simulated systems work normally.",
-    "decision": "Q-10",
-}
+_run_lock = threading.Lock()  # one container at a time
+
+
+def _runner(request: Request) -> Runner:
+    return request.app.state.runner
 
 
 def _lab(key: str) -> Lab:
@@ -53,18 +54,60 @@ def _lab_out(lab: Lab, conn: sqlite3.Connection, full: bool = False) -> dict:
 
 
 @router.get("")
-def list_labs(conn: Conn) -> dict:
-    return {"items": [_lab_out(lab, conn) for lab in LABS.values()], "runner": RUNNER_STATUS}
+def list_labs(conn: Conn, request: Request) -> dict:
+    return {"items": [_lab_out(lab, conn) for lab in LABS.values()], "runner": _runner(request).status()}
 
 
 @router.get("/runner")
-def runner_status() -> dict:
-    return RUNNER_STATUS
+def runner_status(request: Request, fresh: bool = False) -> dict:
+    return _runner(request).status(fresh=fresh)
+
+
+class RunIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: Annotated[str, Field(min_length=1, max_length=20_000)]
+
+
+@router.get("/automation")
+def automation_lab(request: Request) -> dict:
+    return {
+        "key": "automation",
+        "title": "Automation: unit tests for a pricing rule",
+        "summary": "Write Python unittest tests. They run against the correct code and four versions with one planted defect each.",
+        "spec": automation.SPEC,
+        "starter": automation.STARTER,
+        "runner": _runner(request).status(),
+    }
+
+
+@router.get("/automation/defects")
+def automation_defects() -> dict:
+    return {"items": list(automation.DEFECTS)}
+
+
+@router.post("/automation/run")
+async def automation_run(body: RunIn, request: Request) -> dict:
+    runner = _runner(request)
+
+    def go() -> dict:
+        if not _run_lock.acquire(timeout=1):
+            raise ApiError(429, "runner_busy", "Another run is still going. Wait for it to finish.")
+        try:
+            return runner.run_tests(body.code)
+        finally:
+            _run_lock.release()
+
+    try:
+        return await run_in_threadpool(go)
+    except RunnerUnavailable as exc:
+        raise ApiError(409, "runner_unavailable", str(exc)) from exc
+    except ValueError as exc:
+        raise ApiError(422, "code_too_large", str(exc)) from exc
 
 
 @router.post("/runner/run")
 def runner_run() -> None:
-    raise ApiError(409, "runner_disabled", RUNNER_STATUS["reason"])
+    raise ApiError(410, "gone", "Use POST /api/v1/labs/automation/run.")
 
 
 class StartIn(BaseModel):

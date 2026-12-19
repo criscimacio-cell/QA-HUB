@@ -43,24 +43,23 @@ export default function PracticePage() {
           </p>
         </Card>
       ))}
-      {runner && !runner.available && (
-        <Card title="Code runner (automation labs)">
-          <Notice tone="warn" title="Turned off">
-            {runner.reason}
-          </Notice>
-          <button
-            type="button"
-            disabled
-            aria-describedby="runner-why"
-            className="mt-3 cursor-not-allowed rounded bg-slate-300 px-4 py-2 text-sm font-medium text-slate-800 dark:bg-slate-700 dark:text-slate-100"
-          >
-            Run code
-          </button>
-          <p id="runner-why" className="mt-1 text-sm">
-            Disabled until decision {runner.decision} is made.
-          </p>
-        </Card>
-      )}
+      <Card title="Automation: unit tests for a pricing rule">
+        <p>Write Python unit tests; they run against the correct code and four versions with one planted defect each.</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          Code runner:
+          {runner ? (
+            <StatusBadge tone={runner.available ? 'good' : 'warn'}>{runner.available ? 'Ready' : 'Not available'}</StatusBadge>
+          ) : (
+            'checking…'
+          )}
+        </p>
+        {runner && !runner.available && <p className="mt-1 text-sm">{runner.reason}</p>}
+        <p className="mt-3">
+          <Link to="/practice/automation" className="font-medium text-accent-700 underline dark:text-accent-300">
+            Open the automation lab
+          </Link>
+        </p>
+      </Card>
     </div>
   )
 }

@@ -359,8 +359,38 @@ export interface MentorAnswer {
 
 export interface RunnerStatus {
   available: boolean
+  state?: 'available' | 'turned_off' | 'docker_missing' | 'daemon_unreachable' | 'not_rootless' | 'image_missing'
   reason: string
   decision: string
+  setup?: string[]
+}
+
+export interface AutomationLab {
+  key: string
+  title: string
+  summary: string
+  spec: string
+  starter: string
+  runner: RunnerStatus
+}
+
+export interface RunResult {
+  outcome: 'ok' | 'invalid_tests' | 'load_error' | 'timeout' | 'crashed'
+  message: string
+  tests_run?: number
+  caught?: number
+  total?: number
+  reference?: { failures: number; errors: number; detail: string }
+  variants?: { label: string; caught: boolean }[]
+  output: string
+  duration_ms?: number
+}
+
+export interface AutomationDefect {
+  id: string
+  rule: string
+  title: string
+  explanation: string
 }
 
 export interface LabSummary {
@@ -524,6 +554,11 @@ export const api = {
     'GET',
     '/tools/sql/schema',
   ),
+
+  runnerStatus: (fresh = false) => request<RunnerStatus>('GET', `/labs/runner${fresh ? '?fresh=true' : ''}`),
+  automationLab: () => request<AutomationLab>('GET', '/labs/automation'),
+  automationRun: (code: string) => request<RunResult>('POST', '/labs/automation/run', { code }),
+  automationDefects: () => request<{ items: AutomationDefect[] }>('GET', '/labs/automation/defects'),
 
   suiteExportUrl: (id: string, format: 'csv' | 'xlsx' | 'pdf') => `/api/v1/test-suites/${enc(id)}/export?format=${format}`,
 }

@@ -1,6 +1,6 @@
 [project]
 name = "qa-companion"
-version = "0.2.1"
+version = "0.3.0"
 description = "Local-only QA learning and productivity app (backend)"
 requires-python = ">=3.12"
 dependencies = [
@@ -42,3 +42,6 @@ ignore = ["S101"]
 # Lab definitions are mostly learner-facing prose.
 "app/labs/*" = ["E501"]
 "app/api/tools.py" = ["E501"]
+# Learner-facing messages.
+"app/services/runner.py" = ["E501"]
+"app/api/labs.py" = ["E501"]

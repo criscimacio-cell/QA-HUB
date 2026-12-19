@@ -44,7 +44,7 @@ Command: `scripts/test.sh`
 
 ## Not done, and why
 
-- **Code runner / automation playground (QA-013, QA-028):** disabled until Q-10 (Docker gives root on your machine). The button is shown disabled with the reason.
+- **Code runner / automation lab (QA-013, QA-028):** built after Q-10 was answered (rootless Docker). It refuses to run unless the Docker daemon reports itself rootless. **Never run against a real Docker daemon**: this cloud session has none. The tests fake Docker and run the real test harness locally. Your Docker is currently root, so on your machine the lab says 'Not available' until you follow the setup steps on the lab page.
 - **HTTP client in the toolbox:** not built. The app only talks to this computer by design (AC13), and you already use Postman.
 - **Lesson review:** all 15 lessons and the dictionary are `reviewed_by: null` and show "draft, not reviewed".
 - **AI quality (QA-024):** never measured. No real model ran in this session; the 10-case evaluation set must run on your GPU.
@@ -64,3 +64,4 @@ Command: `scripts/test.sh`
 | 8 | Knowledge: upload a work PDF, ask a question, open the cited source | pending |
 | 9 | Backup, change something, restore; the change is gone and attachments are back | pending |
 | 10 | QA-024: run the 10-case AI evaluation set (docs/planning/15_AI_MODEL_SELECTION.md) | pending |
+| 11 | Rootless Docker: follow the setup steps on Practice > Automation lab, click Check again, run the starter tests (expect valid, 0 of 4 caught), then your own | pending |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -28,13 +29,16 @@ from app.errors import ApiError, install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
 from app.services.content import load_content
+from app.services.runner import Runner, RunnerConfig
 from app.services.templates_builtin import seed_builtin_templates
 
 log = logging.getLogger("qa_companion")
 
 
 def create_app(
-    config: Config | None = None, ollama_transport: httpx.AsyncBaseTransport | None = None
+    config: Config | None = None,
+    ollama_transport: httpx.AsyncBaseTransport | None = None,
+    runner: Runner | None = None,
 ) -> FastAPI:
     """Build the app. `ollama_transport` lets tests replace the real Ollama."""
     config = config or load_config()
@@ -74,6 +78,7 @@ def create_app(
     )
     app.state.config = config
     app.state.ollama_transport = ollama_transport
+    app.state.runner = runner or Runner(RunnerConfig.from_env(os.environ), config.data_dir / "runner")
     app.state.content = load_content(config.content_dir)
     for problem in app.state.content.problems:
         log.warning("Content problem: %s", problem)

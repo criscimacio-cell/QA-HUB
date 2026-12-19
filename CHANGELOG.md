@@ -1,4 +1,9 @@
 # Changelog
+## App 0.3.0 — Code runner (Q-10: rootless Docker) (2026-12-19)
+- Q-10 answered: rootless Docker. New automation lab: write Python unittest tests for a pricing rule; they run against the correct code and four variants with one planted defect each; tests that fail on correct code count for nothing.
+- Runner: Docker CLI, refuses unless the daemon reports `name=rootless`; no network, read-only filesystem, read-only code mount, small noexec /tmp, user 65534, all capabilities dropped, no-new-privileges, 256 MB memory without swap, 1 CPU, 64 processes, 20 s limit (container killed), output capped, one run at a time, work folder deleted after each run.
+- Setup steps shown in the app, including cgroup delegation (needed for CPU limits on Ubuntu 22.04) and fuse-overlayfs (ZFS).
+- Docker is faked in tests; the harness is real. Not run against a real Docker daemon.
 ## App 0.2.1 — UI restyle (2026-12-19)
 - New visual design: warm paper-and-ink neutrals, one deep green accent, hairline borders instead of shadows, ink primary buttons, serif page titles (Source Serif 4), IBM Plex Sans and Mono. No gradients, glass effects or glow. Fonts are bundled (OFL-1.1); nothing loads from the internet.
 - Sidebar grouped into Work and Learn; sticky header with global search (press "/" to focus).

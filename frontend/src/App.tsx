@@ -5,6 +5,7 @@ import DictionaryPage from './pages/academy/DictionaryPage'
 import LessonPage from './pages/academy/LessonPage'
 import MentorPage from './pages/academy/MentorPage'
 import ProgressPage from './pages/academy/ProgressPage'
+import AutomationLabPage from './pages/practice/AutomationLabPage'
 import LabPage from './pages/practice/LabPage'
 import LabSessionPage from './pages/practice/LabSessionPage'
 import PracticePage from './pages/practice/PracticePage'
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/academy/:key" element={<LessonPage />} />
           <Route path="/mentor" element={<MentorPage />} />
           <Route path="/practice" element={<PracticePage />} />
+          <Route path="/practice/automation" element={<AutomationLabPage />} />
           <Route path="/practice/:key" element={<LabPage />} />
           <Route path="/practice/session/:id" element={<LabSessionPage />} />
           <Route path="/progress" element={<ProgressPage />} />
