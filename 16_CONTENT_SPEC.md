@@ -77,6 +77,12 @@ Rules: hint shown before the answer; explanation shown for both right and wrong 
 
 QA, QC, Testing, Defect/Bug, Severity, Priority, Test case, Test scenario, Acceptance criteria, Regression testing, Smoke testing, Retesting, Boundary value analysis, Equivalence partitioning, Root cause.
 
+## Confirmed content decisions (2026-12-19)
+
+- First release: 15 lessons, Tracks 1–3 (Q-05). Reviewer: owner (Q-06).
+- Taglish appears only in the reviewed `taglish` line of dictionary entries (Q-08). Lessons are English only. The `taglish` field is required for every dictionary entry, and the linter checks it.
+- Mastery: quiz passed with ≥ 80% once (Q-09), so every quiz file uses `pass_pct: 80`.
+
 ## Content budget for the first Academy release
 
 | Track | Lessons | Examples |

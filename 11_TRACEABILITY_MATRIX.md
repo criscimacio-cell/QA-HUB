@@ -1,15 +1,15 @@
 # Traceability matrix (proposed v1.1)
 
-Maps each functional requirement to acceptance criteria, backlog items and the **proposed** phase (see `08_ROADMAP.md`). "v1.0 gap" shows what was missing before v1.1.
+Maps each functional requirement to acceptance criteria, backlog items and the phase under the confirmed v1.0 roadmap (Q-04, 2026-12-19). "v1.0 gap" shows what was missing before v1.1.
 
-| FR | Requirement | Acceptance | Backlog | Proposed phase | v1.0 gap |
+| FR | Requirement | Acceptance | Backlog | Phase | v1.0 gap |
 |---|---|---|---|---|---|
 | FR-001 | Dashboard | AC01, AC12 | QA-003 | 1 | none |
 | FR-002 | Light/dark themes | AC02, AC12 | QA-004 | 1 | no explicit backlog item; covered by QA-004 |
 | FR-003 | Local persistence | AC02, AC11 | QA-004 | 1 | none |
-| FR-004 | Ticket generation | AC03, AC04 | QA-006, QA-007 | 1 (templates), 2 (AI) | none |
-| FR-005 | Editable templates | AC03 | QA-006 | 1 | none |
-| FR-006 | Ticket history | AC03, AC16 | QA-018 | 1 | history and versions had no AC |
+| FR-004 | Ticket generation | AC03, AC04 | QA-006, QA-007 | 2 | none |
+| FR-005 | Editable templates | AC03 | QA-006 | 2 | none |
+| FR-006 | Ticket history | AC03, AC16 | QA-018 | 2 | history and versions had no AC |
 | FR-007 | Test case generation | AC05 | QA-008 | 2 | none |
 | FR-008 | Requirement analysis | AC17 | QA-019 | 2 | **no AC, no backlog** |
 | FR-009 | Excel/PDF export | AC05, AC18 | QA-008, QA-020 | 2 | **PDF had no AC** |

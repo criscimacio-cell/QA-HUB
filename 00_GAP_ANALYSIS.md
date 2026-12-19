@@ -54,3 +54,17 @@ Severity key: **Blocker** = must be resolved before Phase 1 starts. **Major** = 
 - Template-only fallback as a first-class path (AC04): the app stays useful when the model is slow or missing.
 - Loopback-only binding, no telemetry, XXE disabled, uploaded documents treated as data: correct defaults.
 - Ticket rule "unknown fields marked not provided; proposed expected behaviour separated from confirmed rules": this is the single most valuable rule in the pack for a QA tool.
+
+## 6. Resolution after owner answers (2026-12-19)
+
+| Finding | Status |
+|---|---|
+| G-01, G-02 | MVP-first reorder **declined** (Q-04). Risk accepted: no daily-work value before Phase 2. |
+| G-03 | Resolved: 15-lesson budget, owner reviews (Q-05, Q-06). |
+| G-04 | Resolved: Taglish in dictionary only; lessons English only (Q-08). |
+| G-05 | Resolved: company work data stored locally; employer policy checked; PHI still excluded (Q-01). |
+| G-06 | Resolved: Docker Engine (Q-03, ADR-006). |
+| G-12 | Resolved: ≥ 80% once (Q-09). |
+| G-21 | Linux script is the primary check (Q-02); Windows script kept but not maintained. |
+| Others | Still proposals; approved or changed during Phase 0 review. |
+

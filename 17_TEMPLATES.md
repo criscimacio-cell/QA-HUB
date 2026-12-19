@@ -43,7 +43,7 @@ The app labels every suggestion "Suggested — confirm with team". It never writ
 2. Each required field left empty → value `Not provided` and the field key goes into `missing_fields`.
 3. Title suggestion, if Title is empty: `[<Module>] <first sentence of Issue, max 80 chars>`.
 4. Expected Result without a "confirmed" flag → prefixed `Proposed:`.
-5. Output rendered in the chosen format (concise / detailed / Jira-ready). Jira-ready uses Jira wiki markup (`h3.`, `#` numbered lists, `||` table headers).
+5. Output rendered in the chosen format (concise / detailed / Jira-ready). Jira-ready offers both flavours, chosen per ticket (Q-07): **Markdown** for Jira Cloud's editor, and **wiki markup** (`h3.`, `#` numbered lists, `||` table headers) for Jira Server/Data Center.
 
 These rules are fully testable with fixed input → fixed output.
 

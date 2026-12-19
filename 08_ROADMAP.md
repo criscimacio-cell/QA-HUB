@@ -7,9 +7,9 @@ Phase 4: guided labs, independent challenges, sandboxed automation/security/perf
 Phase 5: toolbox, knowledge retrieval, screenshot/document analysis where supported, full backup/restore.
 Each phase: approve scope → implement → test → document → demonstrate → user approval. No fixed delivery dates until effort/hardware assessed. Risks: slow local AI, hallucinations, excessive scope, unsafe labs, data loss, privacy, dependency licensing. Mitigate with small models/fallback, reviewed content, phase gates, isolation, backups and license review.
 
-## Proposed reorder (v1.1, pending approval — see Q-04, G-01, G-02)
+## Proposed reorder (v1.1) — DECLINED by owner 2026-12-19 (Q-04)
 
-The v1.0 phases above stay valid until the owner approves this change.
+The v1.0 phases above are confirmed. The table below is kept only as a record of the rejected option. Accepted risk: no daily-work value until Phase 2 (G-02); mitigation is to keep Phase 1 small and move to Phase 2 quickly.
 
 | Phase | Content | Value to the owner at the end of the phase |
 |---|---|---|

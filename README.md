@@ -1,5 +1,5 @@
-# QA Companion — planning pack v1.1
-Status: proposed baseline; implementation not started. v1.1 adds a review of v1.0 and fills design gaps; every v1.1 addition is a **proposal** until the owner approves it.
+# QA Companion — planning pack v1.2
+Status: proposed baseline; implementation not started. v1.1 adds a review of v1.0 and fills design gaps. v1.2 records the owner's answers to Q-01–Q-09 (confirmed decisions, see `18_DECISIONS_AND_OPEN_QUESTIONS.md`); other v1.1 additions remain **proposals** until approved.
 Open this folder in Codex or Claude Code. Start with AGENTS.md and paste CODEX_START_PROMPT.md into the agent. Review the resulting plan before approving implementation. All files are Markdown, CSV, YAML or scripts and editable. Hardware and model selection remain pending. No credentials or patient records belong in this repository.
 
 ## Files
