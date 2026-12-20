@@ -1,0 +1,45 @@
+lesson: database.sql-select-basics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which query finds patients with no plan?"
+    choices:
+      - { id: a, text: "SELECT name FROM patients WHERE plan = NULL;" }
+      - { id: b, text: "SELECT name FROM patients WHERE plan IS NULL;" }
+      - { id: c, text: "SELECT name FROM patients WHERE plan = '';" }
+    answer: [b]
+    hint: "NULL is not equal to anything, not even NULL."
+    explanation: "Use IS NULL. '= NULL' is never true, and '' is an empty string, which is different from NULL."
+  - id: q2
+    type: true_false
+    prompt: "BETWEEN '2026-01-05' AND '2026-01-10' includes both end dates."
+    answer: [true]
+    hint: "Try it in the playground."
+    explanation: "BETWEEN is inclusive at both ends."
+  - id: q3
+    type: single
+    prompt: "Which query gives the number of claims per status?"
+    choices:
+      - { id: a, text: "SELECT status, COUNT(*) FROM claims GROUP BY status;" }
+      - { id: b, text: "SELECT COUNT(status) FROM claims;" }
+      - { id: c, text: "SELECT status FROM claims ORDER BY status;" }
+    answer: [a]
+    hint: "You need one row per status."
+    explanation: "GROUP BY status makes one group per status; COUNT(*) counts rows in each."
+  - id: q4
+    type: single
+    prompt: "Your query returns no rows. What should you do before reporting 'no such data'?"
+    choices:
+      - { id: a, text: "Check the query: filters, NULL handling, spelling and case" }
+      - { id: b, text: "Report it immediately" }
+      - { id: c, text: "Delete and recreate the table" }
+    answer: [a]
+    hint: "Who could be wrong: the system or the question?"
+    explanation: "An empty result is often a query mistake. Check it, or try a wider query first."
+  - id: q5
+    type: true_false
+    prompt: "It is fine to run DELETE on a shared test database to clean up, without telling anyone."
+    answer: [false]
+    hint: "Who else uses that data?"
+    explanation: "Others may depend on the data. Change shared data only when agreed."

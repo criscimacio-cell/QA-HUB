@@ -1,0 +1,50 @@
+lesson: api.headers-json-payloads
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which header tells the server the body is JSON?"
+    choices:
+      - { id: a, text: "Accept" }
+      - { id: b, text: "Content-Type" }
+      - { id: c, text: "Authorization" }
+    answer: [b]
+    hint: "It describes the content being sent."
+    explanation: "Content-Type describes the body sent; Accept says what the client wants back."
+  - id: q2
+    type: true_false
+    prompt: "In JSON, \"2\" and 2 are the same value."
+    answer: [false]
+    hint: "Look at the quotes."
+    explanation: "\"2\" is a string and 2 is a number. Systems treat them differently."
+  - id: q3
+    type: single
+    prompt: "You change three fields at once and the request fails. What is the problem with this test?"
+    choices:
+      - { id: a, text: "Nothing" }
+      - { id: b, text: "You cannot tell which field caused the failure" }
+      - { id: c, text: "It is too slow" }
+    answer: [b]
+    hint: "Isolate the cause."
+    explanation: "Change one thing at a time so each result points to one cause."
+  - id: q4
+    type: multi
+    prompt: "Which are useful negative tests for a required field? Select all that apply."
+    choices:
+      - { id: a, text: "Field missing" }
+      - { id: b, text: "Field is null" }
+      - { id: c, text: "Field has the wrong type" }
+      - { id: d, text: "All fields correct" }
+    answer: [a, b, c]
+    hint: "Negative = something is wrong on purpose."
+    explanation: "All fields correct is the positive (happy path) test."
+  - id: q5
+    type: single
+    prompt: "The response has all fields but price is a string. The screen still looks right. Defect?"
+    choices:
+      - { id: a, text: "No, the screen is right" }
+      - { id: b, text: "Yes, if the contract says price is a number" }
+      - { id: c, text: "Only if a user complains" }
+    answer: [b]
+    hint: "Who else reads this API besides the screen?"
+    explanation: "Other systems rely on the contract; a wrong type can break them even when the screen copes."

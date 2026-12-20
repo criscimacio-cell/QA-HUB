@@ -39,3 +39,8 @@ describe('MarkdownView checklists', () => {
     expect(document.querySelector('b')).toBeNull()
   })
 })
+
+it('code blocks can be focused with the keyboard so wide ones can be scrolled', () => {
+  const { container } = render(<MarkdownView body={'```\n' + 'x'.repeat(300) + '\n```'} />)
+  expect(container.querySelector('pre')?.getAttribute('tabindex')).toBe('0')
+})

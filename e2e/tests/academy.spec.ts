@@ -33,7 +33,7 @@ test('lesson → quiz → mastery shows on Progress (AC06, AC07)', async ({ page
   expect(await axe(page)).toEqual([])
 
   await page.goto('/progress')
-  await expect(page.getByText(/1 of 16/)).toBeVisible()
+  await expect(page.getByText(/1 of 29/)).toBeVisible()
   const row = page.getByRole('row', { name: /Boundary value analysis/ })
   await expect(row.getByText('Mastered')).toBeVisible()
   await expect(row.getByText('100%')).toBeVisible()
@@ -78,4 +78,28 @@ test('mentor without AI shows matching lesson parts (AC20)', async ({ page, cons
   expect(await axe(page)).toEqual([])
   // The expected 503 from the AI endpoint is logged by the browser; nothing else may be.
   consoleErrors.splice(0, consoleErrors.length, ...consoleErrors.filter((e) => !/status of 503/.test(e)))
+})
+
+test('every lesson page renders, shows the draft banner and passes the accessibility scan', async ({
+  page,
+  request,
+  consoleErrors,
+}) => {
+  void consoleErrors
+  test.setTimeout(120_000)
+  const tracks = (await (await request.get('/api/v1/academy/tracks')).json()).tracks as {
+    title: string
+    lessons: { key: string; title: string }[]
+  }[]
+  const lessons = tracks.flatMap((t) => t.lessons)
+  expect(lessons.length).toBe(29)
+  await page.goto('/academy')
+  for (const t of tracks) await expect(page.getByRole('heading', { name: new RegExp(t.title) }).first()).toBeVisible()
+  for (const l of lessons) {
+    await page.goto(`/academy/${l.key}`)
+    await expect(page.getByRole('heading', { level: 1, name: l.title })).toBeVisible()
+    await expect(page.getByText('Draft, not reviewed').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Check my answers' })).toBeVisible()
+    expect(await axe(page), l.key).toEqual([])
+  }
 })

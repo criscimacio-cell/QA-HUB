@@ -1,0 +1,40 @@
+lesson: web.frontend-backend
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "The API response says total 61.25 but the screen shows 6.125. Where is the defect most likely?"
+    choices:
+      - { id: a, text: "Backend" }
+      - { id: b, text: "Frontend" }
+      - { id: c, text: "Database" }
+    answer: [b]
+    hint: "Which half had the right number?"
+    explanation: "The backend sent the right value; the screen displayed it wrongly."
+  - id: q2
+    type: true_false
+    prompt: "If the form refuses a value, the business rule is enforced."
+    answer: [false]
+    hint: "Can someone send the request without using the form?"
+    explanation: "Client-side checks can be bypassed. The server must enforce the rule too."
+  - id: q3
+    type: multi
+    prompt: "Which jobs normally belong to the backend? Select all that apply."
+    choices:
+      - { id: a, text: "Enforcing who may see a claim" }
+      - { id: b, text: "Saving claims to the database" }
+      - { id: c, text: "Drawing the claim form" }
+      - { id: d, text: "Calculating the claim total that is stored" }
+    answer: [a, b, d]
+    hint: "Which of these must be trusted?"
+    explanation: "Security, saving and stored calculations are backend jobs. Drawing the form is frontend."
+  - id: q4
+    type: single
+    prompt: "What makes 'the total is wrong' a better defect report?"
+    choices:
+      - { id: a, text: "Adding the request and response that show where the wrong value appears" }
+      - { id: b, text: "Marking it Critical" }
+      - { id: c, text: "Adding more screenshots of the screen" }
+    answer: [a]
+    hint: "What tells the developer which half to open?"
+    explanation: "The request and response show whether the backend or the screen got it wrong."

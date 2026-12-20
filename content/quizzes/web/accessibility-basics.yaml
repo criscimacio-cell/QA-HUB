@@ -1,0 +1,50 @@
+lesson: web.accessibility-basics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "What is the quickest first accessibility check that needs no tool?"
+    choices:
+      - { id: a, text: "Use the page with only the keyboard" }
+      - { id: b, text: "Read the source code" }
+      - { id: c, text: "Ask a developer" }
+    answer: [a]
+    hint: "Put the mouse away."
+    explanation: "Tab through: can you reach and use everything, and always see where focus is?"
+  - id: q2
+    type: true_false
+    prompt: "A red border alone is enough to show a field has an error."
+    answer: [false]
+    hint: "What about someone who cannot see red?"
+    explanation: "Information must not rely on colour alone; add text such as 'Quantity is required'."
+  - id: q3
+    type: single
+    prompt: "An automatic accessibility checker reports no issues. What does that mean?"
+    choices:
+      - { id: a, text: "The page is fully accessible" }
+      - { id: b, text: "It passed the automatic checks; manual checks are still needed" }
+      - { id: c, text: "Accessibility testing is done" }
+    answer: [b]
+    hint: "Can a tool tell whether a label makes sense?"
+    explanation: "Tools find only part of the problems; keyboard and screen reader checks find the rest."
+  - id: q4
+    type: single
+    prompt: "A field has placeholder text 'Enter quantity' and no label. What is the problem?"
+    choices:
+      - { id: a, text: "None" }
+      - { id: b, text: "The placeholder disappears when typing and may not be announced as the field's name" }
+      - { id: c, text: "Placeholders are too small to read" }
+    answer: [b]
+    hint: "What does a screen reader user hear once there is text in the box?"
+    explanation: "A visible label gives a lasting accessible name; placeholders are hints, not labels."
+  - id: q5
+    type: multi
+    prompt: "What belongs in an accessibility defect? Select all that apply."
+    choices:
+      - { id: a, text: "Which element" }
+      - { id: b, text: "What you did (e.g. pressed Tab) and what happened" }
+      - { id: c, text: "The WCAG rule, if you know it" }
+      - { id: d, text: "'Not accessible' as the whole description" }
+    answer: [a, b, c]
+    hint: "Could a developer reproduce it?"
+    explanation: "Name the element, the action and the result; a WCAG reference helps prioritise."

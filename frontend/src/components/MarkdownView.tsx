@@ -15,7 +15,8 @@ export function toggleTaskLine(markdown: string, line: number): string {
 
 /**
  * Markdown with GFM. Task-list items ("- [ ] …") become labelled checkboxes; with `onChange`
- * a tick rewrites the Markdown so copying or saving keeps it. Raw HTML is never rendered.
+ * a tick rewrites the Markdown so copying or saving keeps it. Code blocks can be focused and scrolled
+ * with the keyboard. Raw HTML is never rendered.
  */
 export default function MarkdownView({ body, onChange }: { body: string; onChange?: (next: string) => void }) {
   return (
@@ -23,6 +24,10 @@ export default function MarkdownView({ body, onChange }: { body: string; onChang
       remarkPlugins={[remarkGfm]}
       skipHtml
       components={{
+        // Wide code blocks scroll sideways; tabIndex lets keyboard users focus and scroll them (WCAG 2.1.1).
+        pre({ children }) {
+          return <pre tabIndex={0}>{children}</pre>
+        },
         li({ node, children, className }) {
           if (!className?.includes('task-list-item')) return <li className={className}>{children}</li>
           const line = node?.position?.start.line ?? 0

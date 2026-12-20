@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
-import ReactMarkdown from 'react-markdown'
 import { Link, useParams } from 'react-router'
-import remarkGfm from 'remark-gfm'
 import Card from '../../components/Card'
+import MarkdownView from '../../components/MarkdownView'
 import Notice from '../../components/Notice'
 import StatusBadge from '../../components/StatusBadge'
 import { api, ApiError, type Lesson } from '../../lib/api'
@@ -75,9 +74,7 @@ export default function LessonPage() {
         </Notice>
       )}
       <article className="lesson-body">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
-          {lesson.body}
-        </ReactMarkdown>
+        <MarkdownView body={lesson.body} />
       </article>
       {lesson.terms.length > 0 && (
         <Card title="Words in this lesson">

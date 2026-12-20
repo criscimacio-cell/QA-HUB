@@ -1,0 +1,49 @@
+lesson: manual.smoke-regression
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A new build cannot log in. What should you do?"
+    choices:
+      - { id: a, text: "Run the full regression suite and log each failure" }
+      - { id: b, text: "Stop, report the failed smoke test and send the build back" }
+      - { id: c, text: "Test the screens you can reach without logging in" }
+    answer: [b]
+    hint: "Is the build worth testing?"
+    explanation: "A failed smoke test means deeper testing would mostly find symptoms of the same problem."
+  - id: q2
+    type: single
+    prompt: "You check only that a fixed defect is now fixed. Which kind of test is that?"
+    choices:
+      - { id: a, text: "Smoke" }
+      - { id: b, text: "Sanity" }
+      - { id: c, text: "Regression" }
+    answer: [b]
+    hint: "Narrow, focused on one change."
+    explanation: "Sanity testing checks a specific change. Regression looks for side effects elsewhere."
+  - id: q3
+    type: single
+    prompt: "A fix changed a function shared by claims and the monthly report. What belongs in regression scope?"
+    choices:
+      - { id: a, text: "Only the claims screen" }
+      - { id: b, text: "Claims and the monthly report, plus other high-risk features" }
+      - { id: c, text: "Nothing; the fix was tested" }
+    answer: [b]
+    hint: "Who else uses the changed code?"
+    explanation: "Anything sharing the changed code can break, and high-risk features deserve a check anyway."
+  - id: q4
+    type: true_false
+    prompt: "A good regression suite only ever grows."
+    answer: [false]
+    hint: "What happens to a suite nobody prunes?"
+    explanation: "Remove duplicate and obsolete cases, or the suite becomes too big to run and gets run partly."
+  - id: q5
+    type: order
+    prompt: "Put these in the usual order for a new build."
+    choices:
+      - { id: a, text: "Smoke test" }
+      - { id: b, text: "Sanity test of the changes" }
+      - { id: c, text: "Regression of related and high-risk features" }
+    answer: [a, b, c]
+    hint: "First: is it worth testing at all?"
+    explanation: "Smoke first, then check the change itself, then look for side effects."

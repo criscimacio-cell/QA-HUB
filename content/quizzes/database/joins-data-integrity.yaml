@@ -1,0 +1,50 @@
+lesson: database.joins-data-integrity
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which join keeps every claim, even when no patient matches?"
+    choices:
+      - { id: a, text: "INNER JOIN" }
+      - { id: b, text: "LEFT JOIN (claims on the left)" }
+      - { id: c, text: "Neither" }
+    answer: [b]
+    hint: "Which side is kept in full?"
+    explanation: "LEFT JOIN keeps all rows from the left table; unmatched right-side columns are NULL."
+  - id: q2
+    type: single
+    prompt: "A report's total is lower than the sum of all claims. What is a likely cause?"
+    choices:
+      - { id: a, text: "An INNER JOIN dropped claims with no matching patient" }
+      - { id: b, text: "The database is slow" }
+      - { id: c, text: "The report uses ORDER BY" }
+    answer: [a]
+    hint: "What does an INNER JOIN do with rows that have no match?"
+    explanation: "Unmatched rows disappear from an INNER JOIN, so totals silently shrink."
+  - id: q3
+    type: true_false
+    prompt: "If the database has no foreign key constraint, orphan rows cannot exist."
+    answer: [false]
+    hint: "Who would stop them?"
+    explanation: "Without a constraint, nothing stops orphans; that is exactly when you should check for them."
+  - id: q4
+    type: single
+    prompt: "How should you compare a stored amount with quantity × unit price?"
+    choices:
+      - { id: a, text: "Exact comparison of the raw result" }
+      - { id: b, text: "Round both to 2 decimals (or compare in cents)" }
+      - { id: c, text: "Compare only the whole numbers" }
+    answer: [b]
+    hint: "0.1 + 0.2 is not exactly 0.3 in floating-point maths."
+    explanation: "Rounding avoids false alarms from floating-point error while still catching real differences."
+  - id: q5
+    type: order
+    prompt: "Order the steps of a data integrity check."
+    choices:
+      - { id: a, text: "State the rule (e.g. every claim has a patient)" }
+      - { id: b, text: "Write a query that returns rows breaking the rule" }
+      - { id: c, text: "Run it and record the rows found" }
+      - { id: d, text: "Report rule, query and result" }
+    answer: [a, b, c, d]
+    hint: "Start from what should be true."
+    explanation: "Rule first, then a query for violations, then evidence, then the report."

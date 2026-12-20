@@ -1,0 +1,45 @@
+lesson: web.devtools-console-network
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A button does nothing. Which tab shows whether the page sent a request and what came back?"
+    choices:
+      - { id: a, text: "Console" }
+      - { id: b, text: "Network" }
+      - { id: c, text: "Elements" }
+    answer: [b]
+    hint: "Think of the delivery log."
+    explanation: "Network lists each request with its status and response."
+  - id: q2
+    type: single
+    prompt: "The defect happens right after a redirect, and the request disappears from the list. What did you forget?"
+    choices:
+      - { id: a, text: "Preserve log" }
+      - { id: b, text: "Clearing the cache" }
+      - { id: c, text: "Using a private window" }
+    answer: [a]
+    hint: "An option that keeps the list across page loads."
+    explanation: "Preserve log keeps requests when the page navigates or reloads."
+  - id: q3
+    type: true_false
+    prompt: "A HAR export is safe to attach to any ticket."
+    answer: [false]
+    hint: "What does a HAR contain besides URLs?"
+    explanation: "HAR files include cookies, tokens and request bodies. Remove secrets, or share only the needed rows."
+  - id: q4
+    type: single
+    prompt: "The request returned 500 and the page showed nothing. How many problems is that?"
+    choices:
+      - { id: a, text: "One: the server failed" }
+      - { id: b, text: "Two: the server failed, and the page gave the user no error" }
+      - { id: c, text: "None, if it works on retry" }
+    answer: [b]
+    hint: "Even if the server is fixed, what should the page do the next time anything fails?"
+    explanation: "The server error is one defect; silently failing with no message is a separate one."
+  - id: q5
+    type: true_false
+    prompt: "Every Console warning is a defect."
+    answer: [false]
+    hint: "Read before you report."
+    explanation: "Many warnings are harmless. Report the ones linked to a wrong behaviour you can show."

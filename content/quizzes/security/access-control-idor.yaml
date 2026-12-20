@@ -1,0 +1,45 @@
+lesson: security.access-control-idor
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Changing /claims/105 to /claims/106 shows another clinic's claim. What is this?"
+    choices:
+      - { id: a, text: "IDOR (broken access control)" }
+      - { id: b, text: "A login defect" }
+      - { id: c, text: "A performance defect" }
+    answer: [a]
+    hint: "The user was logged in correctly."
+    explanation: "The server trusted the ID without checking the user may access that object."
+  - id: q2
+    type: single
+    prompt: "What do you need to test for IDOR?"
+    choices:
+      - { id: a, text: "One admin account" }
+      - { id: b, text: "At least two accounts that should not see each other's data" }
+      - { id: c, text: "Production data" }
+    answer: [b]
+    hint: "Whose data are you trying to reach?"
+    explanation: "Use one account's object IDs from another account. Admins see everything, so they hide the defect."
+  - id: q3
+    type: true_false
+    prompt: "Random, hard-to-guess IDs make an app safe from IDOR."
+    answer: [false]
+    hint: "IDs leak through links, exports and logs."
+    explanation: "Random IDs make guessing harder, but the server must still check access on every request."
+  - id: q4
+    type: single
+    prompt: "A clerk can perform a supervisor-only approval. Which kind of escalation is this?"
+    choices:
+      - { id: a, text: "Horizontal" }
+      - { id: b, text: "Vertical" }
+      - { id: c, text: "Neither" }
+    answer: [b]
+    hint: "Same level or higher level?"
+    explanation: "Gaining a higher role's powers is vertical; reaching a peer's data is horizontal."
+  - id: q5
+    type: true_false
+    prompt: "It is acceptable to confirm an IDOR on the production system with a real patient's record if you report it."
+    answer: [false]
+    hint: "Authorised systems, test data."
+    explanation: "Test only where you are authorised, with test accounts and fictional data. Real records must not be accessed."

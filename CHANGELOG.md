@@ -1,4 +1,15 @@
 # Changelog
+## App 0.5.0 — 13 more Academy lessons (2026-12-20)
+- Academy now has 29 lessons. New, all drafts with reviewed_by: null for you to review (Q-06):
+  - Manual testing: Test plans that people actually read; Smoke, sanity and regression testing.
+  - Web (new track 4): Frontend, backend and where a bug lives; Browser DevTools for testers; Cookies, sessions and browser storage; Accessibility testing basics.
+  - API: HTTP methods and status codes; Headers, JSON bodies and API contracts; Authentication and authorization in APIs.
+  - Database (new track 6): SQL SELECT, WHERE and NULL; Joins and data integrity checks.
+  - Security (new track 7): Access control and IDOR (authorised test systems only).
+  - Advanced (new track 12): Risk-based testing.
+- Each lesson has every required section and a 4–5 question quiz, and points to practice that exists in the app (labs, SQL playground, Toolbox, checklists). The SQL in the database lessons was run against the playground data. Lesson examples do not give away the planted defects in the practice labs.
+- Fixed: wide code blocks in lessons, mentor answers and knowledge items could not be scrolled with the keyboard (WCAG 2.1.1). They can now be focused. Lessons and mentor answers now use the same Markdown renderer as Knowledge.
+- New browser test opens every lesson, checks the draft banner and quiz, and runs the accessibility scan. 257 backend, 118 frontend and 53 end-to-end tests pass.
 ## App 0.4.0 — More QA tools and a structured knowledge base (2026-12-20)
 - Toolbox: six new tools, and the menu is grouped (Test design, API and logs, Data, Evidence). It now opens on Boundary values.
   - Boundary values: min/max/step give the 7 classic just-below/at/just-above values with Accept/Reject. Decimals use integer maths, so 0.1 steps don't drift.

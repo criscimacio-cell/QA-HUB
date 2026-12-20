@@ -1,0 +1,50 @@
+lesson: manual.test-plans
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which exit criterion can two people check and agree on?"
+    choices:
+      - { id: a, text: "The feature feels stable" }
+      - { id: b, text: "All High-risk cases run and no Critical or High defects are open" }
+      - { id: c, text: "Testers are happy with the quality" }
+    answer: [b]
+    hint: "Could you answer it with yes or no?"
+    explanation: "A good exit criterion is checkable. Feelings and 'happy' are not."
+  - id: q2
+    type: single
+    prompt: "Why write an out-of-scope section?"
+    choices:
+      - { id: a, text: "To make the plan longer" }
+      - { id: b, text: "So nobody assumes something was tested when it was not" }
+      - { id: c, text: "Because the template has the heading" }
+    answer: [b]
+    hint: "What happens later if a defect is found in an area you never tested?"
+    explanation: "Writing it down makes skipping a shared, visible decision instead of a surprise."
+  - id: q3
+    type: true_false
+    prompt: "A test plan should not change once testing starts."
+    answer: [false]
+    hint: "What if the scope of the sprint changes?"
+    explanation: "Update the plan when scope or risks change; a stale plan misleads."
+  - id: q4
+    type: multi
+    prompt: "Which are entry criteria? Select all that apply."
+    choices:
+      - { id: a, text: "The build is deployed to the test environment" }
+      - { id: b, text: "Test data is loaded" }
+      - { id: c, text: "No open Critical defects" }
+      - { id: d, text: "Test accounts exist" }
+    answer: [a, b, d]
+    hint: "Entry = what you need before you can start."
+    explanation: "'No open Critical defects' is an exit criterion: it is about finishing."
+  - id: q5
+    type: single
+    prompt: "The UAT price list may be outdated. Where does that go in the plan?"
+    choices:
+      - { id: a, text: "Risks, with who can fix it" }
+      - { id: b, text: "Out of scope" }
+      - { id: c, text: "Nowhere; mention it after testing" }
+    answer: [a]
+    hint: "It might go wrong and someone can reduce it."
+    explanation: "It is a risk to the test results; name an owner so it gets fixed before testing."

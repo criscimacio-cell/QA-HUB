@@ -20,6 +20,8 @@ tracks:
       - manual.equivalence-partitioning
       - manual.decision-tables
       - manual.exploratory-testing
+      - manual.test-plans
+      - manual.smoke-regression
   - key: defects
     number: 3
     title: Defects
@@ -30,9 +32,40 @@ tracks:
       - defects.writing-defect-tickets
       - defects.acceptance-criteria
       - defects.root-cause-basics
+  - key: web
+    number: 4
+    title: Web
+    description: How web apps are split between browser and server, and the browser tools testers use.
+    lessons:
+      - web.frontend-backend
+      - web.devtools-console-network
+      - web.cookies-sessions-storage
+      - web.accessibility-basics
   - key: api
     number: 5
     title: API
-    description: How programs talk to each other, and how to test that. (Sample lesson only for now.)
+    description: How programs talk to each other, and how to test that.
     lessons:
       - api.what-is-an-api
+      - api.http-methods-status
+      - api.headers-json-payloads
+      - api.authentication-authorization
+  - key: database
+    number: 6
+    title: Database
+    description: Reading data with SQL to check what the screens do not show.
+    lessons:
+      - database.sql-select-basics
+      - database.joins-data-integrity
+  - key: security
+    number: 7
+    title: Security
+    description: Access control and other security basics, on authorised test systems only.
+    lessons:
+      - security.access-control-idor
+  - key: advanced
+    number: 12
+    title: Advanced
+    description: Strategy, risk and release decisions.
+    lessons:
+      - advanced.risk-based-testing

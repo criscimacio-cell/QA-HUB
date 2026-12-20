@@ -1,0 +1,46 @@
+lesson: api.authentication-authorization
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A valid clerk token can approve claims, which only supervisors may do. Which control failed?"
+    choices:
+      - { id: a, text: "Authentication" }
+      - { id: b, text: "Authorization" }
+      - { id: c, text: "Encryption" }
+    answer: [b]
+    hint: "The token correctly identified the clerk."
+    explanation: "Identity was right; the permission check for the action was missing."
+  - id: q2
+    type: true_false
+    prompt: "If the Approve button is hidden for clerks, the approve rule is enforced."
+    answer: [false]
+    hint: "Can a clerk send the API request directly?"
+    explanation: "Hidden buttons are convenience. The API must refuse the action itself."
+  - id: q3
+    type: single
+    prompt: "Why test with more than an admin account?"
+    choices:
+      - { id: a, text: "Admins are slower" }
+      - { id: b, text: "An admin may do everything, so missing refusals never show" }
+      - { id: c, text: "Admin accounts are not real" }
+    answer: [b]
+    hint: "What would you never see with an account that is allowed everything?"
+    explanation: "Authorization defects show up when a lower role is wrongly allowed."
+  - id: q4
+    type: multi
+    prompt: "Which token tests are worth running? Select all that apply."
+    choices:
+      - { id: a, text: "No token" }
+      - { id: b, text: "Expired token" }
+      - { id: c, text: "Token with one character changed" }
+      - { id: d, text: "Another organisation's valid token" }
+    answer: [a, b, c, d]
+    hint: "Each fails in a different way."
+    explanation: "Missing, expired and tampered tokens test authentication; another organisation's token tests authorization."
+  - id: q5
+    type: true_false
+    prompt: "Because anyone can read a JWT, anyone can change the role inside it and the server will accept it."
+    answer: [false]
+    hint: "What does the signature part do?"
+    explanation: "The signature lets the server reject changed tokens, if it checks it. Testing a changed token is still worthwhile."

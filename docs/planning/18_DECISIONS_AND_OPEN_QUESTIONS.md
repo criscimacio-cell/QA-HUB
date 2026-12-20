@@ -10,7 +10,7 @@ All nine questions are answered. These answers are **confirmed decisions** and o
 | Q-02 | Main OS: **Ubuntu/Linux**. Windows not planned for now. |
 | Q-03 | Container runtime: **Docker** (Docker Engine). |
 | Q-04 | Roadmap: **original v1.0 phases**. The MVP-first reorder is declined. Ticket Studio stays in Phase 2. |
-| Q-05 | First Academy release: **15 lessons, Tracks 1–3**. |
+| Q-05 | First Academy release: **15 lessons, Tracks 1–3**. Extended by the owner on 2026-12-20 ("add more lessons to the academy"): 29 lessons, with 2 more in Track 2 and first lessons in Tracks 4 (Web), 5 (API), 6 (Database), 7 (Security) and 12 (Advanced). All remain unreviewed drafts (Q-06). |
 | Q-06 | Lesson reviewer: **owner**. Unreviewed lessons show a "draft, not reviewed" banner. |
 | Q-07 | Jira-ready output: **both** Markdown (Jira Cloud) and wiki markup (Server/Data Center), chosen per ticket. |
 | Q-08 | Taglish: **dictionary only** (reviewed `taglish` line per entry). Lessons stay English. No Taglish lesson mode or AI Taglish rewrite is planned. |

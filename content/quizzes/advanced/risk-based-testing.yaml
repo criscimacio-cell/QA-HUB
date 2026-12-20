@@ -1,0 +1,50 @@
+lesson: advanced.risk-based-testing
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "New pricing logic (likelihood 3) that affects money (impact 3). What is its risk score?"
+    choices:
+      - { id: a, text: "6" }
+      - { id: b, text: "9" }
+      - { id: c, text: "3" }
+    answer: [b]
+    hint: "Multiply."
+    explanation: "3 × 3 = 9, the highest score: test it first and deepest."
+  - id: q2
+    type: single
+    prompt: "Who is best placed to judge impact?"
+    choices:
+      - { id: a, text: "The tester alone" }
+      - { id: b, text: "The business or product owner, with the tester" }
+      - { id: c, text: "Nobody; guess" }
+    answer: [b]
+    hint: "Who knows what a failure would cost?"
+    explanation: "The business knows impact; developers know likelihood; the tester brings them together."
+  - id: q3
+    type: true_false
+    prompt: "Areas with low risk scores that were tested lightly should be reported before release."
+    answer: [true]
+    hint: "Who should accept the residual risk?"
+    explanation: "Reporting residual risk lets the team accept it knowingly."
+  - id: q4
+    type: multi
+    prompt: "Which raise the likelihood of defects in an area? Select all that apply."
+    choices:
+      - { id: a, text: "New or heavily changed code" }
+      - { id: b, text: "Many past defects there" }
+      - { id: c, text: "Unclear requirements" }
+      - { id: d, text: "The area is used by many people" }
+    answer: [a, b, c]
+    hint: "Likelihood is about how probable a failure is, not how bad."
+    explanation: "Many users raise impact, not likelihood."
+  - id: q5
+    type: single
+    prompt: "A 'low risk' area keeps producing defects during testing. What do you do?"
+    choices:
+      - { id: a, text: "Keep its low score; the plan is fixed" }
+      - { id: b, text: "Raise its likelihood score and test it more" }
+      - { id: c, text: "Stop testing it" }
+    answer: [b]
+    hint: "Scores follow evidence."
+    explanation: "Defect clusters are evidence; update the score and the testing."

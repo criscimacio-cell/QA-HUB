@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
-import ReactMarkdown from 'react-markdown'
 import { Link, useSearchParams } from 'react-router'
-import remarkGfm from 'remark-gfm'
 import Button from '../../components/Button'
 import Card from '../../components/Card'
+import MarkdownView from '../../components/MarkdownView'
 import { SelectField, TextField } from '../../components/Field'
 import Notice from '../../components/Notice'
 import { api, ApiError, type MentorAnswer, type Track } from '../../lib/api'
@@ -114,9 +113,7 @@ export default function MentorPage() {
             <Notice tone="warn">{answer.message}</Notice>
             {answer.unsure && <p className="mt-2">The mentor was not sure the lessons answer this. Ask your team.</p>}
             <div className="lesson-body">
-              <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
-                {answer.answer}
-              </ReactMarkdown>
+              <MarkdownView body={answer.answer} />
             </div>
             <p className="text-sm">Model {answer.model}</p>
           </Card>
@@ -138,9 +135,7 @@ export default function MentorPage() {
                     — {m.section}
                   </p>
                   <div className="lesson-body text-sm">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>
-                      {m.text}
-                    </ReactMarkdown>
+                    <MarkdownView body={m.text} />
                   </div>
                 </li>
               ))}

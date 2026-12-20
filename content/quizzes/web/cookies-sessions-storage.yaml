@@ -1,0 +1,50 @@
+lesson: web.cookies-sessions-storage
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "After logout, pressing Back and clicking Submit saves a claim. What is wrong?"
+    choices:
+      - { id: a, text: "The browser cache" }
+      - { id: b, text: "The server did not end the session on logout" }
+      - { id: c, text: "Nothing; Back is a browser feature" }
+    answer: [b]
+    hint: "Who decided to accept the Submit request?"
+    explanation: "Showing a cached page can be acceptable; the server accepting an action from a logged-out session is not."
+  - id: q2
+    type: single
+    prompt: "Which cookie attribute stops JavaScript from reading the cookie?"
+    choices:
+      - { id: a, text: "Secure" }
+      - { id: b, text: "HttpOnly" }
+      - { id: c, text: "SameSite" }
+    answer: [b]
+    hint: "The name says only HTTP may use it."
+    explanation: "HttpOnly hides the cookie from page scripts. Secure means HTTPS only; SameSite limits cross-site sending."
+  - id: q3
+    type: true_false
+    prompt: "It is fine to paste a session cookie value into a ticket so developers can reproduce."
+    answer: [false]
+    hint: "What can someone do with a valid session ID?"
+    explanation: "A session ID is a live credential. Name the test account instead."
+  - id: q4
+    type: single
+    prompt: "A defect appears in your normal browser but not in a private window. What should you check first?"
+    choices:
+      - { id: a, text: "Stored cookies, localStorage or cache from earlier tests" }
+      - { id: b, text: "Whether the server is down" }
+      - { id: c, text: "Nothing; close the defect" }
+    answer: [a]
+    hint: "What does a private window start without?"
+    explanation: "A private window has no old cookies or storage, so old data is the first suspect."
+  - id: q5
+    type: multi
+    prompt: "Which are good session tests? Select all that apply."
+    choices:
+      - { id: a, text: "Action just before the timeout works" }
+      - { id: b, text: "Action just after the timeout is refused" }
+      - { id: c, text: "Old session is refused after logout" }
+      - { id: d, text: "Login page has a logo" }
+    answer: [a, b, c]
+    hint: "Boundary values apply to time too."
+    explanation: "Test both sides of the timeout and that logout really ends the session."

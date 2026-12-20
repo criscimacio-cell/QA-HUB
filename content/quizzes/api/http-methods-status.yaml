@@ -1,0 +1,50 @@
+lesson: api.http-methods-status
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A logged-in clerk asks for a claim from another clinic. Which status fits best?"
+    choices:
+      - { id: a, text: "401" }
+      - { id: b, text: "403" }
+      - { id: c, text: "404" }
+    answer: [b]
+    hint: "The server knows who the clerk is."
+    explanation: "403 = authenticated but not allowed. Some APIs return 404 to hide that the record exists; the contract decides."
+  - id: q2
+    type: single
+    prompt: "Bad input makes the API return 500. Why is that a defect even though the input was wrong?"
+    choices:
+      - { id: a, text: "It is not a defect" }
+      - { id: b, text: "The server crashed instead of validating; it should answer 4xx" }
+      - { id: c, text: "Because 500 is slower" }
+    answer: [b]
+    hint: "Whose fault does 5xx say it is?"
+    explanation: "4xx says the client was wrong. 5xx says the server failed, which hides the real problem from the caller."
+  - id: q3
+    type: true_false
+    prompt: "A GET request may change data if it is convenient."
+    answer: [false]
+    hint: "What does GET mean?"
+    explanation: "GET must only read. Changing data on GET breaks caching, retries and link previews."
+  - id: q4
+    type: single
+    prompt: "Clicking Submit twice creates two claims. Which method was probably used?"
+    choices:
+      - { id: a, text: "POST" }
+      - { id: b, text: "GET" }
+      - { id: c, text: "DELETE" }
+    answer: [a]
+    hint: "Which method is usually not idempotent?"
+    explanation: "Repeating a POST usually creates another record. Test double-clicks and retries on POST actions."
+  - id: q5
+    type: multi
+    prompt: "Which statuses mean the request itself was wrong? Select all that apply."
+    choices:
+      - { id: a, text: "400" }
+      - { id: b, text: "404" }
+      - { id: c, text: "500" }
+      - { id: d, text: "401" }
+    answer: [a, b, d]
+    hint: "Which group starts with 4?"
+    explanation: "4xx codes are client-side problems; 500 is a server failure."
