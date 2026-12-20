@@ -16,6 +16,15 @@ scripts/start.sh     # builds the UI and starts http://127.0.0.1:8765
 
 Open http://127.0.0.1:8765. Stop with Ctrl+C.
 
+### Open it like a desktop app (Ubuntu)
+
+```bash
+scripts/install-launcher.sh              # adds "QA Companion" to the app menu
+scripts/install-launcher.sh --autostart  # same, and starts the server in the background at login
+```
+
+Run it from the terminal where `scripts/setup.sh` worked (it records where uv and Node are). Clicking the menu item starts the server if needed, rebuilds the screens only if the code changed, restarts the server after a `git pull` that changed the version, and opens the app in its own window (Chrome or Chromium `--app` mode, separate profile, so browser extensions cannot read your tickets; without Chrome it opens your default browser). Right-click the icon in the app menu for **Quit QA Companion**, which stops the server. The server log is in `~/.local/state/qa-companion/server.log`. `scripts/uninstall-launcher.sh` removes the launcher and the login service and never touches your data. Run `scripts/install-launcher.sh` again if you move the repository folder.
+
 - Data (database, backups, logs) is stored in `~/.local/share/qa-companion/`, outside the repository. Change it with `QA_COMPANION_DATA_DIR=/some/folder scripts/start.sh`; a folder inside the repository is refused.
 - The app only listens on 127.0.0.1. Other devices cannot connect, and other websites in your browser are refused.
 - Local AI: the Dashboard shows whether Ollama is running and the model in Settings (default `qwen3:4b-instruct-2507-q4_K_M`) is installed. The AI drafts tickets, test cases, mentor answers, knowledge answers and screenshot descriptions; every AI output is labelled and every feature works without it.
