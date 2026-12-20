@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { ApiError, api, type MyToolList } from '../../lib/api'
 import { usePageTitle } from '../PageTitle'
+import { MyToolPanel, MyToolsHelp } from './MyTools'
 import { BoundaryTool, CurlTool, DateTool, EdgeInputsTool, PairwiseTool, TimestampTool } from './QaTools'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
@@ -45,9 +47,20 @@ const GROUPS = ['Test design', 'API and logs', 'Data', 'Evidence'] as const
 export default function ToolboxPage() {
   usePageTitle('Toolbox')
   const [params, setParams] = useSearchParams()
-  const initial = TOOLS.find((t) => t.key === params.get('tool'))?.key ?? 'boundary'
+  const asked = params.get('tool') ?? ''
+  const initial = asked.startsWith('my:') ? asked : (TOOLS.find((t) => t.key === asked)?.key ?? 'boundary')
   const [active, setActive] = useState<string>(initial)
+  const [mine, setMine] = useState<MyToolList | null>(null)
+  const [mineError, setMineError] = useState('')
+
+  useEffect(() => {
+    api.listMyTools().then(setMine, (e) => setMineError(e instanceof ApiError ? e.message : 'Your tools could not be listed.'))
+  }, [])
+
+  const myId = active.startsWith('my:') ? active.slice(3) : null
+  const myTool = myId ? mine?.items.find((t) => t.id === myId) : undefined
   const tool = TOOLS.find((t) => t.key === active) ?? TOOLS[0]
+  const title = myId === null ? tool.label : myId === '' ? 'How to add your own tools' : (myTool?.name ?? 'My tools')
 
   const choose = (key: string) => {
     setActive(key)
@@ -87,12 +100,56 @@ export default function ToolboxPage() {
             </ul>
           </div>
         ))}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 className="w-28 shrink-0 text-xs font-semibold tracking-wide text-slate-600 uppercase dark:text-slate-300">
+            My tools
+          </h2>
+          <label htmlFor="my-tools-select" className="sr-only">
+            Choose one of your tools
+          </label>
+          <select
+            id="my-tools-select"
+            value={myId === null ? '-' : 'my:' + myId}
+            onChange={(e) => e.target.value !== '-' && choose(e.target.value)}
+            className={
+              'min-w-0 max-w-full rounded-md border px-3 py-1 text-sm ' +
+              (myId !== null
+                ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                : 'border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900')
+            }
+          >
+            <option value="-">
+              {mine === null ? 'Loading…' : mine.items.length ? `Choose one of your ${mine.items.length} tools…` : 'No tools added yet'}
+            </option>
+            {mine?.items.map((t) => (
+              <option key={t.id} value={'my:' + t.id}>
+                {t.name}
+                {t.problems.length ? ' (needs attention)' : ''}
+              </option>
+            ))}
+            <option value="my:">How to add your own tools</option>
+          </select>
+        </div>
       </nav>
       <section aria-labelledby="tool-title" className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 id="tool-title" className="mb-3 text-lg font-semibold">
-          {tool.label}
+          {title}
         </h2>
-        {tool.el}
+        {myId === null ? (
+          tool.el
+        ) : mineError ? (
+          <p role="alert">{mineError}</p>
+        ) : mine === null ? (
+          <p role="status">Loading your tools…</p>
+        ) : myId === '' ? (
+          <MyToolsHelp folder={mine.folder} />
+        ) : myTool ? (
+          <MyToolPanel key={myTool.id} tool={myTool} />
+        ) : (
+          <p>
+            No tool called “{myId}” in <code>{mine.folder}</code>. It may have been renamed or removed.
+          </p>
+        )}
       </section>
       <p className="text-sm text-slate-600 dark:text-slate-300">
         Not included: an HTTP client. The app only talks to this computer by design, and Postman already covers it.

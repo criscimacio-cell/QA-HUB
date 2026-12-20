@@ -1,4 +1,12 @@
 # Changelog
+## App 0.8.0 — My tools: your own tools in the Toolbox (2026-12-20)
+- New "My tools" dropdown in the Toolbox lists the tools in your private folder `<data dir>/my-tools/` (default `~/.local/share/qa-companion/my-tools/`), outside the repository, so work tools are never committed. Each tool has a small `qa-tool.json`; format in docs/MY_TOOLS.md.
+- Three kinds, each run unchanged: page (an HTML tool, shown in a frame from a second local address, 127.0.0.1:port+1, so it keeps its own saved settings but cannot reach the app's data or the internet), script (a form built from its inputs; runs the program without a shell, shows exit code and output, offers the files it wrote and a zip), server (start and stop a tool's own local web server, shown in a frame; a server you started yourself is reused and never stopped).
+- A tool with a mistake in its file, or a missing program (e.g. PHP), is listed as "(needs attention)" with the reason.
+- The app's security policy now lets it frame pages from 127.0.0.1 and localhost (frame-src); nothing else was loosened.
+- Tested here with the owner's 7 tools (kept private, not committed) on synthetic inputs: 2 page tools (file load, compare and export inside the frame behave as when opened directly), 3 script tools (correct output files) and 2 server tools (PHP and FastAPI: start, shown in the frame, stop). One server was started with uv-installed packages instead of the owner's own virtual environment; nothing has run on the owner's machine yet.
+- An accessibility test scanned the Toolbox after scrolling, when the sticky header partly covers the first row of buttons; it now scans from the top.
+- 303 backend, 125 frontend and 69 end-to-end tests pass.
 ## App 0.7.2 — Fits any screen size (2026-12-20)
 - Wide monitors: the page area was capped at 1,080 px (ticket pages at 720 px), so a 1920 px screen was mostly empty. Work pages now use the width (up to about 1,800 px). On screens 1280 px and wider, a ticket shows the text to copy beside "Edit and self-check", with attachments beside version history; the Tickets page shows the new-ticket form beside saved tickets. The ticket text box grows with the window height.
 - Reading pages (lessons, mentor, dictionary, settings) keep a narrower column on purpose: very long lines are harder to read.

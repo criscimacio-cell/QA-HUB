@@ -613,6 +613,24 @@ export const api = {
   restoreBackup: (name: string) => request<RestoreResult>('POST', '/backups/restore', { name, confirm: true }),
 
   runSql: (sql: string) => request<SqlResult>('POST', '/tools/sql', { sql }),
+  // ---- My tools (the user's own tools in their private folder) ----
+  listMyTools: () => request<MyToolList>('GET', '/my-tools'),
+  createMyToolRun: (toolId: string) => request<{ run_id: string }>('POST', `/my-tools/${enc(toolId)}/runs`),
+  uploadMyToolInput: (runId: string, inputId: string, file: File) =>
+    request<{ input_id: string; file: string; size_bytes: number }>(
+      'PUT',
+      `/my-tools/runs/${enc(runId)}/inputs/${enc(inputId)}?name=${enc(file.name)}`,
+      undefined,
+      file,
+    ),
+  startMyToolRun: (runId: string, values: Record<string, string>) =>
+    request<MyToolRunResult>('POST', `/my-tools/runs/${enc(runId)}/start`, { values }),
+  myToolOutputUrl: (runId: string, path: string) => `/api/v1/my-tools/runs/${enc(runId)}/file?path=${enc(path)}`,
+  myToolZipUrl: (runId: string) => `/api/v1/my-tools/runs/${enc(runId)}/zip`,
+  deleteMyToolRun: (runId: string) => request<null>('DELETE', `/my-tools/runs/${enc(runId)}`),
+  myToolServer: (toolId: string) => request<MyToolServer>('GET', `/my-tools/${enc(toolId)}/server`),
+  startMyToolServer: (toolId: string) => request<MyToolServer>('POST', `/my-tools/${enc(toolId)}/server/start`),
+  stopMyToolServer: (toolId: string) => request<MyToolServer>('POST', `/my-tools/${enc(toolId)}/server/stop`),
   sqlSchema: () => request<{ tables: { name: string; columns: { name: string; type: string }[] }[]; note: string }>(
     'GET',
     '/tools/sql/schema',
@@ -733,4 +751,54 @@ export interface SqlResult {
   rows: (string | number | null)[][]
   truncated: boolean
   changes: number
+}
+
+export interface MyToolInput {
+  id: string
+  label: string
+  type: 'file' | 'folder' | 'text' | 'number' | 'select'
+  help: string
+  optional: boolean
+  default: string | null
+  accept: string | null
+  options: string[]
+}
+
+export interface MyTool {
+  id: string
+  name: string
+  description: string
+  notes: string
+  kind: 'page' | 'script' | 'server' | null
+  problems: string[]
+  inputs: MyToolInput[]
+  page_url: string | null
+  port: number | null
+}
+
+export interface MyToolList {
+  folder: string
+  items: MyTool[]
+}
+
+export interface MyToolOutput {
+  path: string
+  size_bytes: number
+}
+
+export interface MyToolRunResult {
+  run_id: string
+  exit_code: number | null
+  timed_out: boolean
+  duration_ms: number
+  stdout: string
+  stderr: string
+  outputs: MyToolOutput[]
+}
+
+export interface MyToolServer {
+  running: boolean
+  started_here: boolean
+  url: string
+  log_tail?: string
 }

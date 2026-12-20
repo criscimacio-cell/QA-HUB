@@ -18,6 +18,7 @@ from app.api import backups as backups_api
 from app.api import files as files_api
 from app.api import health as health_api
 from app.api import labs as labs_api
+from app.api import my_tools as my_tools_api
 from app.api import settings as settings_api
 from app.api import templates as templates_api
 from app.api import testsuites as testsuites_api
@@ -29,6 +30,7 @@ from app.errors import ApiError, install_error_handlers
 from app.logging_setup import setup_logging
 from app.security import LocalOnlyMiddleware
 from app.services.content import load_content
+from app.services.my_tools import ServerManager, clean_old_runs
 from app.services.runner import Runner, RunnerConfig
 from app.services.templates_builtin import seed_builtin_templates
 
@@ -55,7 +57,9 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         log.info("QA Companion %s starting on http://%s:%s", APP_VERSION, config.host, config.port)
+        clean_old_runs(config.data_dir)
         yield
+        app.state.my_tool_servers.stop_all()  # never leave a tool's server running after the app
         log.info("QA Companion stopping")
 
     # docs_url/redoc_url are off: their pages load scripts from a public CDN (AC13).
@@ -78,6 +82,8 @@ def create_app(
     )
     app.state.config = config
     app.state.ollama_transport = ollama_transport
+    app.state.my_tool_servers = ServerManager(config.data_dir)
+    app.state.tools_port = None  # set by __main__ when the page-tools listener is running
     app.state.runner = runner or Runner(RunnerConfig.from_env(os.environ), config.data_dir / "runner")
     app.state.content = load_content(config.content_dir)
     for problem in app.state.content.problems:
@@ -93,6 +99,7 @@ def create_app(
     app.include_router(labs_api.router)
     app.include_router(files_api.router)
     app.include_router(tools_api.router)
+    app.include_router(my_tools_api.router)
     _serve_frontend(app, config)
     app.add_middleware(
         LocalOnlyMiddleware,

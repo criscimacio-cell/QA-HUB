@@ -21,6 +21,8 @@ SECURITY_HEADERS: list[tuple[bytes, bytes]] = [
         b"content-security-policy",
         b"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
         b"connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; "
+        # My tools: page and server tools are shown in frames, from this computer only.
+        b"frame-src http://127.0.0.1:* http://localhost:*; "
         b"frame-ancestors 'none'; form-action 'self'",
     ),
     (b"x-content-type-options", b"nosniff"),

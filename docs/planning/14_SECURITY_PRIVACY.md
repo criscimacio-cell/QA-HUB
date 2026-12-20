@@ -35,6 +35,7 @@ Legal context to check (not legal advice): Philippine Data Privacy Act of 2012 (
 | T-07 | Secrets or PHI in logs | Logs exclude request bodies and AI prompt/output by default; log file rotates; covered by a test that greps logs after a run | AC13 |
 | T-08 | Data loss from bad restore or migration | Backup before every migration; restore validates first (see `12_DATA_MODEL.md`) | AC11 |
 | T-09 | Supply chain: malicious or abandoned dependency | Pin versions with lockfiles (`uv.lock`, `package-lock.json`); record licence of each direct dependency in `docs/DEPENDENCIES.md`; prefer few dependencies | review at each phase gate |
+| T-11 | The user's own tools (My tools) leak work data or harm the machine | They live outside the repository (`<data dir>/my-tools/`), so they are never committed. Commands are argument lists, never a shell; typed values fill single arguments. Page tools are served from a separate origin (127.0.0.1:port+1) with `connect-src 'self'` and `frame-ancestors` limited to the app; they cannot call the app's API. Script and server tools run with the user's own permissions and network, like any program the user starts: this is stated in `docs/MY_TOOLS.md`, not prevented. Tool output is not written to the app log. | backend/tests/test_my_tools.py, e2e/tests/mytools.spec.ts |
 | T-10 | Lost or stolen laptop exposes the database | Out of app scope. Recommend full-disk encryption (BitLocker / LUKS / FileVault) in README. | n/a |
 
 ## Security lab rules

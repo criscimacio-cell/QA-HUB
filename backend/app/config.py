@@ -32,6 +32,7 @@ class Config:
     ollama_url: str = DEFAULT_OLLAMA_URL
     frontend_dist: Path = DEFAULT_FRONTEND_DIST
     content_dir: Path = DEFAULT_CONTENT_DIR
+    tools_port: int = 0  # page tools (My tools) listener; 0 means port + 1
 
     def __post_init__(self) -> None:
         if self.host != LOOPBACK_HOST:
@@ -53,6 +54,13 @@ class Config:
                 "Keep data outside it so it can never be committed (decision P1-2)."
             )
         object.__setattr__(self, "data_dir", data_dir)
+        if self.tools_port == 0:
+            object.__setattr__(self, "tools_port", self.port + 1)
+        if not 1024 <= self.tools_port <= 65535 or self.tools_port == self.port:
+            raise ConfigError(
+                "Tools port must be between 1024 and 65535 and differ from the app port; "
+                f"got {self.tools_port}."
+            )
 
     @property
     def db_path(self) -> Path:
@@ -90,6 +98,10 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
         port = int(env.get("QA_COMPANION_PORT", DEFAULT_PORT))
     except ValueError as exc:
         raise ConfigError("QA_COMPANION_PORT must be a number.") from exc
+    try:
+        tools_port = int(env.get("QA_COMPANION_TOOLS_PORT", 0))
+    except ValueError as exc:
+        raise ConfigError("QA_COMPANION_TOOLS_PORT must be a number.") from exc
     return Config(
         data_dir=Path(env.get("QA_COMPANION_DATA_DIR") or default_data_dir(env)),
         host=env.get("QA_COMPANION_HOST", LOOPBACK_HOST),
@@ -97,4 +109,5 @@ def load_config(env: Mapping[str, str] | None = None) -> Config:
         ollama_url=env.get("QA_COMPANION_OLLAMA_URL", DEFAULT_OLLAMA_URL),
         frontend_dist=Path(env.get("QA_COMPANION_FRONTEND_DIST") or DEFAULT_FRONTEND_DIST),
         content_dir=Path(env.get("QA_COMPANION_CONTENT_DIR") or DEFAULT_CONTENT_DIR),
+        tools_port=tools_port,
     )

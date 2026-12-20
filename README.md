@@ -28,6 +28,7 @@ Run it from the terminal where `scripts/setup.sh` worked (it records where uv an
 - Data (database, backups, logs) is stored in `~/.local/share/qa-companion/`, outside the repository. Change it with `QA_COMPANION_DATA_DIR=/some/folder scripts/start.sh`; a folder inside the repository is refused.
 - The app only listens on 127.0.0.1. Other devices cannot connect, and other websites in your browser are refused.
 - Local AI: the Dashboard shows whether Ollama is running and the model in Settings (default `qwen3:4b-instruct-2507-q4_K_M`) is installed. The AI drafts tickets, test cases, mentor answers, knowledge answers and screenshot descriptions; every AI output is labelled and every feature works without it.
+- Your own tools (HTML pages, scripts, small local servers) can be added to **Toolbox → My tools** from a private folder outside the repository: see [docs/MY_TOOLS.md](docs/MY_TOOLS.md).
 - Tests: `(cd e2e && npx playwright install chromium)` once, then `scripts/test.sh`.
 - Development with live reload: `scripts/dev.sh`, then open http://127.0.0.1:5173.
 
@@ -44,6 +45,7 @@ Run it from the terminal where `scripts/setup.sh` worked (it records where uv an
 | e2e/ | Playwright end-to-end and accessibility tests |
 | scripts/ | setup, start, dev, test, hardware check |
 | docs/DEPENDENCIES.md | Licence register |
+| docs/MY_TOOLS.md | How to add your own tools to the Toolbox |
 | docs/PHASE1_EVIDENCE.md | Phase 1 test results and the owner's manual checklist |
 | docs/PHASES2-5_EVIDENCE.md | Phases 2–5 test results, defects found, what is not done, owner checklist |
 | CHANGELOG.md | What changed, per version |

@@ -64,6 +64,18 @@ CRUD `/knowledge`, `GET /knowledge/search?q=` → each hit has `source_type`, `s
 
 `POST /backups` → 201 `{name, size_bytes, created_at}`; `GET /backups` → `{items}`; `GET /backups/{name}/download` → zip; `POST /backups/verify` `{name}` → `{name, valid, checks[], manifest}`, 422 `invalid_backup` if not a zip; backup failure → 500 `backup_failed`. (As implemented in Phase 1.) `POST /backups/restore` multipart → `{ "restored": true, "previous_db_kept_as": "…" }` or 422 with reason; live data untouched on failure (AC11).
 
+## My tools
+
+The user's own tools from `<data dir>/my-tools/` (format: `docs/MY_TOOLS.md`).
+
+`GET /my-tools` → `{folder, items: [{id, name, description, notes, kind: "page"|"script"|"server"|null, problems[], inputs[], page_url, port}]}`. A tool with problems is listed but cannot run (409 `tool_not_ready`).
+
+Script tools: `POST /my-tools/{id}/runs` → 201 `{run_id}`; `PUT /my-tools/runs/{run_id}/inputs/{input_id}?name=` raw body (max 500 MB, 413 `file_too_large`); `POST /my-tools/runs/{run_id}/start` `{values}` → `{run_id, exit_code, timed_out, duration_ms, stdout, stderr, outputs: [{path, size_bytes}]}`, 422 `validation_error` for a missing or invalid value, 409 `already_started`; `GET /my-tools/runs/{run_id}/file?path=`; `GET /my-tools/runs/{run_id}/zip`; `DELETE /my-tools/runs/{run_id}` → 204.
+
+Server tools: `GET /my-tools/{id}/server`, `POST …/server/start` (409 `server_failed` with the log tail), `POST …/server/stop` → `{running, started_here, url}`. A page, script or server endpoint used on the wrong kind → 409 `wrong_kind`.
+
+Page tools are not served by this API but by a second listener on 127.0.0.1:(port + 1) (`QA_COMPANION_TOOLS_PORT`), GET only, at `/{id}/{file}`.
+
 ## AI adapter contract (internal)
 
 ```
