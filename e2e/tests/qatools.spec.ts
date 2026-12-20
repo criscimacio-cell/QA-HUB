@@ -17,6 +17,7 @@ for (const theme of ['light', 'dark'] as const) {
     for (const tool of ['boundary', 'dates', 'pairwise', 'edge', 'timestamp', 'curl']) {
       await page.goto(`/toolbox?tool=${tool}`)
       await expect(page.getByRole('button', { pressed: true })).toBeVisible()
+      await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/)
       if (tool === 'timestamp') await page.getByRole('button', { name: 'Now' }).click()
       if (tool === 'curl')
         await page.getByLabel('cURL command').fill("curl 'https://x.test/a' -H 'Authorization: Bearer abc'")
@@ -30,9 +31,11 @@ for (const theme of ['light', 'dark'] as const) {
     await request.patch('/api/v1/settings', { data: { theme } })
     await page.goto('/knowledge/reference/api-testing')
     await expect(page.getByRole('heading', { level: 1, name: 'API testing checklist' })).toBeVisible()
+    await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/)
     expect(await serious(page)).toEqual([])
     await page.goto('/knowledge')
     await expect(page.getByRole('link', { name: 'Regression checklist before a release' })).toBeVisible()
+    await expect(page.locator('html')).toHaveClass(theme === 'dark' ? /\bdark\b/ : /^(?!.*\bdark\b)/)
     expect(await serious(page)).toEqual([])
   })
 }

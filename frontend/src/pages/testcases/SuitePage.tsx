@@ -58,7 +58,7 @@ export default function SuitePage() {
 
   const reviewed = suite.cases.filter((c) => c.review_status === 'reviewed').length
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <p>
         <Link to="/test-cases" className="text-accent-700 underline dark:text-accent-300">
           ← All suites

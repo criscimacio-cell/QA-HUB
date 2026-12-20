@@ -68,7 +68,7 @@ interface SelectProps {
 export function SelectField({ label, value, onChange, options, inline }: SelectProps) {
   const id = useId()
   return (
-    <div className={inline ? 'flex items-center gap-2' : ''}>
+    <div className={inline ? 'flex min-w-0 max-w-full items-center gap-2' : 'min-w-0 max-w-full'}>
       <label htmlFor={id} className={inline ? 'text-sm font-medium' : 'block text-sm font-medium text-slate-800 dark:text-slate-200'}>
         {label}
       </label>
@@ -78,7 +78,8 @@ export function SelectField({ label, value, onChange, options, inline }: SelectP
         onChange={(e) => onChange(e.target.value)}
         className={
           (inline ? '' : 'mt-1 ') +
-          'rounded-md border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] dark:border-slate-700 dark:bg-slate-950'
+          // max-w-full: a long option (e.g. a lesson title) must not push the page wider than a phone.
+          'min-w-0 max-w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-[0.9375rem] dark:border-slate-700 dark:bg-slate-950'
         }
       >
         {options.map((o) => (

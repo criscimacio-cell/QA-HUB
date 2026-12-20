@@ -12,7 +12,7 @@ import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 export default function TestCasesPage() {
   usePageTitle('Test Cases')
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1>Test Cases</h1>
       <p>
         Paste a requirement. The app lists the testable statements, flags unclear words and gaps, and drafts cases you

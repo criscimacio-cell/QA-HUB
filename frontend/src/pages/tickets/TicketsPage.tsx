@@ -25,20 +25,23 @@ export default function TicketsPage() {
   }, [])
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1>Tickets</h1>
         <Link to="/tickets/templates" className="text-accent-700 underline dark:text-accent-300">
           Manage templates
         </Link>
       </div>
-      <p>
+      <p className="max-w-3xl">
         Turn rough notes into a ticket. Nothing is guessed: anything you did not give is marked{' '}
         <strong>Not provided</strong>, and expected results are marked <strong>Proposed</strong> until you confirm them.
       </p>
       {loadError && <Notice tone="error">Templates could not be loaded: {loadError}</Notice>}
-      {templates.length > 0 && <NewTicket templates={templates} />}
-      <TicketHistory />
+      {/* Wide screens: write on the left, saved tickets on the right. */}
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        {templates.length > 0 ? <NewTicket templates={templates} /> : <div />}
+        <TicketHistory />
+      </div>
     </div>
   )
 }

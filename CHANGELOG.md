@@ -1,4 +1,10 @@
 # Changelog
+## App 0.7.2 — Fits any screen size (2026-12-20)
+- Wide monitors: the page area was capped at 1,080 px (ticket pages at 720 px), so a 1920 px screen was mostly empty. Work pages now use the width (up to about 1,800 px). On screens 1280 px and wider, a ticket shows the text to copy beside "Edit and self-check", with attachments beside version history; the Tickets page shows the new-ticket form beside saved tickets. The ticket text box grows with the window height.
+- Reading pages (lessons, mentor, dictionary, settings) keep a narrower column on purpose: very long lines are harder to read.
+- Phones and narrow windows (under 768 px): the menu took 240 px and the content was squeezed to 165 px with sideways scrolling. The menu now opens over the page from "Show menu", closes after choosing a page, with Escape or by tapping outside. The header search fills the free space; the app name is hidden visually on small phones but still read by screen readers. Dropdowns with long options (Mentor's lesson list) no longer push the page wider than the screen.
+- New browser tests: ten main pages at 390, 1024, 1366 and 1920 px never scroll sideways; work pages use the width on a wide monitor; the phone menu opens, passes the accessibility scan and closes. The dark-theme accessibility test now waits until the theme is applied (it could measure the page mid-switch).
+- 268 backend, 125 frontend and 65 end-to-end tests pass (the end-to-end suite twice in a row).
 ## App 0.7.1 — Toolbox fixes after testing every tool in the browser (2026-12-20)
 - Fixed: Redact screenshot never worked in the app. It loaded the image through a blob: URL, which the app's security policy blocks, so every upload failed with "The image could not be read". It now reads the file as a data: image (already allowed); the policy was not loosened. Choosing a wrong file type now also clears the previous screenshot.
 - Fixed: Test patients gave a plan end date to patients with no plan, and the newborn row could have a plan ending before the birth date. The newborn's "today" used the UTC date, which is yesterday in Manila before 8 a.m.; it now uses this computer's date.

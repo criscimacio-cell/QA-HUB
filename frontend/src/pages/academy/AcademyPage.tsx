@@ -23,7 +23,7 @@ export default function AcademyPage() {
   }, [])
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1>Academy</h1>
       <p>
         Short lessons in plain English, each with a quiz. A lesson counts as mastered when you pass its quiz with 80% or

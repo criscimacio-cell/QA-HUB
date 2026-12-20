@@ -73,7 +73,7 @@ export default function AutomationLabPage() {
   if (!lab) return error ? <Notice tone="error">{error}</Notice> : <p>Loading…</p>
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <p>
         <Link to="/practice" className="text-accent-700 underline dark:text-accent-300">
           ← Practice

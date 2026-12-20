@@ -22,7 +22,7 @@ export default function PracticePage() {
   }, [])
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <h1>Practice</h1>
       <p>
         Hands-on labs. Each one is a small pretend system with a written set of rules and some planted defects. Nothing

@@ -50,7 +50,7 @@ export default function LabSessionPage() {
   const Sim = s.lab.key === 'login' ? LoginSim : s.lab.key === 'eligibility-api' ? ApiSim : ClaimsSim
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <p>
         <Link to={`/practice/${s.lab.key}`} className="text-accent-700 underline dark:text-accent-300">
           ← {s.lab.title} lab

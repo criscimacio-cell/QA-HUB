@@ -79,7 +79,7 @@ export default function TicketDetailPage() {
   if (!ticket || !template) return <p>Loading ticket…</p>
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <p>
         <Link to="/tickets" className="text-accent-700 underline dark:text-accent-300">
           ← All tickets
@@ -91,10 +91,15 @@ export default function TicketDetailPage() {
         {formatDate(ticket.updated_at)}
         {ticket.severity_suggested && ` · suggested severity ${SEVERITY_LABELS[ticket.severity_suggested]} (not confirmed)`}
       </p>
-      <Output ticket={ticket} />
-      <Edit ticket={ticket} template={template} onSaved={setTicket} />
-      <AttachmentsCard ticketId={ticket.id} />
-      <Versions ticket={ticket} onRestored={setTicket} />
+      {/* Wide screens: the ticket text and the editing side by side; history and admin below. */}
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <Output ticket={ticket} />
+        <Edit ticket={ticket} template={template} onSaved={setTicket} />
+      </div>
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <AttachmentsCard ticketId={ticket.id} />
+        <Versions ticket={ticket} onRestored={setTicket} />
+      </div>
       <Manage ticket={ticket} onChanged={setTicket} />
     </div>
   )
@@ -139,7 +144,7 @@ function Output({ ticket }: { ticket: Ticket }) {
       <pre
         aria-label="Ticket text"
         tabIndex={0}
-        className="mt-3 max-h-96 overflow-auto whitespace-pre-wrap rounded border border-slate-300 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950"
+        className="mt-3 max-h-[60vh] overflow-auto whitespace-pre-wrap rounded border border-slate-300 bg-slate-50 p-3 text-sm dark:border-slate-700 dark:bg-slate-950"
       >
         {text}
       </pre>
