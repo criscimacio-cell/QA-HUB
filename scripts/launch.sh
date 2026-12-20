@@ -4,24 +4,7 @@
 source "$(dirname "$0")/_launcher_common.sh"
 mkdir -p "$STATE_DIR" "$CONFIG_DIR"
 
-build_if_needed() {
-  local fe="$REPO_ROOT/frontend"
-  [ -d "$REPO_ROOT/backend/.venv" ] && [ -d "$fe/node_modules" ] \
-    || { notify "Setup not done. Run scripts/setup.sh in a terminal first."; exit 1; }
-  if [ "$fe/package-lock.json" -nt "$fe/node_modules/.package-lock.json" ]; then
-    echo "== Installing changed frontend dependencies" >>"$LOG_FILE"
-    (cd "$fe" && npm ci --silent) >>"$LOG_FILE" 2>&1 || { notify "npm ci failed. See $LOG_FILE"; exit 1; }
-  fi
-  local dist="$fe/dist/index.html"
-  if [ ! -f "$dist" ] || [ -n "$(find "$fe/src" "$fe/public" "$fe/index.html" "$fe/package.json" \
-      -newer "$dist" -print -quit 2>/dev/null)" ]; then
-    echo "== Building frontend" >>"$LOG_FILE"
-    (cd "$fe" && npm run --silent build) >>"$LOG_FILE" 2>&1 || { notify "Build failed. See $LOG_FILE"; exit 1; }
-  fi
-}
-
 start_server() {
-  build_if_needed
   if service_installed; then
     systemctl --user restart "$UNIT_NAME"
   else
@@ -44,6 +27,9 @@ stop_own_server() {
   fi
 }
 
+# Rebuild the screens whenever the code changed, even if the server is already running:
+# the server reads them from disk, so a reload shows the new version.
+build_if_needed
 running="$(running_version)"
 wanted="$(repo_version)"
 if [ -z "$running" ]; then

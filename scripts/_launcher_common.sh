@@ -56,3 +56,21 @@ own_server_pid() {
   done
   [ -n "$found" ] && echo "$found"
 }
+
+# Rebuild the screens if any frontend source is newer than the last build; reinstall packages if the
+# lockfile changed. Logs go to the server log.
+build_if_needed() {
+  local fe="$REPO_ROOT/frontend"
+  [ -d "$REPO_ROOT/backend/.venv" ] && [ -d "$fe/node_modules" ] \
+    || { notify "Setup not done. Run scripts/setup.sh in a terminal first."; return 1; }
+  if [ "$fe/package-lock.json" -nt "$fe/node_modules/.package-lock.json" ]; then
+    echo "== Installing changed frontend dependencies" >>"$LOG_FILE"
+    (cd "$fe" && npm ci --silent) >>"$LOG_FILE" 2>&1 || { notify "npm ci failed. See $LOG_FILE"; return 1; }
+  fi
+  local dist="$fe/dist/index.html"
+  if [ ! -f "$dist" ] || [ -n "$(find "$fe/src" "$fe/public" "$fe/index.html" "$fe/package.json" \
+      -newer "$dist" -print -quit 2>/dev/null)" ]; then
+    echo "== Building frontend" >>"$LOG_FILE"
+    (cd "$fe" && npm run --silent build) >>"$LOG_FILE" 2>&1 || { notify "Build failed. See $LOG_FILE"; return 1; }
+  fi
+}

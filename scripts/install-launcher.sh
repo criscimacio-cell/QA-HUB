@@ -73,7 +73,7 @@ WantedBy=default.target
 UNIT
   # If a launcher-started server is running, stop it so the service can take the port.
   "$REPO_ROOT/scripts/quit.sh" >/dev/null 2>&1 || true
-  (cd "$REPO_ROOT/frontend" && [ -f dist/index.html ] || npm run --silent build)
+  build_if_needed || exit 1
   systemctl --user daemon-reload
   systemctl --user enable --now "$UNIT_NAME"
   echo "Server will start when you log in (systemctl --user status $UNIT_NAME)."
