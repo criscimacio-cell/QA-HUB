@@ -9,7 +9,7 @@ export type Result<T> = { ok: true; value: T } | { ok: false; error: string }
 function jsonErrorWithPosition(text: string, err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err)
   const m = /position (\d+)/.exec(msg)
-  if (!m) return msg
+  if (!m || /line \d+/.test(msg)) return msg // some browsers already say the line and column
   const pos = Number(m[1])
   const before = text.slice(0, pos)
   const line = before.split('\n').length
@@ -76,7 +76,17 @@ export function formatXml(text: string): Result<string> {
   if (!text.trim()) return { ok: false, error: 'Paste some XML first.' }
   const doc = new DOMParser().parseFromString(text, 'application/xml')
   const err = doc.getElementsByTagName('parsererror')[0]
-  if (err) return { ok: false, error: (err.textContent || 'Invalid XML').trim().split('\n')[0] }
+  if (err) {
+    // Chrome wraps the message in "This page contains the following errors: … Below is a rendering …";
+    // the real message is in the inner <div>. Firefox gives "XML Parsing Error: …" on the first line.
+    const inner = err.querySelector('div')?.textContent || err.textContent || 'Invalid XML'
+    const message = inner
+      .replace(/^This page contains the following errors:/, '')
+      .replace(/Below is a rendering of the page up to the first error\.?$/, '')
+      .trim()
+      .split('\n')[0]
+    return { ok: false, error: `Not valid XML: ${message}` }
+  }
   const lines: string[] = []
   const walk = (node: Node, depth: number) => {
     const pad = '  '.repeat(depth)
@@ -256,6 +266,17 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
     .join('\r\n')
 }
 
+/** True if a quoted cell is never closed: the rest of the text is then read as one cell. */
+export function csvHasUnclosedQuote(text: string): boolean {
+  let quoted = false
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '"') continue
+    if (quoted && text[i + 1] === '"') i++
+    else quoted = !quoted
+  }
+  return quoted
+}
+
 export function parseCsv(text: string): string[][] {
   const rows: string[][] = []
   let row: string[] = []
@@ -335,13 +356,22 @@ export function syntheticPatients(count: number, seed = 1, edgeCases = true): Sy
       plan: PLANS[Math.floor(rnd() * PLANS.length)],
       plan_end: `${2025 + Math.floor(rnd() * 3)}-${pad(1 + Math.floor(rnd() * 12))}-28`,
     })
+    if (!out[i].plan) out[i].plan_end = '' // no plan, so no plan end date
   }
   if (edgeCases && n >= 4) {
     // Boundary values worth testing, placed at the start so they are seen.
     out[0] = { ...out[0], birth_date: '2000-02-29', name: 'Test Patient Leapday 1' }
     out[1] = { ...out[1], name: "Test Patient O'Brien-Ünal 2" }
     out[2] = { ...out[2], plan: '', plan_end: '' }
-    out[3] = { ...out[3], birth_date: new Date().toISOString().slice(0, 10), name: 'Test Patient Newborn 4' }
+    // Today in this computer's time zone (toISOString would give the UTC date: yesterday in Manila before 8 a.m.).
+    const now = new Date()
+    out[3] = {
+      ...out[3],
+      birth_date: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
+      name: 'Test Patient Newborn 4',
+      plan: out[3].plan || 'GOLD',
+      plan_end: `${now.getFullYear() + 1}-${pad(now.getMonth() + 1)}-28`, // after the birth date
+    }
   }
   return out
 }

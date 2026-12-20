@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   base64Decode,
   base64Encode,
@@ -6,6 +6,7 @@ import {
   decodeJwt,
   diffLines,
   formatJson,
+  csvHasUnclosedQuote,
   formatXml,
   parseCsv,
   sha256Hex,
@@ -44,7 +45,12 @@ describe('XML', () => {
     expect(r).toEqual({ ok: true, value: '<a x="1">\n  <b>hi</b>\n  <c/>\n</a>' })
   })
   it('reports invalid XML', () => {
-    expect(formatXml('<a><b></a>').ok).toBe(false)
+    const bad = formatXml('<a><b></a>')
+    expect(bad.ok).toBe(false)
+    if (!bad.ok) {
+      expect(bad.error).toMatch(/^Not valid XML: \S/)
+      expect(bad.error).not.toMatch(/This page contains|Below is a rendering/)
+    }
   })
 })
 
@@ -114,6 +120,9 @@ describe('CSV', () => {
     expect(toCsv([['a,b', 'say "hi"', '=SUM(A1)', -5, null]])).toBe('"a,b","say ""hi""",\'=SUM(A1),-5,')
   })
   it('parses quoted fields and newlines', () => {
+    expect(csvHasUnclosedQuote('a,"b')).toBe(true)
+    expect(csvHasUnclosedQuote('a,"b ""quoted"" c",d')).toBe(false)
+    expect(csvHasUnclosedQuote('a,b')).toBe(false)
     expect(parseCsv('a,"b,c"\r\n"x\ny","q""q"')).toEqual([
       ['a', 'b,c'],
       ['x\ny', 'q"q'],
@@ -130,6 +139,28 @@ describe('synthetic patients', () => {
     expect(a[0].birth_date).toBe('2000-02-29')
     expect(a[2].plan).toBe('')
     expect(syntheticPatients(5000).length).toBe(1000)
+  })
+
+  it('keeps each row consistent: no plan means no plan end, and no plan ends before birth', () => {
+    for (const seed of [1, 2, 3, 7, 42]) {
+      for (const p of syntheticPatients(300, seed)) {
+        if (!p.plan) expect(p.plan_end).toBe('')
+        if (p.plan_end) expect(p.plan_end > p.birth_date).toBe(true)
+      }
+    }
+  })
+
+  it("uses this computer's date for the newborn, not the UTC date", () => {
+    vi.useFakeTimers()
+    // 06:00 on 21 Dec in Manila is still 20 Dec in UTC; the test runner's own zone decides "today".
+    vi.setSystemTime(new Date(2026, 11, 21, 6, 0, 0))
+    try {
+      const newborn = syntheticPatients(5, 1)[3]
+      expect(newborn.birth_date).toBe('2026-12-21')
+      expect(newborn.plan_end > newborn.birth_date).toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

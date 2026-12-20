@@ -1,4 +1,10 @@
 # Changelog
+## App 0.7.1 — Toolbox fixes after testing every tool in the browser (2026-12-20)
+- Fixed: Redact screenshot never worked in the app. It loaded the image through a blob: URL, which the app's security policy blocks, so every upload failed with "The image could not be read". It now reads the file as a data: image (already allowed); the policy was not loosened. Choosing a wrong file type now also clears the previous screenshot.
+- Fixed: Test patients gave a plan end date to patients with no plan, and the newborn row could have a plan ending before the birth date. The newborn's "today" used the UTC date, which is yesterday in Manila before 8 a.m.; it now uses this computer's date.
+- Fixed: invalid XML showed the browser's raw error page text; it now says "Not valid XML: <reason>". Invalid JSON no longer repeats the line and column. CSV view warns when a quote is never closed. "1 rows" is now "1 row" in the SQL playground and CSV view.
+- New browser test drives all 19 Toolbox tools with inputs whose correct output is known (before, only JSON format and the SQL playground were driven end to end). The redact test checks the downloaded PNG's pixels and fails on the old code.
+- 268 backend, 125 frontend and 59 end-to-end tests pass.
 ## Desktop launcher for Ubuntu (2026-12-20, app still 0.7.0)
 - scripts/install-launcher.sh adds QA Companion to the app menu with its own icon; --autostart also adds a systemd user service that starts the server at login. scripts/uninstall-launcher.sh removes both; data is never touched.
 - scripts/launch.sh (what the menu item runs): starts the server if needed, rebuilds the screens only when frontend files changed, runs npm ci when the lockfile changed, restarts a launcher- or service-started server when the code version differs after a pull, refuses if another program holds the port, then opens a Chrome/Chromium --app window with a separate profile (no extensions). scripts/quit.sh stops only a server the launcher or the service started, never one started by hand or by the tests.

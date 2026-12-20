@@ -56,11 +56,11 @@ export default function SqlTool() {
       {result && (
         <div className="overflow-auto" aria-live="polite">
           {result.columns.length === 0 ? (
-            <p>Done. {result.changes} rows changed (in the throwaway copy).</p>
+            <p>Done. {result.changes} {result.changes === 1 ? 'row' : 'rows'} changed (in the throwaway copy).</p>
           ) : (
             <table className="text-left text-sm">
               <caption className="text-left font-medium">
-                {result.rows.length} rows{result.truncated ? ' (first 500 shown)' : ''}
+                {result.rows.length} {result.rows.length === 1 ? 'row' : 'rows'}{result.truncated ? ' (first 500 shown)' : ''}
               </caption>
               <thead>
                 <tr>

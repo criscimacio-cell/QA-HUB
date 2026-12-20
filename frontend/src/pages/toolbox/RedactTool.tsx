@@ -20,7 +20,6 @@ export default function RedactTool() {
   const [drag, setDrag] = useState<{ x: number; y: number } | null>(null)
   const [preview, setPreview] = useState<Box | null>(null)
   const [error, setError] = useState('')
-  const [url, setUrl] = useState('')
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -34,22 +33,26 @@ export default function RedactTool() {
     for (const b of preview ? [...boxes, preview] : boxes) ctx.fillRect(b.x, b.y, b.w, b.h)
   }, [image, boxes, preview])
 
-  useEffect(() => () => URL.revokeObjectURL(url), [url])
-
   const load = (file: File | undefined) => {
     setError('')
     setBoxes([])
+    setImage(null) // never leave the previous screenshot on screen after a failed choice
     if (!file) return
     if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
       setError('Choose a PNG, JPEG or WebP image.')
       return
     }
-    const img = new Image()
-    const objectUrl = URL.createObjectURL(file)
-    img.onload = () => setImage(img)
-    img.onerror = () => setError('The image could not be read.')
-    img.src = objectUrl
-    setUrl(objectUrl)
+    // Read as a data: URL. The app's security policy allows data: images but not blob: ones, and the
+    // file never leaves this browser either way.
+    const reader = new FileReader()
+    reader.onerror = () => setError('The image could not be read.')
+    reader.onload = () => {
+      const img = new Image()
+      img.onload = () => setImage(img)
+      img.onerror = () => setError('The image could not be read.')
+      img.src = String(reader.result)
+    }
+    reader.readAsDataURL(file)
   }
 
   const point = (e: PointerEvent<HTMLCanvasElement>) => {

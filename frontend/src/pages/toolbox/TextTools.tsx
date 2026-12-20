@@ -12,6 +12,7 @@ import {
   diffLines,
   formatJson,
   formatXml,
+  csvHasUnclosedQuote,
   parseCsv,
   sha256Hex,
   syntheticPatients,
@@ -265,11 +266,14 @@ export function CsvTool() {
   return (
     <div className="space-y-3">
       <TextField label="CSV text" value={text} onChange={setText} multiline rows={6} />
+      {csvHasUnclosedQuote(text) && (
+        <Notice tone="warn">A quote (&quot;) is opened but never closed, so everything after it is read as one cell.</Notice>
+      )}
       {rows.length > 0 && (
         <div className="overflow-auto">
           <table className="text-left text-sm">
             <caption className="text-left font-medium">
-              {rows.length - 1} data rows{rows.length > 500 ? ' (first 500 shown)' : ''}
+              {rows.length - 1} data {rows.length - 1 === 1 ? 'row' : 'rows'}{rows.length > 500 ? ' (first 500 shown)' : ''}
             </caption>
             <thead>
               <tr>
