@@ -1,0 +1,45 @@
+lesson: specialized.file-upload-import
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Medicine code 0045 is imported as 45. What is the most likely cause?"
+    choices:
+      - { id: a, text: "The code was treated as a number, dropping the leading zeros" }
+      - { id: b, text: "The file was too large" }
+      - { id: c, text: "The delimiter was wrong" }
+    answer: [a]
+    hint: "Numbers do not keep leading zeros."
+    explanation: "Codes must be handled as text, by both the import and anyone editing the file."
+  - id: q2
+    type: true_false
+    prompt: "Checking the file extension is enough to know a file is really a CSV."
+    answer: [false]
+    hint: "Anyone can rename a file."
+    explanation: "Check the content; a renamed file can be anything."
+  - id: q3
+    type: single
+    prompt: "A price '1,250.00' ends up split across two columns. Why?"
+    choices:
+      - { id: a, text: "The comma inside the value was not quoted, so it was read as a delimiter" }
+      - { id: b, text: "The price was too high" }
+      - { id: c, text: "The file was UTF-8" }
+    answer: [a]
+    hint: "What separates columns in a CSV?"
+    explanation: "Values containing the delimiter must be quoted, or the import must reject the row."
+  - id: q4
+    type: single
+    prompt: "Three rows of a 500-row file are invalid. What do you need to know before testing?"
+    choices:
+      - { id: a, text: "The partial-failure policy: reject all, or import good rows and report bad ones" }
+      - { id: b, text: "Nothing; any behaviour is fine" }
+      - { id: c, text: "The tester's preference" }
+    answer: [a]
+    hint: "Expected behaviour must be defined."
+    explanation: "Without a policy, you cannot say whether the result is correct; raise a clarification."
+  - id: q5
+    type: true_false
+    prompt: "It is fine to open and re-save CSV test files in a spreadsheet program."
+    answer: [false]
+    hint: "Leading zeros, dates, long numbers."
+    explanation: "Spreadsheets reformat values on save; build test files in a text editor."

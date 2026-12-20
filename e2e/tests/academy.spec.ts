@@ -33,7 +33,7 @@ test('lesson → quiz → mastery shows on Progress (AC06, AC07)', async ({ page
   expect(await axe(page)).toEqual([])
 
   await page.goto('/progress')
-  await expect(page.getByText(/1 of 29/)).toBeVisible()
+  await expect(page.getByText(/1 of 41/)).toBeVisible()
   const row = page.getByRole('row', { name: /Boundary value analysis/ })
   await expect(row.getByText('Mastered')).toBeVisible()
   await expect(row.getByText('100%')).toBeVisible()
@@ -92,7 +92,7 @@ test('every lesson page renders, shows the draft banner and passes the accessibi
     lessons: { key: string; title: string }[]
   }[]
   const lessons = tracks.flatMap((t) => t.lessons)
-  expect(lessons.length).toBe(29)
+  expect(lessons.length).toBe(41)
   await page.goto('/academy')
   for (const t of tracks) await expect(page.getByRole('heading', { name: new RegExp(t.title) }).first()).toBeVisible()
   for (const l of lessons) {

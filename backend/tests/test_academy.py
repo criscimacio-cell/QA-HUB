@@ -15,7 +15,7 @@ def test_repository_content_passes_the_linter():
     assert c.problems == []
     assert len([k for k in c.lessons if k.split(".")[0] in {"foundations", "manual", "defects"}]) == 17
     # Owner asked for more lessons on 2026-12-20: Web, API, Database, Security and Advanced tracks started.
-    assert len(c.lessons) == 29
+    assert len(c.lessons) == 41
     assert [t["number"] for t in c.tracks] == sorted(t["number"] for t in c.tracks)
 
 
@@ -128,7 +128,7 @@ def test_attempts_and_mastery(client):
     again = client.post(f"/api/v1/academy/lessons/{KEY}/attempts", json={"answers": {"q1": ["a"]}}).json()
     assert again["passed"] is False and again["mastered"] is True
     p = client.get("/api/v1/progress").json()
-    assert p["lessons_mastered"] == 1 and p["lessons_total"] == 29
+    assert p["lessons_mastered"] == 1 and p["lessons_total"] == 41
     manual = next(t for t in p["tracks"] if t["key"] == "manual")
     assert manual["mastered"] == 1
     row = next(x for x in manual["lessons"] if x["key"] == KEY)

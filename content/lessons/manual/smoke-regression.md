@@ -50,7 +50,7 @@ Fictional "MediClaim Demo" build 3.2.1 fixes the medicine price lookup.
 2. For a recent fix, write two checks that prove the fix works. That is your sanity test.
 3. Ask the developer which shared code the fix touched. List every feature that uses it. That is the core of your regression scope.
 4. Add the features with the highest business risk, even if unrelated.
-5. Open **Knowledge → QA checklists and templates → Regression before release** and compare your list with it.
+5. Open **Knowledge → QA checklists and templates → Regression checklist before a release** and compare your list with it.
 
 ## Practice
 

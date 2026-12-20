@@ -1,0 +1,50 @@
+lesson: integration.third-party-failures
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "The app timed out, but the insurer received the claim. The clerk retries. What is the risk?"
+    choices:
+      - { id: a, text: "A duplicate claim" }
+      - { id: b, text: "A lost claim" }
+      - { id: c, text: "No risk" }
+    answer: [a]
+    hint: "The first request did arrive."
+    explanation: "Retrying a non-idempotent request after a timeout can create a second claim."
+  - id: q2
+    type: single
+    prompt: "What makes a retried request safe?"
+    choices:
+      - { id: a, text: "An idempotency key the receiver uses to ignore repeats" }
+      - { id: b, text: "Waiting longer before retrying" }
+      - { id: c, text: "Retrying from a different computer" }
+    answer: [a]
+    hint: "The receiver must recognise the repeat."
+    explanation: "With an idempotency key, the receiver processes the request once."
+  - id: q3
+    type: true_false
+    prompt: "After a timeout, 'Failed, please try again' is always the right message."
+    answer: [false]
+    hint: "Do you know it failed?"
+    explanation: "After a timeout the outcome is unknown; say so and check before inviting a retry."
+  - id: q4
+    type: multi
+    prompt: "Which dependency failures should you test? Select all that apply."
+    choices:
+      - { id: a, text: "Unavailable" }
+      - { id: b, text: "Slower than the timeout" }
+      - { id: c, text: "Returns 503" }
+      - { id: d, text: "Returns a malformed body" }
+    answer: [a, b, c, d]
+    hint: "Each fails differently."
+    explanation: "All four happen in production and need different handling."
+  - id: q5
+    type: single
+    prompt: "The insurer API was down and our app lost the claim silently. Whose defect is it?"
+    choices:
+      - { id: a, text: "Only the insurer's" }
+      - { id: b, text: "Ours too: our app did not handle the failure" }
+      - { id: c, text: "Nobody's" }
+    answer: [b]
+    hint: "Outages are expected; losing data is not."
+    explanation: "Handling a dependency outage safely is our app's responsibility."

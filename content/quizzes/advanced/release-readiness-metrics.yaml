@@ -1,0 +1,49 @@
+lesson: advanced.release-readiness-metrics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Who normally makes the final go/no-go decision?"
+    choices:
+      - { id: a, text: "The tester" }
+      - { id: b, text: "The product owner or release board, using QA's report" }
+      - { id: c, text: "Whoever finishes last" }
+    answer: [b]
+    hint: "QA informs; who owns the business risk?"
+    explanation: "QA gives the honest picture and a recommendation; the business accepts the risk."
+  - id: q2
+    type: single
+    prompt: "Which metric best supports a release decision?"
+    choices:
+      - { id: a, text: "Total test cases executed" }
+      - { id: b, text: "High-risk scope run and open Critical/High defects" }
+      - { id: c, text: "Number of defects each tester logged" }
+    answer: [b]
+    hint: "Which one tells you about risk?"
+    explanation: "Risk coverage and serious open defects inform the decision; counts alone do not."
+  - id: q3
+    type: true_false
+    prompt: "Blocked test cases can be reported as 'remaining' without further detail."
+    answer: [false]
+    hint: "Why were they not run, and what does that leave untested?"
+    explanation: "Blocked cases are untested risk with a cause; state both."
+  - id: q4
+    type: single
+    prompt: "Pass rate is 96%, but all failures are in claim totals. What is the honest summary?"
+    choices:
+      - { id: a, text: "96% passed; ready to go" }
+      - { id: b, text: "96% passed, but every failure is in claim totals, which affects money; those must be decided before release" }
+      - { id: c, text: "Do not mention the pass rate" }
+    answer: [b]
+    hint: "Give the number and the risk behind it."
+    explanation: "Numbers need context; the failures sit in the highest-impact area."
+  - id: q5
+    type: single
+    prompt: "What is defect escape?"
+    choices:
+      - { id: a, text: "Defects found after release that testing could have found" }
+      - { id: b, text: "Defects closed without a fix" }
+      - { id: c, text: "Defects moved to the next sprint" }
+    answer: [a]
+    hint: "They escaped testing."
+    explanation: "Escapes show where testing missed something and should improve."

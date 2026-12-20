@@ -1,0 +1,50 @@
+lesson: performance.load-stress-spike
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which test finds a memory leak that slows the system after hours?"
+    choices:
+      - { id: a, text: "Spike test" }
+      - { id: b, text: "Soak test" }
+      - { id: c, text: "Smoke test" }
+    answer: [b]
+    hint: "Long duration."
+    explanation: "Soak tests run normal load for hours to reveal slow degradation."
+  - id: q2
+    type: single
+    prompt: "150 clerks log in at 08:00 sharp. Which test models this?"
+    choices:
+      - { id: a, text: "Spike test" }
+      - { id: b, text: "Soak test" }
+      - { id: c, text: "Unit test" }
+    answer: [a]
+    hint: "Sudden jump."
+    explanation: "A spike test jumps from low to high load quickly."
+  - id: q3
+    type: true_false
+    prompt: "It is fine to run a stress test against production if it is done at night."
+    answer: [false]
+    hint: "Who gave permission, and who else uses production?"
+    explanation: "Only load systems you have explicit permission to load; production has real users."
+  - id: q4
+    type: single
+    prompt: "What does a stress test try to find?"
+    choices:
+      - { id: a, text: "The breaking point and whether the system fails and recovers gracefully" }
+      - { id: b, text: "Whether the login page looks right" }
+      - { id: c, text: "The average response time at normal load" }
+    answer: [a]
+    hint: "Beyond expected load."
+    explanation: "Stress tests push past expectations to find limits and failure behaviour."
+  - id: q5
+    type: multi
+    prompt: "What makes a workload model realistic? Select all that apply."
+    choices:
+      - { id: a, text: "A mix of actions based on real usage" }
+      - { id: b, text: "Think time between actions" }
+      - { id: c, text: "Peak numbers from the business" }
+      - { id: d, text: "Every virtual user hammering one endpoint with no pauses" }
+    answer: [a, b, c]
+    hint: "How do real clerks work?"
+    explanation: "Real users mix actions and pause; non-stop single-endpoint load is unrealistic."

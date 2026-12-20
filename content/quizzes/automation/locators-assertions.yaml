@@ -1,0 +1,50 @@
+lesson: automation.locators-assertions
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which locator is most stable?"
+    choices:
+      - { id: a, text: "//div[3]/button[2]" }
+      - { id: b, text: "get_by_role('button', name='Submit claim')" }
+      - { id: c, text: ".css-x7f2k9" }
+    answer: [b]
+    hint: "How would a user find it?"
+    explanation: "Role and accessible name survive layout changes; positions and generated classes do not."
+  - id: q2
+    type: single
+    prompt: "Which assertion best checks that submitting a claim worked?"
+    choices:
+      - { id: a, text: "No error message appeared" }
+      - { id: b, text: "The status shows 'Claim saved' and the total is the expected value" }
+      - { id: c, text: "The page finished loading" }
+    answer: [b]
+    hint: "Check the outcome, not the absence of a symptom."
+    explanation: "Assert the specific result a user would look for."
+  - id: q3
+    type: true_false
+    prompt: "Adding sleep(5) before each step is a good way to make UI tests reliable."
+    answer: [false]
+    hint: "What if it takes 6 seconds, or 0.5?"
+    explanation: "Fixed waits are slow and still flaky; use assertions that wait for a condition."
+  - id: q4
+    type: single
+    prompt: "A button cannot be found by role and name because it has no text or label. What else is this?"
+    choices:
+      - { id: a, text: "An accessibility defect" }
+      - { id: b, text: "A performance defect" }
+      - { id: c, text: "Nothing" }
+    answer: [a]
+    hint: "What does a screen reader announce for it?"
+    explanation: "Without an accessible name, screen reader users cannot identify the button either."
+  - id: q5
+    type: order
+    prompt: "Order these locator strategies from most to least preferred."
+    choices:
+      - { id: a, text: "Role and accessible name" }
+      - { id: b, text: "Label" }
+      - { id: c, text: "Test ID agreed with developers" }
+      - { id: d, text: "Long CSS or XPath path" }
+    answer: [a, b, c, d]
+    hint: "Closest to how a user sees the page comes first."
+    explanation: "User-facing locators first, test IDs when needed, structural paths last."

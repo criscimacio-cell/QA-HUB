@@ -1,0 +1,49 @@
+lesson: performance.performance-basics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "What does 'p95 = 2 seconds' mean?"
+    choices:
+      - { id: a, text: "95% of requests took 2 seconds or less" }
+      - { id: b, text: "The average is 2 seconds" }
+      - { id: c, text: "95 requests took 2 seconds" }
+    answer: [a]
+    hint: "Percentile = share of requests at or below the value."
+    explanation: "p95 is the time that 95% of requests meet; the slowest 5% are above it."
+  - id: q2
+    type: single
+    prompt: "Why are averages alone misleading?"
+    choices:
+      - { id: a, text: "They hide the slow tail that some users experience" }
+      - { id: b, text: "They are always too high" }
+      - { id: c, text: "They cannot be calculated" }
+    answer: [a]
+    hint: "Nine fast requests and one very slow one."
+    explanation: "A few very slow requests barely move the average but matter to those users."
+  - id: q3
+    type: single
+    prompt: "Which is a testable performance requirement?"
+    choices:
+      - { id: a, text: "Search should be fast" }
+      - { id: b, text: "Search returns in under 2 s at p95 with 50 concurrent users, under 1% errors" }
+      - { id: c, text: "Search should be faster than the old system" }
+    answer: [b]
+    hint: "Numbers, load and percentile."
+    explanation: "A requirement needs a threshold, a percentile, a load level and an error limit."
+  - id: q4
+    type: true_false
+    prompt: "Performance results from an environment with 200 records predict behaviour with 500,000 records."
+    answer: [false]
+    hint: "What does a database do with more data?"
+    explanation: "Many problems appear only at realistic volume."
+  - id: q5
+    type: single
+    prompt: "Throughput measures..."
+    choices:
+      - { id: a, text: "How many requests are completed per unit of time" }
+      - { id: b, text: "How long one request takes" }
+      - { id: c, text: "How many users are logged in" }
+    answer: [a]
+    hint: "Patients seen per hour."
+    explanation: "Throughput is work completed per second or minute; response time is per request."

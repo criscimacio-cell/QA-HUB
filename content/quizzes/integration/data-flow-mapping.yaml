@@ -1,0 +1,50 @@
+lesson: integration.data-flow-mapping
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Both systems pass their own tests, but cancelled claims arrive at the insurer as submitted. Where is the defect most likely?"
+    choices:
+      - { id: a, text: "In the mapping between the systems" }
+      - { id: b, text: "In the clinic's login" }
+      - { id: c, text: "Nowhere" }
+    answer: [a]
+    hint: "What happens between the two systems?"
+    explanation: "Code-list or value mapping in the interface is the usual cause."
+  - id: q2
+    type: single
+    prompt: "The source sends 61.25 pesos and the target stores 61.25 in a centavos field. What kind of defect?"
+    choices:
+      - { id: a, text: "Unit conversion" }
+      - { id: b, text: "Security" }
+      - { id: c, text: "Performance" }
+    answer: [a]
+    hint: "Pesos vs centavos."
+    explanation: "The value needed converting to 6125 centavos."
+  - id: q3
+    type: true_false
+    prompt: "Checking that a record arrived in the target system is enough for an integration test."
+    answer: [false]
+    hint: "Arrived, but with which values?"
+    explanation: "Compare every field's value, type, format and unit."
+  - id: q4
+    type: multi
+    prompt: "Which are good mapping edge cases? Select all that apply."
+    choices:
+      - { id: a, text: "Text longer than the target field" }
+      - { id: b, text: "A value not in the code list" }
+      - { id: c, text: "Names with ñ or apostrophes" }
+      - { id: d, text: "A perfectly typical record only" }
+    answer: [a, b, c]
+    hint: "Where do conversions break?"
+    explanation: "Length, unknown codes and special characters are classic mapping failures."
+  - id: q5
+    type: single
+    prompt: "The mapping document does not say what happens to an unknown status value. What do you do?"
+    choices:
+      - { id: a, text: "Assume it is refused" }
+      - { id: b, text: "Raise a clarification and test what actually happens" }
+      - { id: c, text: "Skip it" }
+    answer: [b]
+    hint: "A missing rule is a gap."
+    explanation: "Silent defaults are risky; get the rule decided and record current behaviour."

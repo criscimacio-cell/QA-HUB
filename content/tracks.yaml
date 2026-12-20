@@ -63,9 +63,41 @@ tracks:
     description: Access control and other security basics, on authorised test systems only.
     lessons:
       - security.access-control-idor
+      - security.injection-xss-basics
+      - security.privacy-test-data
+  - key: automation
+    number: 8
+    title: Automation
+    description: Choosing what to automate, and writing stable UI checks.
+    lessons:
+      - automation.when-to-automate
+      - automation.locators-assertions
+  - key: integration
+    number: 9
+    title: Integration
+    description: Data moving between systems, and what happens when another system fails.
+    lessons:
+      - integration.data-flow-mapping
+      - integration.third-party-failures
+  - key: performance
+    number: 10
+    title: Performance
+    description: Measuring speed and capacity, and choosing the right performance test.
+    lessons:
+      - performance.performance-basics
+      - performance.load-stress-spike
+  - key: specialized
+    number: 11
+    title: Specialized
+    description: File uploads and imports, and testing AI features.
+    lessons:
+      - specialized.file-upload-import
+      - specialized.testing-ai-features
   - key: advanced
     number: 12
     title: Advanced
     description: Strategy, risk and release decisions.
     lessons:
       - advanced.risk-based-testing
+      - advanced.release-readiness-metrics
+      - advanced.git-ci-for-testers

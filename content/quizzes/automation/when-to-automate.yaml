@@ -1,0 +1,45 @@
+lesson: automation.when-to-automate
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "Which is the best candidate for automation?"
+    choices:
+      - { id: a, text: "Co-pay calculation for 40 combinations, run every release" }
+      - { id: b, text: "Checking that a new screen 'feels easy to use'" }
+      - { id: c, text: "A one-off data check before a migration" }
+    answer: [a]
+    hint: "Repeated, stable, costly to miss."
+    explanation: "Many combinations, repeated each release, with money at stake: ideal for automation."
+  - id: q2
+    type: single
+    prompt: "In the test automation pyramid, which tests should be the fewest?"
+    choices:
+      - { id: a, text: "Unit tests" }
+      - { id: b, text: "API tests" }
+      - { id: c, text: "UI end-to-end tests" }
+    answer: [c]
+    hint: "Which are slowest and break most often?"
+    explanation: "UI tests are slow and fragile; keep them for key user journeys."
+  - id: q3
+    type: true_false
+    prompt: "Every manual test case should be converted into an automated test."
+    answer: [false]
+    hint: "What about exploration and judging usability?"
+    explanation: "Automate selectively; some checks need human judgement or are not worth the maintenance."
+  - id: q4
+    type: single
+    prompt: "A rule can be checked through the API or by clicking through three screens. Which level is usually better?"
+    choices:
+      - { id: a, text: "API" }
+      - { id: b, text: "UI" }
+      - { id: c, text: "It makes no difference" }
+    answer: [a]
+    hint: "Faster, more stable, and points closer to the cause."
+    explanation: "The lowest level that catches the problem gives faster, more reliable feedback."
+  - id: q5
+    type: true_false
+    prompt: "A feature the business redesigns every sprint is a good automation candidate."
+    answer: [false]
+    hint: "Think about maintenance cost."
+    explanation: "Tests for a changing feature break constantly; wait until it stabilises."

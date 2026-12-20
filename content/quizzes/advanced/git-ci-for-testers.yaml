@@ -1,0 +1,50 @@
+lesson: advanced.git-ci-for-testers
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A fix was merged at 16:00; your test build was deployed at 14:00 the same day. The defect still fails. What do you do?"
+    choices:
+      - { id: a, text: "Reopen the defect" }
+      - { id: b, text: "Note that the fix is not in this build and retest after the next deployment" }
+      - { id: c, text: "Close the defect" }
+    answer: [b]
+    hint: "Was the fix even in what you tested?"
+    explanation: "The build predates the merge, so the fix cannot be in it."
+  - id: q2
+    type: single
+    prompt: "What belongs in a defect's Environment field?"
+    choices:
+      - { id: a, text: "'Latest build'" }
+      - { id: b, text: "The environment name and exact version or build number" }
+      - { id: c, text: "Your computer's name" }
+    answer: [b]
+    hint: "Could someone match it to a commit later?"
+    explanation: "An exact version links the defect to the code it was found in."
+  - id: q3
+    type: true_false
+    prompt: "A flaky automated test is harmless as long as everyone knows to ignore it."
+    answer: [false]
+    hint: "What happens when it fails for a real reason?"
+    explanation: "Ignored red results hide real failures; fix or remove flaky tests."
+  - id: q4
+    type: order
+    prompt: "Put these pipeline stages in a typical order."
+    choices:
+      - { id: a, text: "Build" }
+      - { id: b, text: "Unit tests" }
+      - { id: c, text: "Deploy to test environment" }
+      - { id: d, text: "Automated UI tests" }
+    answer: [a, b, c, d]
+    hint: "You cannot test what is not built or deployed."
+    explanation: "Build, fast unit tests, deploy, then slower UI tests against the deployed app."
+  - id: q5
+    type: single
+    prompt: "What is a commit?"
+    choices:
+      - { id: a, text: "One recorded change with an ID, author, time and message" }
+      - { id: b, text: "A deployed environment" }
+      - { id: c, text: "A test case" }
+    answer: [a]
+    hint: "Git records changes."
+    explanation: "Each commit is a recorded change in the repository's history."

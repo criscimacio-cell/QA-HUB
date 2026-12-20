@@ -1,4 +1,14 @@
 # Changelog
+## App 0.6.0 — All 12 Academy tracks have lessons (2026-12-20)
+- 12 more draft lessons with quizzes (reviewed_by: null, for your review under Q-06); the Academy now has 41 lessons and every track has at least two:
+  - Security: Injection and XSS concepts for testers; Privacy and safe test data.
+  - Automation (new track 8): What to automate, and what not to; Locators and assertions in UI tests.
+  - Integration (new track 9): Data flow and field mapping between systems; When the other system fails (timeouts, retries, duplicates).
+  - Performance (new track 10): Response time, throughput and percentiles; Load, stress, spike and soak tests.
+  - Specialized (new track 11): Testing file uploads and CSV imports; Testing AI features.
+  - Advanced: Release readiness and honest QA metrics; Git and CI/CD for testers.
+- Lesson links to checklists now use the checklists' real titles. A mapping example that matched a planted defect in the Medicine claim lab was replaced.
+- 257 backend, 118 frontend and 53 end-to-end tests pass; the end-to-end suite opens every one of the 41 lessons and runs the accessibility scan.
 ## App 0.5.0 — 13 more Academy lessons (2026-12-20)
 - Academy now has 29 lessons. New, all drafts with reviewed_by: null for you to review (Q-06):
   - Manual testing: Test plans that people actually read; Smoke, sanity and regression testing.

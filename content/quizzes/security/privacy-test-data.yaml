@@ -1,0 +1,40 @@
+lesson: security.privacy-test-data
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "The defect is a wrong total. What should the screenshot show?"
+    choices:
+      - { id: a, text: "The whole claim screen, including member details" }
+      - { id: b, text: "The total and the claim ID, with other details cropped or redacted" }
+      - { id: c, text: "No screenshot is ever allowed" }
+    answer: [b]
+    hint: "What does the evidence need to prove?"
+    explanation: "Show only what proves the defect; remove the rest."
+  - id: q2
+    type: true_false
+    prompt: "Copying production data into a test environment is fine if it makes testing realistic."
+    answer: [false]
+    hint: "Test environments are usually less protected."
+    explanation: "Use synthetic data; real data needs approval and your organisation's process."
+  - id: q3
+    type: single
+    prompt: "Which is synthetic test data?"
+    choices:
+      - { id: a, text: "A colleague's real name with a fake address" }
+      - { id: b, text: "'Test Patient Alpha' with invented details" }
+      - { id: c, text: "A real member's record with the name removed" }
+    answer: [b]
+    hint: "Synthetic data belongs to nobody."
+    explanation: "Invented data identifies no one. Partially masked real data is still real data."
+  - id: q4
+    type: multi
+    prompt: "Which are safe evidence habits? Select all that apply."
+    choices:
+      - { id: a, text: "Masking tokens and cookies in copied requests" }
+      - { id: b, text: "Pasting only the relevant log lines" }
+      - { id: c, text: "Redacting with a solid box, not a transparent highlight" }
+      - { id: d, text: "Attaching a full HAR file to save time" }
+    answer: [a, b, c]
+    hint: "Which one could leak secrets and personal data?"
+    explanation: "A full HAR contains cookies, tokens and bodies; share only what is needed."

@@ -1,0 +1,45 @@
+lesson: security.injection-xss-basics
+pass_pct: 80
+questions:
+  - id: q1
+    type: single
+    prompt: "A note containing <b>qa-test</b> shows in bold for other users. What does that prove?"
+    choices:
+      - { id: a, text: "The note field interprets HTML instead of showing it as text" }
+      - { id: b, text: "Nothing; bold text is a feature" }
+      - { id: c, text: "The database is broken" }
+    answer: [a]
+    hint: "Was the input shown as text or treated as markup?"
+    explanation: "It shows the output is not encoded, which is the condition for stored XSS."
+  - id: q2
+    type: single
+    prompt: "Which fix prevents SQL injection?"
+    choices:
+      - { id: a, text: "Parameterised queries" }
+      - { id: b, text: "Hiding error messages" }
+      - { id: c, text: "Making the search box shorter" }
+    answer: [a]
+    hint: "Keep input as a value, never as part of the query text."
+    explanation: "Parameterised queries pass input separately, so it cannot change the query structure."
+  - id: q3
+    type: true_false
+    prompt: "If the form blocks the < character, the field is safe from XSS."
+    answer: [false]
+    hint: "Can the API be called without the form?"
+    explanation: "Frontend checks can be bypassed. The server must encode output whatever it receives."
+  - id: q4
+    type: single
+    prompt: "Searching for D'Souza shows an SQL error. What should the ticket include?"
+    choices:
+      - { id: a, text: "The input, the field, and the exact error text, as a possible injection issue" }
+      - { id: b, text: "A request to ban apostrophes in names" }
+      - { id: c, text: "Nothing; names with apostrophes are rare" }
+    answer: [a]
+    hint: "Real names contain apostrophes."
+    explanation: "It is a functional defect for real names and a sign of unsafe query building."
+  - id: q5
+    type: true_false
+    prompt: "You may try injection payloads on any system you can log in to."
+    answer: [false]
+    hint: "Access is not authorisation."
+    explanation: "Only test systems you are explicitly authorised to test, with test data."
