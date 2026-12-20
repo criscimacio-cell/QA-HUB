@@ -69,12 +69,30 @@ class Quiz:
 
 
 @dataclass
+class Reference:
+    """A built-in QA checklist or template from content/reference/*.md."""
+
+    key: str
+    title: str
+    summary: str
+    group: str
+    reviewed_by: str | None
+    body: str
+    path: str
+
+    @property
+    def reviewed(self) -> bool:
+        return bool(self.reviewed_by)
+
+
+@dataclass
 class Content:
     tracks: list[dict] = field(default_factory=list)
     lessons: dict[str, Lesson] = field(default_factory=dict)
     quizzes: dict[str, Quiz] = field(default_factory=dict)
     terms: list[dict] = field(default_factory=list)
     dictionary_reviewed: bool = False
+    references: dict[str, Reference] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
 
     def lessons_in(self, track: str) -> list[Lesson]:
@@ -151,6 +169,29 @@ def load_content(root: Path) -> Content:
             version_hash=_sha(raw),
         )
         c.quizzes[quiz.lesson] = quiz
+    for path in sorted((root / "reference").glob("*.md")):
+        rel = str(path.relative_to(root))
+        try:
+            m = _FRONT.match(path.read_text("utf-8"))
+            if not m:
+                raise ContentError(f"{rel}: missing YAML front matter between --- lines")
+            meta = yaml.safe_load(m.group(1)) or {}
+        except (OSError, ContentError, yaml.YAMLError, UnicodeDecodeError) as exc:
+            c.problems.append(str(exc))
+            continue
+        ref = Reference(
+            key=str(meta.get("key", "")),
+            title=str(meta.get("title", "")),
+            summary=str(meta.get("summary", "")),
+            group=str(meta.get("group", "Checklists")),
+            reviewed_by=meta.get("reviewed_by"),
+            body=m.group(2).strip() + "\n",
+            path=rel,
+        )
+        if not ref.key or not ref.title or ref.key in c.references:
+            c.problems.append(f"{rel}: missing or duplicate key/title")
+            continue
+        c.references[ref.key] = ref
     try:
         d = yaml.safe_load((root / "dictionary.yaml").read_text("utf-8")) or {}
         c.terms = list(d.get("terms") or [])

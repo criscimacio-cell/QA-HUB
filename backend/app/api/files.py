@@ -200,19 +200,43 @@ async def analyze_attachment(body: AnalyzeIn, request: Request, conn: Conn):
 # ---- knowledge base ------------------------------------------------------------------
 
 
+Kind = Literal[
+    "business_rule", "environment", "test_data", "known_issue", "release_notes",
+    "how_to", "checklist", "meeting", "other",
+]  # fmt: skip
+
+
 class KnowledgeIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: Annotated[str, Field(min_length=1, max_length=200)]
     body: Annotated[str, Field(max_length=1_000_000)] = ""
+    kind: Kind = "other"
+    module: Annotated[str, Field(max_length=100)] = ""
+    pinned: bool = False
+
+
+class KnowledgePatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pinned: bool
 
 
 def _item(conn: sqlite3.Connection, kid: str) -> dict:
     row = conn.execute("SELECT * FROM knowledge_items WHERE id = ? AND deleted_at IS NULL", (kid,)).fetchone()
     if row is None:
         raise ApiError(404, "not_found", "Knowledge item not found.")
-    out = {
-        k: row[k] for k in ("id", "title", "body", "source_type", "attachment_id", "created_at", "updated_at")
-    }
+    keys = (
+        "id",
+        "title",
+        "body",
+        "kind",
+        "module",
+        "source_type",
+        "attachment_id",
+        "created_at",
+        "updated_at",
+    )
+    out = {k: row[k] for k in keys}
+    out["pinned"] = bool(row["pinned"])
     if row["attachment_id"]:
         a = conn.execute("SELECT * FROM attachments WHERE id = ?", (row["attachment_id"],)).fetchone()
         out["attachment"] = _attachment_out(a) if a else None
@@ -220,37 +244,61 @@ def _item(conn: sqlite3.Connection, kid: str) -> dict:
 
 
 @router.get("/knowledge")
-def list_knowledge(conn: Conn) -> dict:
+def list_knowledge(
+    conn: Conn,
+    kind: Kind | None = None,
+    module: Annotated[str | None, Query(max_length=100)] = None,
+) -> dict:
+    where, args = ["deleted_at IS NULL"], []
+    if kind:
+        where.append("kind = ?")
+        args.append(kind)
+    if module:
+        where.append("module = ? COLLATE NOCASE")
+        args.append(module)
     rows = conn.execute(
-        "SELECT id FROM knowledge_items WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 500"
+        f"SELECT id FROM knowledge_items WHERE {' AND '.join(where)}"  # noqa: S608 (fixed clauses)
+        " ORDER BY pinned DESC, updated_at DESC LIMIT 500",
+        args,
     ).fetchall()
     items = []
     for r in rows:
         it = _item(conn, r["id"])
         it["body"] = it["body"][:300]
         items.append(it)
-    return {"items": items}
+    modules = [
+        r[0]
+        for r in conn.execute(
+            "SELECT DISTINCT module FROM knowledge_items WHERE deleted_at IS NULL AND module != ''"
+            " ORDER BY module COLLATE NOCASE"
+        )
+    ]
+    return {"items": items, "modules": modules}
 
 
 @router.post("/knowledge", status_code=201)
 def create_knowledge(body: KnowledgeIn, conn: Conn) -> dict:
     kid, now = new_id(), now_iso()
     conn.execute(
-        "INSERT INTO knowledge_items (id, title, body, source_type, created_at, updated_at)"
-        " VALUES (?, ?, ?, 'note', ?, ?)",
-        (kid, body.title.strip(), body.body, now, now),
+        "INSERT INTO knowledge_items (id, title, body, kind, module, pinned, source_type, created_at,"
+        " updated_at) VALUES (?, ?, ?, ?, ?, ?, 'note', ?, ?)",
+        (kid, body.title.strip(), body.body, body.kind, body.module.strip(), int(body.pinned), now, now),
     )
     return _item(conn, kid)
 
 
 @router.post("/knowledge/upload", status_code=201)
 async def upload_knowledge(
-    request: Request, conn: Conn, name: Annotated[str, Query(min_length=1, max_length=255)]
+    request: Request,
+    conn: Conn,
+    name: Annotated[str, Query(min_length=1, max_length=255)],
+    kind: Kind = "other",
+    module: Annotated[str, Query(max_length=100)] = "",
 ) -> dict:
     data = await _read_body(request)
     try:
-        kind = fsvc.sniff(data, name)
-        text = await run_in_threadpool(fsvc.extract_text, data, kind.kind)
+        sniffed = fsvc.sniff(data, name)
+        text = await run_in_threadpool(fsvc.extract_text, data, sniffed.kind)
     except fsvc.FileRejected as exc:
         raise ApiError(415, "unsupported_file", str(exc)) from exc
     kid, now = new_id(), now_iso()
@@ -258,9 +306,9 @@ async def upload_knowledge(
     conn.execute("BEGIN")
     try:
         conn.execute(
-            "INSERT INTO knowledge_items (id, title, body, source_type, created_at, updated_at)"
-            " VALUES (?, ?, ?, 'upload', ?, ?)",
-            (kid, title, text, now, now),
+            "INSERT INTO knowledge_items (id, title, body, kind, module, source_type, created_at, updated_at)"
+            " VALUES (?, ?, ?, ?, ?, 'upload', ?, ?)",
+            (kid, title, text, kind, module.strip(), now, now),
         )
         aid, _ = _save_attachment(request, conn, data, name, "knowledge", kid, False)
         conn.execute("UPDATE knowledge_items SET attachment_id = ? WHERE id = ?", (aid, kid))
@@ -273,6 +321,32 @@ async def upload_knowledge(
     return out
 
 
+@router.get("/knowledge/reference")
+def list_reference(request: Request) -> dict:
+    refs = request.app.state.content.references.values()
+    return {
+        "items": [
+            {"key": r.key, "title": r.title, "summary": r.summary, "group": r.group, "reviewed": r.reviewed}
+            for r in sorted(refs, key=lambda r: (r.group, r.title))
+        ]
+    }
+
+
+@router.get("/knowledge/reference/{key}")
+def read_reference(key: str, request: Request) -> dict:
+    ref = request.app.state.content.references.get(key)
+    if ref is None:
+        raise ApiError(404, "not_found", "Checklist not found.")
+    return {
+        "key": ref.key,
+        "title": ref.title,
+        "summary": ref.summary,
+        "group": ref.group,
+        "reviewed": ref.reviewed,
+        "body": ref.body,
+    }
+
+
 @router.get("/knowledge/{kid}")
 def read_knowledge(kid: str, conn: Conn) -> dict:
     return _item(conn, kid)
@@ -282,9 +356,18 @@ def read_knowledge(kid: str, conn: Conn) -> dict:
 def update_knowledge(kid: str, body: KnowledgeIn, conn: Conn) -> dict:
     _item(conn, kid)
     conn.execute(
-        "UPDATE knowledge_items SET title = ?, body = ?, updated_at = ? WHERE id = ?",
-        (body.title.strip(), body.body, now_iso(), kid),
+        "UPDATE knowledge_items SET title = ?, body = ?, kind = ?, module = ?, pinned = ?, updated_at = ?"
+        " WHERE id = ?",
+        (body.title.strip(), body.body, body.kind, body.module.strip(), int(body.pinned), now_iso(), kid),
     )
+    return _item(conn, kid)
+
+
+@router.patch("/knowledge/{kid}")
+def pin_knowledge(kid: str, body: KnowledgePatch, conn: Conn) -> dict:
+    """Pin or unpin without touching updated_at, so pinning does not reorder by date."""
+    _item(conn, kid)
+    conn.execute("UPDATE knowledge_items SET pinned = ? WHERE id = ?", (int(body.pinned), kid))
     return _item(conn, kid)
 
 
@@ -457,6 +540,16 @@ def global_search(
                     "title": lesson.title,
                     "detail": lesson.track,
                     "url": f"/academy/{lesson.key}",
+                }
+            )
+    for ref in content.references.values():
+        if needle in ref.title.lower() or needle in ref.body.lower():
+            results.append(
+                {
+                    "kind": "checklist",
+                    "title": ref.title,
+                    "detail": ref.summary,
+                    "url": f"/knowledge/reference/{ref.key}",
                 }
             )
     for t in content.terms:

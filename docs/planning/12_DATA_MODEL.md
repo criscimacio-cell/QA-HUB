@@ -57,6 +57,7 @@ Lesson and quiz **content** lives in Git as files (`content/`), not in the datab
 ## Knowledge and files
 
 **knowledge_items**: `title`, `body`, `source_type` (note|upload|lesson), `source_ref`, `attachment_id` null, FTS5 index on `title`, `body`.
+Since migration 006 (app 0.4.0): `kind` (business_rule|environment|test_data|known_issue|release_notes|how_to|checklist|meeting|other, default other), `module` text (default empty), `pinned` 0/1. Built-in checklists live in `content/reference/*.md`, not in this table.
 
 **attachments**: `sha256` unique, `original_name`, `mime_type` (validated by content, not extension), `size_bytes`, `redacted` bool, `owner_type` (ticket|knowledge|lab), `owner_id`.
 Deleting the last owner removes the file.

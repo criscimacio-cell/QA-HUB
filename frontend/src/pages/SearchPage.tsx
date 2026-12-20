@@ -9,6 +9,7 @@ const KIND_LABELS: Record<SearchResult['kind'], string> = {
   ticket: 'Ticket',
   test_suite: 'Test suite',
   knowledge: 'Knowledge',
+  checklist: 'Checklist',
   note: 'Lesson note',
   lesson: 'Lesson',
   dictionary: 'Dictionary',

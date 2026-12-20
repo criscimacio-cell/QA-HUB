@@ -9,7 +9,7 @@ async function axe(page: import('@playwright/test').Page) {
 }
 
 test('toolbox: JSON, SQL playground with a blocked escape (AC23)', async ({ page, consoleErrors }) => {
-  await page.goto('/toolbox')
+  await page.goto('/toolbox?tool=json')
   expect(await axe(page)).toEqual([])
   await page.getByRole('textbox', { name: 'JSON' }).fill('{"b":2,"a":[1,2]}')
   await page.getByRole('button', { name: 'Format', exact: true }).click()

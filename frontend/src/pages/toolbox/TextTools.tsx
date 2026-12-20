@@ -21,7 +21,7 @@ import {
   type Result,
 } from '../../lib/tools'
 
-function Output({ label, value }: { label: string; value: string }) {
+export function Output({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false)
   return (
     <div>

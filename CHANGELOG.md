@@ -1,4 +1,17 @@
 # Changelog
+## App 0.4.0 — More QA tools and a structured knowledge base (2026-12-20)
+- Toolbox: six new tools, and the menu is grouped (Test design, API and logs, Data, Evidence). It now opens on Boundary values.
+  - Boundary values: min/max/step give the 7 classic just-below/at/just-above values with Accept/Reject. Decimals use integer maths, so 0.1 steps don't drift.
+  - Date edge cases: month-end adding (31 Jan + 1 month = 28/29 Feb, flagged), age on a date (29 Feb birthdays), inclusive coverage-period boundaries.
+  - Pairwise combinations: "Name: a, b, c" lines give a small set covering every pair of values, with the full-combination count beside it.
+  - Edge-case inputs: length limits, spaces, Filipino names (ñ, apostrophes, hyphens), Unicode, numbers as text, input-handling strings. Copy one or all.
+  - Timestamp converter: epoch seconds/ms or ISO to UTC, Asia/Manila and local time; warns when no time zone is given.
+  - cURL to ticket: turns a copied cURL into a readable request block. Tokens, cookies, passwords, API keys and user:pass in URLs are masked by default.
+- Knowledge: each item has a type (business rule, environment, test data, known issue, release notes, how-to, checklist, meeting, other) with an optional starting outline, a module, and a pin. The list filters by type and module; pinned items come first. Items open in a formatted view.
+- Knowledge: 8 built-in checklists and templates (regression before release, API testing, UAT readiness, exploratory charter, defect reproduction questions, healthcare claims test ideas, test-evidence privacy, environment smoke test). Boxes can be ticked, the list copied as Markdown or saved to your notes. All are drafts with reviewed_by: null, for you to review (Q-06). They appear in global search.
+- Database migration 006 adds type, module and pin. Restoring an older (schema 5) backup is tested and migrates it.
+- Fixed: checklist checkboxes had no accessible names. Animations are cut for people who ask for reduced motion.
+- 257 backend, 117 frontend and 52 end-to-end tests pass (end-to-end three times in a row). Still not verified: any real AI model or GPU, and the owner checks in docs/PHASES2-5_EVIDENCE.md. Not added: an HTTP client (the app stays local-only; use Postman).
 ## App 0.3.1 — Hardening the working modules (2026-12-19)
 Found by an edge-case sweep of all 60 API endpoints (hostile inputs, damaged files, malformed AI replies) and by walking each module in a real browser. Each fix has a regression test.
 - AI safety: a prompt longer than the model's 8,192-token context was silently cut at the start by Ollama, dropping the "do not invent facts" rules. Over-long input is now refused with a clear message, and the template fallback is still offered.

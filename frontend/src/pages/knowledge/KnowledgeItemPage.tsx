@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import Button, { LinkButton } from '../../components/Button'
-import { TextField } from '../../components/Field'
+import MarkdownView from '../../components/MarkdownView'
+import { SelectField, TextField } from '../../components/Field'
 import Notice from '../../components/Notice'
-import { ApiError, api, type KnowledgeItem } from '../../lib/api'
+import { ApiError, api, type KnowledgeItem, type KnowledgeKind } from '../../lib/api'
+import { KINDS, KIND_LABEL } from '../../lib/knowledgeKinds'
 import { formatBytes, formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
@@ -14,9 +16,14 @@ export default function KnowledgeItemPage() {
   const [item, setItem] = useState<KnowledgeItem | null>(null)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
+  const [kind, setKind] = useState<KnowledgeKind>('other')
+  const [module, setModule] = useState('')
+  const [preview, setPreview] = useState(false)
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
-  const { allowNavigation } = useUnsavedChanges(!!item && (title !== item.title || body !== item.body))
+  const { allowNavigation } = useUnsavedChanges(
+    !!item && (title !== item.title || body !== item.body || kind !== item.kind || module !== item.module),
+  )
   usePageTitle(item?.title ?? 'Knowledge item')
 
   useEffect(() => {
@@ -25,6 +32,8 @@ export default function KnowledgeItemPage() {
         setItem(k)
         setTitle(k.title)
         setBody(k.body)
+        setKind(k.kind)
+        setModule(k.module)
       },
       (e: ApiError) => setError(e.message),
     )
@@ -44,7 +53,7 @@ export default function KnowledgeItemPage() {
   const save = async () => {
     setError('')
     try {
-      setItem(await api.updateKnowledge(id, { title, body }))
+      setItem(await api.updateKnowledge(id, { title, body, kind, module, pinned: item.pinned }))
       setMessage('Saved.')
     } catch (e) {
       setError((e as ApiError).message)
@@ -64,7 +73,10 @@ export default function KnowledgeItemPage() {
       </Link>
       <h1>{item.title}</h1>
       <p className="text-sm text-slate-600 dark:text-slate-300">
-        {item.source_type === 'upload' ? 'Uploaded document' : 'Note'} · updated {formatDate(item.updated_at)}
+        {KIND_LABEL[item.kind]}
+        {item.module && ` · ${item.module}`} · {item.source_type === 'upload' ? 'uploaded document' : 'note'} · updated{' '}
+        {formatDate(item.updated_at)}
+        {item.pinned && ' · pinned'}
       </p>
       {item.attachment && (
         <div className="flex items-center gap-3">
@@ -73,7 +85,30 @@ export default function KnowledgeItemPage() {
         </div>
       )}
       <TextField label="Title" value={title} onChange={setTitle} />
-      <TextField label="Text" value={body} onChange={setBody} multiline rows={16} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <SelectField
+          label="Type"
+          value={kind}
+          onChange={(v) => setKind(v as KnowledgeKind)}
+          options={KINDS.map((k) => ({ value: k.kind, label: k.label }))}
+        />
+        <TextField label="Module" value={module} onChange={setModule} placeholder="e.g. Claims" />
+      </div>
+      <div className="flex gap-2" role="group" aria-label="View">
+        <Button variant="secondary" className="px-2 py-1" aria-pressed={!preview} onClick={() => setPreview(false)}>
+          Edit text
+        </Button>
+        <Button variant="secondary" className="px-2 py-1" aria-pressed={preview} onClick={() => setPreview(true)}>
+          Formatted view
+        </Button>
+      </div>
+      {preview ? (
+        <div className="lesson-body rounded-md border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          {body ? <MarkdownView body={body} onChange={setBody} /> : <p>Nothing written yet.</p>}
+        </div>
+      ) : (
+        <TextField label="Text" value={body} onChange={setBody} multiline rows={16} />
+      )}
       {error && <Notice tone="error">{error}</Notice>}
       <div className="flex items-center gap-3">
         <Button onClick={() => void save()}>Save changes</Button>

@@ -9,7 +9,7 @@ describe('Toolbox', () => {
   it('formats JSON locally without calling the server', async () => {
     const fetchMock = fakeBackend()
     const user = userEvent.setup()
-    renderApp('/toolbox')
+    renderApp('/toolbox?tool=json')
     await user.click(await screen.findByLabelText('JSON'))
     await user.paste('{"a":1}')
     await user.click(screen.getByRole('button', { name: 'Format' }))
@@ -47,7 +47,8 @@ describe('Toolbox', () => {
 describe('Knowledge', () => {
   it('falls back to sources when the AI is down', async () => {
     fakeBackend({
-      'GET /api/v1/knowledge': () => [200, { items: [] }],
+      'GET /api/v1/knowledge': () => [200, { items: [], modules: [] }],
+      'GET /api/v1/knowledge/reference': () => [200, { items: [] }],
       'POST /api/v1/knowledge/ask': () => [
         503,
         {
@@ -66,7 +67,8 @@ describe('Knowledge', () => {
 
   it('labels AI answers and reports invented citations', async () => {
     fakeBackend({
-      'GET /api/v1/knowledge': () => [200, { items: [] }],
+      'GET /api/v1/knowledge': () => [200, { items: [], modules: [] }],
+      'GET /api/v1/knowledge/reference': () => [200, { items: [] }],
       'POST /api/v1/knowledge/ask': () => [
         200,
         {
@@ -92,7 +94,8 @@ describe('Knowledge', () => {
     const confirm = vi.fn(() => false)
     vi.stubGlobal('confirm', confirm)
     const fetchMock = fakeBackend({
-      'GET /api/v1/knowledge': () => [200, { items: [] }],
+      'GET /api/v1/knowledge': () => [200, { items: [], modules: [] }],
+      'GET /api/v1/knowledge/reference': () => [200, { items: [] }],
       'POST /api/v1/sensitive/scan': () => [200, { matches: [{ kind: 'secret', label: 'a password', masked: 'pa***', field: 'body' }] }],
     })
     const user = userEvent.setup()

@@ -535,14 +535,28 @@ export const api = {
   analyzeAttachment: (attachment_id: string) =>
     request<FileAnalysis>('POST', '/ai/analyze-attachment', { attachment_id }),
 
-  listKnowledge: () => request<{ items: KnowledgeItem[] }>('GET', '/knowledge'),
+  listKnowledge: (filter: { kind?: KnowledgeKind | ''; module?: string } = {}) => {
+    const q = new URLSearchParams()
+    if (filter.kind) q.set('kind', filter.kind)
+    if (filter.module) q.set('module', filter.module)
+    const qs = q.toString()
+    return request<{ items: KnowledgeItem[]; modules: string[] }>('GET', `/knowledge${qs ? `?${qs}` : ''}`)
+  },
   getKnowledge: (id: string) => request<KnowledgeItem>('GET', `/knowledge/${enc(id)}`),
-  createKnowledge: (k: { title: string; body: string }) => request<KnowledgeItem>('POST', '/knowledge', k),
-  updateKnowledge: (id: string, k: { title: string; body: string }) =>
-    request<KnowledgeItem>('PUT', `/knowledge/${enc(id)}`, k),
+  createKnowledge: (k: KnowledgeInput) => request<KnowledgeItem>('POST', '/knowledge', k),
+  updateKnowledge: (id: string, k: KnowledgeInput) => request<KnowledgeItem>('PUT', `/knowledge/${enc(id)}`, k),
+  pinKnowledge: (id: string, pinned: boolean) =>
+    request<KnowledgeItem>('PATCH', `/knowledge/${enc(id)}`, { pinned }),
+  listReference: () => request<{ items: ReferenceSummary[] }>('GET', '/knowledge/reference'),
+  getReference: (key: string) => request<ReferenceDoc>('GET', `/knowledge/reference/${enc(key)}`),
   deleteKnowledge: (id: string) => request<null>('DELETE', `/knowledge/${enc(id)}`),
-  uploadKnowledge: (file: Blob, name: string) =>
-    request<KnowledgeItem & { extracted_chars: number }>('POST', `/knowledge/upload?name=${enc(name)}`, undefined, file),
+  uploadKnowledge: (file: Blob, name: string, kind: KnowledgeKind = 'other', module = '') =>
+    request<KnowledgeItem & { extracted_chars: number }>(
+      'POST',
+      `/knowledge/upload?name=${enc(name)}&kind=${enc(kind)}&module=${enc(module)}`,
+      undefined,
+      file,
+    ),
   askKnowledge: (question: string) => request<KnowledgeAnswer>('POST', '/knowledge/ask', { question }),
   search: (q: string) => request<{ query: string; results: SearchResult[] }>('GET', `/search?q=${enc(q)}`),
 
@@ -586,10 +600,44 @@ export interface FileAnalysis {
   sensitive_warnings: string[]
 }
 
+export type KnowledgeKind =
+  | 'business_rule'
+  | 'environment'
+  | 'test_data'
+  | 'known_issue'
+  | 'release_notes'
+  | 'how_to'
+  | 'checklist'
+  | 'meeting'
+  | 'other'
+
+export interface KnowledgeInput {
+  title: string
+  body: string
+  kind?: KnowledgeKind
+  module?: string
+  pinned?: boolean
+}
+
+export interface ReferenceSummary {
+  key: string
+  title: string
+  summary: string
+  group: string
+  reviewed: boolean
+}
+
+export interface ReferenceDoc extends ReferenceSummary {
+  body: string
+}
+
 export interface KnowledgeItem {
   id: string
   title: string
   body: string
+  kind: KnowledgeKind
+  module: string
+  pinned: boolean
   source_type: 'note' | 'upload'
   attachment_id: string | null
   attachment?: Attachment | null
@@ -616,7 +664,7 @@ export interface KnowledgeAnswer {
 }
 
 export interface SearchResult {
-  kind: 'ticket' | 'test_suite' | 'knowledge' | 'note' | 'lesson' | 'dictionary'
+  kind: 'ticket' | 'test_suite' | 'knowledge' | 'checklist' | 'note' | 'lesson' | 'dictionary'
   title: string
   detail: string
   url: string

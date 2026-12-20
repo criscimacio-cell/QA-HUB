@@ -17,6 +17,7 @@ import SettingsPage from './pages/SettingsPage'
 import SearchPage from './pages/SearchPage'
 import KnowledgeItemPage from './pages/knowledge/KnowledgeItemPage'
 import KnowledgePage from './pages/knowledge/KnowledgePage'
+import ReferencePage from './pages/knowledge/ReferencePage'
 import ToolboxPage from './pages/toolbox/ToolboxPage'
 import SuitePage from './pages/testcases/SuitePage'
 import TestCasesPage from './pages/testcases/TestCasesPage'
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/test-cases/:id" element={<SuitePage />} />
           <Route path="/toolbox" element={<ToolboxPage />} />
           <Route path="/knowledge" element={<KnowledgePage />} />
+          <Route path="/knowledge/reference/:key" element={<ReferencePage />} />
           <Route path="/knowledge/:id" element={<KnowledgeItemPage />} />
           <Route path="/search" element={<SearchPage />} />
           {SECTIONS.filter((s) => s.phase !== undefined).map((s) => (
