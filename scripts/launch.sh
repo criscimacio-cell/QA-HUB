@@ -58,7 +58,9 @@ elif [ "$running" != "$wanted" ]; then
     stop_own_server
     start_server
   else
-    notify "Version $running is running from a terminal, but the code is $wanted. Stop it (Ctrl+C) and open the app again."
+    # Do not open a window on screens that no longer match the code: that only confuses.
+    notify "An older QA Companion ($running) is still running, probably from scripts/start.sh in a terminal. The code is $wanted. Stop it with Ctrl+C in that terminal (or: pkill -f 'python -m app'), then open QA Companion again."
+    exit 1
   fi
 fi
 
