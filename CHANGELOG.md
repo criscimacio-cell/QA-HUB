@@ -1,4 +1,9 @@
 # Changelog
+## App 0.7.0 — Ticket self-check and spaced review (2026-12-20)
+- Ticket self-check (Tickets, new and saved tickets): "Check my ticket" runs fixed rules, no AI, and lists what to fix, tips and what is done well, each linked to the lesson that explains it. Rules: required fields missing, possible patient data or secrets, vague or long title, title without module (defects), environment without a build or version, steps not numbered or vague ("check the page"), vague actual result, expected result same as actual or still only proposed, no evidence, opinion words, guesses outside the notes, more than one problem in one ticket. It checks wording and completeness only, never whether the facts are true. New endpoint POST /api/v1/tickets/check.
+- Spaced review (Academy): a mastered lesson comes back for a short re-quiz after 3 days, then 10, 30 and every 90 days. A missed review comes back the next day; mastery is never taken away (Q-09). Attempts before the due date are practice and do not move the schedule. Shown on the Dashboard ("Due for review"), the lesson page, the Progress table and after each quiz. Migration 007 adds lesson_reviews and schedules lessons you already passed (first review 3 days after your first pass). New endpoint GET /api/v1/reviews.
+- The review intervals are a simple fixed choice, not tuned from research or from your results.
+- 268 backend, 123 frontend and 55 end-to-end tests pass.
 ## App 0.6.0 — All 12 Academy tracks have lessons (2026-12-20)
 - 12 more draft lessons with quizzes (reviewed_by: null, for your review under Q-06); the Academy now has 41 lessons and every track has at least two:
   - Security: Injection and XSS concepts for testers; Privacy and safe test data.

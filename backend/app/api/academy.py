@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.ai.adapter import AiError, ai_settings_from, generate, untrusted_block
 from app.db import Conn
 from app.errors import ApiError, error_body
+from app.services import reviews
 from app.services.content import Content, Lesson, grade, public_question, terms_in
 from app.util import new_id, now_iso
 
@@ -47,7 +48,7 @@ def _mastery(conn: sqlite3.Connection) -> dict[str, dict]:
     }
 
 
-def _summary(lesson: Lesson, m: dict | None) -> dict:
+def _summary(lesson: Lesson, m: dict | None, review: dict | None = None) -> dict:
     m = m or {}
     return {
         "key": lesson.key,
@@ -60,6 +61,8 @@ def _summary(lesson: Lesson, m: dict | None) -> dict:
         "best_score_pct": m.get("best_score_pct"),
         "attempts": m.get("attempts", 0),
         "last_attempt_at": m.get("last_attempt_at"),
+        "review_due_on": review["due_on"] if review else None,
+        "review_due": bool(review and review["due"]),
     }
 
 
@@ -67,6 +70,7 @@ def _summary(lesson: Lesson, m: dict | None) -> dict:
 def tracks(request: Request, conn: Conn) -> dict:
     c = _content(request)
     mastery = _mastery(conn)
+    sched = reviews.schedule(conn)
     out = []
     for t in sorted(c.tracks, key=lambda t: t.get("number", 99)):
         lessons = c.lessons_in(t["key"])
@@ -78,7 +82,7 @@ def tracks(request: Request, conn: Conn) -> dict:
                 "number": t.get("number"),
                 "title": t.get("title", t["key"]),
                 "description": t.get("description", ""),
-                "lessons": [_summary(x, mastery.get(x.key)) for x in lessons],
+                "lessons": [_summary(x, mastery.get(x.key), sched.get(x.key)) for x in lessons],
             }
         )
     return {"tracks": out, "content_problems": c.problems}
@@ -94,13 +98,17 @@ def lesson(key: str, request: Request, conn: Conn) -> dict:
     i = ordered.index(key) if key in ordered else -1
     mastery = _mastery(conn)
     return {
-        **_summary(x, mastery.get(key)),
+        **_summary(x, mastery.get(key), reviews.schedule(conn).get(key)),
         "track": x.track,
         "reviewed_by": x.reviewed_by,
         "reviewed_on": x.reviewed_on,
         "body": x.body,
         "prerequisite_titles": [
-            {"key": p, "title": c.lessons[p].title, "mastered": mastery.get(p, {}).get("mastered", False)}
+            {
+                "key": p,
+                "title": c.lessons[p].title,
+                "mastered": mastery.get(p, {}).get("mastered", False),
+            }
             for p in x.prerequisites
             if p in c.lessons
         ],
@@ -166,7 +174,39 @@ def attempt(key: str, body: AttemptIn, request: Request, conn: Conn) -> dict:
         ),
     )
     result["mastered"] = _mastery(conn)[key]["mastered"]
+    result["review"] = reviews.record_attempt(conn, key, bool(result["passed"]))
     return result
+
+
+@router.get("/reviews")
+def review_list(request: Request, conn: Conn) -> dict:
+    """Mastered lessons due for review (oldest first) and the next ones coming up."""
+    c = _content(request)
+    rows = [
+        {
+            "lesson_key": k,
+            "title": c.lessons[k].title,
+            "track": c.lessons[k].track,
+            "minutes": c.lessons[k].minutes,
+            "stage": r["stage"],
+            "due_on": r["due_on"],
+            "days_overdue": r["days_overdue"],
+            "last_result": r["last_result"],
+        }
+        for k, r in reviews.schedule(conn).items()
+        if k in c.lessons
+    ]
+    due = sorted((r for r in rows if r["days_overdue"] >= 0), key=lambda r: (r["due_on"], r["lesson_key"]))
+    upcoming = sorted(
+        (r for r in rows if r["days_overdue"] < 0), key=lambda r: (r["due_on"], r["lesson_key"])
+    )
+    return {
+        "rule": "A mastered lesson comes back for a short quiz 3 days after you master it, then 10, 30 and "
+        "every 90 days while you keep passing. A missed review brings it back the next day. Mastery is kept.",
+        "due": due,
+        "upcoming": upcoming[:5],
+        "scheduled_total": len(rows),
+    }
 
 
 @router.get("/progress")
@@ -260,7 +300,10 @@ def list_notes(conn: Conn, lesson_key: Annotated[str | None, Query(max_length=20
 def create_note(body: NoteIn, request: Request, conn: Conn) -> dict:
     if body.lesson_key and body.lesson_key not in _content(request).lessons:
         raise ApiError(
-            422, "validation_error", "Unknown lesson.", [{"field": "lesson_key", "issue": "unknown"}]
+            422,
+            "validation_error",
+            "Unknown lesson.",
+            [{"field": "lesson_key", "issue": "unknown"}],
         )
     nid, now = new_id(), now_iso()
     conn.execute(

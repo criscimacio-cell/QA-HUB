@@ -3,8 +3,8 @@ import { Link } from 'react-router'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import StatusBadge from '../components/StatusBadge'
-import { api, ApiError, type AiStatus, type Backup, type Health, type TicketSummary } from '../lib/api'
-import { formatDate, TICKET_TYPE_LABELS } from '../lib/format'
+import { api, ApiError, type AiStatus, type Backup, type Health, type Reviews, type TicketSummary } from '../lib/api'
+import { dueText, formatDate, formatDay, TICKET_TYPE_LABELS } from '../lib/format'
 import { usePageTitle } from './PageTitle'
 
 const AI_LABEL: Record<AiStatus, { text: string; tone: 'good' | 'warn' | 'bad' | 'neutral' }> = {
@@ -17,7 +17,7 @@ const AI_LABEL: Record<AiStatus, { text: string; tone: 'good' | 'warn' | 'bad' |
 const QUICK = [
   { to: '/tickets', title: 'New ticket', text: 'Rough notes in, Jira-ready ticket out.' },
   { to: '/test-cases', title: 'Test cases', text: 'Draft cases from a requirement.' },
-  { to: '/academy', title: 'Continue learning', text: 'Lessons and quizzes, Tracks 1–3.' },
+  { to: '/academy', title: 'Continue learning', text: 'Lessons, quizzes and reviews due.' },
   { to: '/toolbox', title: 'Toolbox', text: 'JSON, JWT, SQL, test data and more.' },
 ]
 
@@ -28,6 +28,7 @@ export default function DashboardPage() {
   const [checking, setChecking] = useState(false)
   const [lastBackup, setLastBackup] = useState<Backup | null | undefined>(undefined)
   const [recent, setRecent] = useState<TicketSummary[] | null>(null)
+  const [reviews, setReviews] = useState<Reviews | null | undefined>(undefined)
 
   const check = useCallback(async () => {
     setChecking(true)
@@ -51,6 +52,10 @@ export default function DashboardPage() {
       .listTickets()
       .then((r) => setRecent(r.items.slice(0, 5)))
       .catch(() => setRecent(null))
+    api
+      .reviews()
+      .then(setReviews)
+      .catch(() => setReviews(null))
   }, [check])
 
   const today = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
@@ -84,6 +89,7 @@ export default function DashboardPage() {
       </nav>
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <div className="space-y-6">
         <Card title="Recent tickets">
           {recent === null && <p className="text-sm text-slate-600 dark:text-slate-300">Ticket list not loaded.</p>}
           {recent && recent.length === 0 && (
@@ -106,6 +112,8 @@ export default function DashboardPage() {
             </ul>
           )}
         </Card>
+        <ReviewsCard reviews={reviews} />
+        </div>
         <div className="space-y-6">
       <Card title="System status">
         <div aria-live="polite" aria-busy={checking}>
@@ -165,11 +173,55 @@ export default function DashboardPage() {
 
       <Card title="Waiting on you">
         <p>
-          All sections are built. Still open: reviewing the 15 draft lessons (each shows “draft, not reviewed”),
-          testing the AI on your own computer, and a decision on running lab code (the code runner stays off until
-          then).
+          All sections are built. Still open: reviewing the draft lessons (each shows “draft, not reviewed”),
+          testing the AI on your own computer, and setting up rootless Docker if you want the automation lab.
         </p>
       </Card>
     </div>
+  )
+}
+
+/** Mastered lessons due for a short re-quiz (spaced review). */
+function ReviewsCard({ reviews }: { reviews: Reviews | null | undefined }) {
+  const muted = 'text-sm text-slate-600 dark:text-slate-300'
+  const next = reviews?.upcoming[0]
+  return (
+    <Card title="Due for review">
+      {reviews === undefined && <p className={muted}>Loading…</p>}
+      {reviews === null && <p className={muted}>Review list not loaded.</p>}
+      {reviews && reviews.scheduled_total === 0 && (
+        <p className={muted}>
+          Nothing yet. When you master a lesson, it comes back here for a short re-quiz after 3 days, then 10, 30 and
+          every 90 days.
+        </p>
+      )}
+      {reviews && reviews.scheduled_total > 0 && reviews.due.length === 0 && (
+        <p className={muted}>
+          All caught up.
+          {next && (
+            <>
+              {' '}
+              Next: <Link to={`/academy/${next.lesson_key}#quiz`}>{next.title}</Link> on {formatDay(next.due_on)}.
+            </>
+          )}
+        </p>
+      )}
+      {reviews && reviews.due.length > 0 && (
+        <ul className="-my-2 divide-y divide-slate-200 dark:divide-slate-800">
+          {reviews.due.slice(0, 6).map((r) => (
+            <li key={r.lesson_key} className="flex items-baseline justify-between gap-4 py-2.5">
+              <Link
+                to={`/academy/${r.lesson_key}#quiz`}
+                className="min-w-0 truncate text-slate-900 no-underline hover:underline dark:text-slate-50"
+              >
+                {r.title}
+              </Link>
+              <span className="shrink-0 text-xs text-slate-600 dark:text-slate-300">{dueText(r.days_overdue)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {reviews && reviews.due.length > 6 && <p className={`mt-3 ${muted}`}>And {reviews.due.length - 6} more.</p>}
+    </Card>
   )
 }

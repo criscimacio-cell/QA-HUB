@@ -17,7 +17,8 @@ from app.db import Conn
 from app.errors import ApiError, error_body
 from app.services import exports
 from app.services.sensitive import scan_fields
-from app.services.ticket_engine import finalize, render, to_sentence_case
+from app.services.ticket_check import as_dicts, check_ticket
+from app.services.ticket_engine import NOT_PROVIDED, PROPOSED, finalize, render, to_sentence_case
 from app.util import new_id, now_iso
 
 router = APIRouter(prefix="/api/v1", tags=["tickets"])
@@ -90,6 +91,43 @@ def _with_notes_as_issue(body: AiDraftIn, tpl: dict) -> DraftIn:
 @router.post("/sensitive/scan")
 def scan(body: ScanIn) -> dict:
     return {"matches": [m.__dict__ for m in scan_fields(body.fields)]}
+
+
+class CheckIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    template_id: str
+    body: dict[str, Text]
+    # Given for unsaved drafts (as in /tickets/draft): an expected result not listed here is a
+    # proposal. Omitted for saved tickets, whose body already says "Proposed:" where it applies.
+    confirmed_fields: list[str] | None = None
+
+
+@router.post("/tickets/check")
+def check(body: CheckIn, request: Request, conn: Conn) -> dict:
+    """Self-check a draft or saved ticket against the Academy's ticket-writing rules. No AI."""
+    tpl = get_template(conn, body.template_id, include_deleted=True)
+    lessons = request.app.state.content.lessons
+    values = dict(body.body)
+    exp = values.get("expected_result", "").strip()
+    if (
+        body.confirmed_fields is not None
+        and exp
+        and exp != NOT_PROVIDED
+        and "expected_result" not in body.confirmed_fields
+        and not exp.startswith(PROPOSED)
+    ):
+        values["expected_result"] = PROPOSED + exp
+    checks = as_dicts(check_ticket(tpl["ticket_type"], tpl["fields"], values))
+    for c in checks:
+        lesson = lessons.get(c["lesson_key"]) if c["lesson_key"] else None
+        c["lesson_title"] = lesson.title if lesson else None
+        if lesson is None:
+            c["lesson_key"] = None
+    return {
+        "checks": checks,
+        "counts": {lvl: sum(c["level"] == lvl for c in checks) for lvl in ("fix", "tip", "good")},
+        "note": "Rule-based checks of the wording only. They cannot tell whether the facts are right.",
+    }
 
 
 @router.post("/tickets/draft")

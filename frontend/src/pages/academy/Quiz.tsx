@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import Button from '../../components/Button'
 import Notice from '../../components/Notice'
-import { api, ApiError, type Answer, type AttemptResult, type Question, type Quiz } from '../../lib/api'
+import { api, ApiError, type Answer, type AttemptResult, type Question, type Quiz, type ReviewOutcome } from '../../lib/api'
+import { formatDay } from '../../lib/format'
 
 /** Quiz with hints before answers and an explanation for every answer. Graded on the server. */
 export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string; onFinished: (r: AttemptResult) => void }) {
@@ -89,6 +90,7 @@ export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string
                 {result.mastered ? ' — you already mastered this lesson earlier, so this does not change that.' : '.'}
               </p>
             )}
+            {result.review && <ReviewLine review={result.review} />}
           </Notice>
           <Button variant="secondary" onClick={retry}>
             Try the quiz again
@@ -209,4 +211,13 @@ function QuestionView({
       )}
     </fieldset>
   )
+}
+
+/** What the attempt did to the spaced-review schedule. Mastery is never removed (Q-09). */
+function ReviewLine({ review }: { review: ReviewOutcome }) {
+  const next = formatDay(review.next_due_on)
+  if (review.scheduled) return <p>First review: {next}. A short re-quiz then helps you keep it.</p>
+  if (!review.counted) return <p>Practice attempt: your next review stays on {next}.</p>
+  if (review.result === 'passed') return <p>Review done. Next review: {next}.</p>
+  return <p>Review missed. It comes back on {next}; your mastery is kept.</p>
 }

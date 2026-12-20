@@ -1,3 +1,3 @@
 """QA Companion backend."""
 
-APP_VERSION = "0.6.0"
+APP_VERSION = "0.7.0"

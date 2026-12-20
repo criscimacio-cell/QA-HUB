@@ -17,6 +17,7 @@ import {
 import { copyText, formatDate, SEVERITY_LABELS, TICKET_TYPE_LABELS } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import AttachmentsCard from './AttachmentsCard'
+import TicketCheckPanel from './TicketCheckPanel'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
 import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
@@ -195,11 +196,18 @@ function Edit({ ticket, template, onSaved }: { ticket: Ticket; template: Templat
   }
 
   return (
-    <Card title="Edit">
+    <Card title="Edit and self-check">
       {!open ? (
-        <Button variant="secondary" onClick={() => setOpen(true)}>
-          Edit fields (saves a new version)
-        </Button>
+        <div className="space-y-6">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
+            Edit fields (saves a new version)
+          </Button>
+          <TicketCheckPanel
+            templateId={ticket.template_id}
+            body={cleanBody(ticket.current.body)}
+            fields={template.fields}
+          />
+        </div>
       ) : (
         <div className="space-y-4">
           <FieldsEditor
@@ -208,6 +216,7 @@ function Edit({ ticket, template, onSaved }: { ticket: Ticket; template: Templat
             onChange={(k, v) => setValues((o) => ({ ...o, [k]: v }))}
             missing={ticket.current.missing_fields}
           />
+          <TicketCheckPanel templateId={ticket.template_id} body={cleanBody(values)} fields={template.fields} />
           {error && <Notice tone="error">{error}</Notice>}
           {sensitive ? (
             <SensitiveWarning

@@ -256,6 +256,8 @@ export interface LessonSummary {
   best_score_pct: number | null
   attempts: number
   last_attempt_at: string | null
+  review_due_on: string | null
+  review_due: boolean
 }
 
 export interface Track {
@@ -316,7 +318,51 @@ export interface AttemptResult {
   correct: number
   total: number
   mastered: boolean
+  review: ReviewOutcome | null
   results: { id: string; correct: boolean; your_answer: Answer; correct_answer: Answer; explanation: string }[]
+}
+
+export interface ReviewOutcome {
+  counted: boolean
+  scheduled: boolean
+  result: 'passed' | 'missed' | null
+  stage: number
+  next_due_on: string
+}
+
+export interface ReviewItem {
+  lesson_key: string
+  title: string
+  track: string
+  minutes: number
+  stage: number
+  due_on: string
+  days_overdue: number
+  last_result: 'passed' | 'missed' | null
+}
+
+export interface Reviews {
+  rule: string
+  due: ReviewItem[]
+  upcoming: ReviewItem[]
+  scheduled_total: number
+}
+
+export type CheckLevel = 'fix' | 'tip' | 'good'
+
+export interface TicketCheck {
+  id: string
+  level: CheckLevel
+  message: string
+  field: string | null
+  lesson_key: string | null
+  lesson_title: string | null
+}
+
+export interface TicketCheckResult {
+  checks: TicketCheck[]
+  counts: Record<CheckLevel, number>
+  note: string
 }
 
 export interface Progress {
@@ -493,6 +539,9 @@ export const api = {
   submitQuiz: (key: string, answers: Record<string, Answer>) =>
     request<AttemptResult>('POST', `/academy/lessons/${enc(key)}/attempts`, { answers }),
   progress: () => request<Progress>('GET', '/progress'),
+  reviews: () => request<Reviews>('GET', '/reviews'),
+  checkTicket: (template_id: string, body: Record<string, string>, confirmed_fields?: string[]) =>
+    request<TicketCheckResult>('POST', '/tickets/check', { template_id, body, confirmed_fields }),
   dictionary: (q = '') => request<{ reviewed: boolean; items: Term[] }>('GET', `/dictionary${q ? `?q=${enc(q)}` : ''}`),
   listNotes: (lessonKey?: string) =>
     request<{ items: Note[] }>('GET', `/notes${lessonKey ? `?lesson_key=${enc(lessonKey)}` : ''}`),

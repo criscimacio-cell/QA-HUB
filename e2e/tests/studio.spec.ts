@@ -131,3 +131,36 @@ test('warns before leaving the ticket form with unsaved notes', async ({ page })
   await page.getByRole('link', { name: 'Dashboard' }).click()
   await expect(page).toHaveURL(/\/$/)
 })
+
+test('ticket self-check: weak draft gets fixes with lesson links; the result goes stale after an edit', async ({
+  page,
+  consoleErrors,
+}) => {
+  void consoleErrors
+  await page.goto('/tickets')
+  await page.getByLabel(/^Title/).fill('Price not working')
+  await page.getByLabel(/^Module/).fill('Claims')
+  await page.getByLabel(/^Environment/).fill('UAT')
+  await page.getByLabel(/^Actual Result/).fill('error')
+  await page.getByRole('button', { name: 'Check my ticket' }).click()
+  await expect(page.getByText(/\d+ to fix · \d+ tips? · \d+ done well/)).toBeVisible()
+  await expect(page.getByText('The title is too general to search for.', { exact: false })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Lesson: Writing/ }).first()).toBeVisible()
+  expect(await axe(page)).toEqual([])
+  await page.getByLabel(/^Actual Result/).fill('Error 500 "internal" shown after Save')
+  await expect(page.getByText(/edited since this check/)).toBeVisible()
+  // Lesson links open in a new tab, so the unsaved draft stays where it is.
+  const popup = page.waitForEvent('popup')
+  await page.getByRole('link', { name: /Lesson: Browser DevTools/ }).click()
+  const lesson = await popup
+  await expect(lesson.getByRole('heading', { level: 1, name: /Browser DevTools/ })).toBeVisible()
+  await expect(page.getByLabel(/^Actual Result/)).toHaveValue('Error 500 "internal" shown after Save')
+})
+
+test('dashboard shows the Due for review card', async ({ page, consoleErrors }) => {
+  void consoleErrors
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Due for review' })).toBeVisible()
+  await expect(page.getByText(/All caught up|Nothing yet|overdue|due today/).first()).toBeVisible()
+  expect(await axe(page)).toEqual([])
+})

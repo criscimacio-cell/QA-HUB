@@ -9,6 +9,22 @@ export function formatDate(iso: string): string {
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
+/** A calendar day 'YYYY-MM-DD' as a local date, e.g. '4 Mar 2026'. */
+export function formatDay(day: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)
+  if (!m) return day
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+  return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
+/** 'due today', '2 days overdue', 'in 3 days' from days_overdue (negative = not yet due). */
+export function dueText(daysOverdue: number): string {
+  if (daysOverdue === 0) return 'due today'
+  if (daysOverdue > 0) return `${daysOverdue} day${daysOverdue === 1 ? '' : 's'} overdue`
+  const n = -daysOverdue
+  return `in ${n} day${n === 1 ? '' : 's'}`
+}
+
 export const TICKET_TYPE_LABELS: Record<string, string> = {
   defect: 'Defect',
   task: 'Task',

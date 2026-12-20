@@ -48,6 +48,8 @@ Lesson and quiz **content** lives in Git as files (`content/`), not in the datab
 
 **progress** (derived view, not a table): mastered = exists attempt with `passed = 1` for that lesson.
 
+**lesson_reviews** (migration 007, spaced review): `lesson_key` PK, `stage` 0–3, `due_on` date, `last_reviewed_at`, `last_result` (`passed`|`missed`), `updated_at`. A row is created when a lesson is first passed (due after 3 days; existing passes are back-filled the same way). A passed review moves the stage up (next review after 10, 30, then every 90 days); a missed one sets the stage to 0 and makes it due the next day. Attempts before the due date do not move the schedule. Reviews never remove mastery (Q-09).
+
 **notes**: `lesson_key` null, `ticket_id` null, `body`, `deleted_at`.
 
 ## Labs

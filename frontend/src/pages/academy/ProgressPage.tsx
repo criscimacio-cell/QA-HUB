@@ -4,7 +4,7 @@ import Card from '../../components/Card'
 import Notice from '../../components/Notice'
 import StatusBadge from '../../components/StatusBadge'
 import { api, ApiError, type Progress } from '../../lib/api'
-import { formatDate } from '../../lib/format'
+import { formatDate, formatDay } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 
 export default function ProgressPage() {
@@ -42,6 +42,7 @@ export default function ProgressPage() {
                     <th scope="col">Status</th>
                     <th scope="col">Best score</th>
                     <th scope="col">Attempts</th>
+                    <th scope="col">Next review</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -63,6 +64,17 @@ export default function ProgressPage() {
                       </td>
                       <td>{l.best_score_pct === null ? '—' : `${l.best_score_pct}%`}</td>
                       <td>{l.attempts}</td>
+                      <td>
+                        {!l.review_due_on ? (
+                          '—'
+                        ) : l.review_due ? (
+                          <Link to={`/academy/${l.key}#quiz`} className="underline">
+                            Due now
+                          </Link>
+                        ) : (
+                          formatDay(l.review_due_on)
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>

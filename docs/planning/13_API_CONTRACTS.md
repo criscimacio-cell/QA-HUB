@@ -38,6 +38,8 @@ Codes: `validation_error` 422, `not_found` 404, `conflict` 409, `payload_too_lar
 
 `POST /tickets` (save draft as version 1), `GET /tickets`, `GET /tickets/{id}`, `POST /tickets/{id}/versions` (new version, append-only), `GET /tickets/{id}/versions`, `DELETE /tickets/{id}`.
 
+`POST /tickets/check` — deterministic self-check, no AI. Request `{ "template_id", "body", "confirmed_fields": [..] | null }`; response `{ "checks": [{ "id", "level": "fix|tip|good", "message", "field", "lesson_key", "lesson_title" }], "counts": { "fix", "tip", "good" }, "note" }`. It checks wording and completeness only, never whether the facts are true.
+
 `POST /tickets/{id}/render?format=jira|markdown|plain` → `{ "text": "…" }` for copy to clipboard. Nothing is ever sent to Jira.
 
 ## Test cases
@@ -48,7 +50,7 @@ Codes: `validation_error` 422, `not_found` 404, `conflict` 409, `payload_too_lar
 
 ## Academy, labs, knowledge
 
-`GET /lessons`, `GET /lessons/{key}`, `POST /attempts`, `GET /progress`, CRUD `/notes`, `GET /dictionary?q=`, `POST /ai/mentor` (`{ "lesson_key", "question", "style" }`; answer must cite the lesson section it used, or say it is general knowledge).
+`GET /lessons`, `GET /lessons/{key}`, `POST /attempts`, `GET /progress`, CRUD `/notes`, `GET /reviews` (spaced review: `due`, `upcoming`, `scheduled_total`; attempt responses include a `review` object), `GET /dictionary?q=`, `POST /ai/mentor` (`{ "lesson_key", "question", "style" }`; answer must cite the lesson section it used, or say it is general knowledge).
 
 `GET /labs`, `POST /labs/{key}/sessions`, `POST /labs/{key}/reset` (same seed → identical state; AC08).
 

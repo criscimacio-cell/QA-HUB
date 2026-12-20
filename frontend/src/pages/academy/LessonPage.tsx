@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useLocation, useParams } from 'react-router'
 import Card from '../../components/Card'
 import MarkdownView from '../../components/MarkdownView'
 import Notice from '../../components/Notice'
 import StatusBadge from '../../components/StatusBadge'
 import { api, ApiError, type Lesson } from '../../lib/api'
+import { formatDay } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import NotesPanel from './NotesPanel'
 import QuizPanel from './Quiz'
@@ -25,6 +26,13 @@ export default function LessonPage() {
       .catch((e: ApiError) => setError(e.message))
   }, [key])
   useEffect(load, [load])
+
+  // Links such as /academy/<key>#quiz (from "Due for review") land on the quiz once the lesson is shown.
+  const { hash } = useLocation()
+  const loadedKey = lesson?.key
+  useEffect(() => {
+    if (loadedKey && hash === '#quiz') document.getElementById('quiz')?.scrollIntoView()
+  }, [loadedKey, hash])
 
   if (error) {
     return (
@@ -51,7 +59,18 @@ export default function LessonPage() {
       <p className="flex flex-wrap items-center gap-2">
         {lesson.level} · about {lesson.minutes} minutes
         {lesson.mastered && <StatusBadge tone="good">Mastered</StatusBadge>}
+        {lesson.review_due_on && !lesson.review_due && (
+          <span className="text-sm">Next review: {formatDay(lesson.review_due_on)}</span>
+        )}
       </p>
+      {lesson.review_due && (
+        <Notice tone="info" title="Review due">
+          <p>
+            You mastered this lesson. A short re-quiz now helps you remember it. <a href="#quiz">Go to the quiz</a>.
+            Missing it only brings the review back tomorrow; your mastery is kept.
+          </p>
+        </Notice>
+      )}
       {!lesson.reviewed && (
         <Notice tone="warn" title="Draft, not reviewed">
           The owner has not reviewed this lesson yet. It may contain mistakes. Check anything important with your team.
@@ -97,10 +116,12 @@ export default function LessonPage() {
         </Card>
       )}
       {lesson.has_quiz && (
-        <Card title="Quiz">
-          <p className="mb-4">Pass with 80% or more to master this lesson. Hints are there if you need them.</p>
-          <QuizPanel lessonKey={lesson.key} onFinished={() => load()} />
-        </Card>
+        <div id="quiz" className="scroll-mt-20">
+          <Card title="Quiz">
+            <p className="mb-4">Pass with 80% or more to master this lesson. Hints are there if you need them.</p>
+            <QuizPanel lessonKey={lesson.key} onFinished={() => load()} />
+          </Card>
+        </div>
       )}
       <Card title="My notes">
         <NotesPanel lessonKey={lesson.key} />

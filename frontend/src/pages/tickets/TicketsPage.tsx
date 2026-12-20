@@ -8,6 +8,7 @@ import { api, ApiError, type Draft, type SensitiveMatch, type Template, type Tic
 import { formatDate, SEVERITY_LABELS, TICKET_TYPE_LABELS } from '../../lib/format'
 import { useSettings } from '../../lib/settings'
 import { usePageTitle } from '../PageTitle'
+import TicketCheckPanel from './TicketCheckPanel'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
 import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
 
@@ -200,6 +201,12 @@ function NewTicket({ templates }: { templates: Template[] }) {
           values={values}
           onChange={(k, v) => setValues((old) => ({ ...old, [k]: v }))}
           missing={draft?.missing_fields ?? []}
+        />
+        <TicketCheckPanel
+          templateId={templateId}
+          body={cleanBody(values)}
+          fields={template.fields}
+          confirmed={confirmed}
         />
         {sensitive ? (
           <SensitiveWarning
