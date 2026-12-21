@@ -6,10 +6,9 @@ import { MyToolPanel, MyToolsHelp } from './MyTools'
 import { Base64Tool, CurlTool, HashTool, HttpStatusTool, JwtTool, RegexTool, TimestampTool } from './CodecTools'
 import { CsvTool, DiffTool } from './DataViewTools'
 import { JsonCompareTool, JsonTool, XmlTool } from './JsonXmlTools'
-import { BoundaryTool, DateTool, EdgeInputsTool, PairwiseTool } from './QaTools'
+import { BoundaryTool, DateTool, EdgeInputsTool, PairwiseTool, SyntheticTool } from './TestDesignTools'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
-import { SyntheticTool } from './TextTools'
 
 const TOOLS = [
   { key: 'boundary', group: 'Test design', label: 'Boundary values', el: <BoundaryTool /> },

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fakeBackend, renderApp } from './helpers'
@@ -11,7 +11,7 @@ describe('QA tools in the Toolbox', () => {
     renderApp('/toolbox')
     expect(await screen.findByRole('heading', { level: 2, name: 'Test design' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Boundary values' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getAllByRole('row')).toHaveLength(8) // header + 7 values for 1-30
+    expect(within(screen.getByRole('table', { name: 'Boundary values' })).getAllByRole('row')).toHaveLength(8) // header + 7 values for 1-30
   })
 
   it('hides secrets in the cURL tool and makes no request', async () => {

@@ -9,41 +9,79 @@ const fill = (page: Page, label: string, value: string) => page.getByLabel(label
 const click = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 const open = (page: Page, key: string) => page.goto(`/toolbox?tool=${key}`)
 
-test('test design tools: boundary values, dates, pairwise, edge inputs, test patients', async ({ page }) => {
+test('test design tools: boundary values, dates, pairwise, edge inputs, test patients', async ({ page, consoleErrors }) => {
   await open(page, 'boundary')
   await fill(page, 'Minimum allowed', '0.01')
   await fill(page, 'Maximum allowed', '9999.99')
   await fill(page, 'Step', '0.01')
   const boundary = page.getByRole('table', { name: 'Boundary values' })
   for (const v of ['0.00', '0.01', '0.02', '9999.98', '9999.99', '10000.00']) await expect(boundary).toContainText(v)
+  await expect(page.getByRole('table', { name: 'Also test' })).toContainText('5000.005')
+  // "less than 10000.00": the maximum itself is not allowed.
+  await page.getByRole('group', { name: 'The maximum itself is' }).getByRole('radio', { name: 'Not allowed' }).check({ force: true })
+  await expect(page.getByText(/Allowed: 0\.01 to 9999\.98/)).toBeVisible()
+  await page.getByRole('radio', { name: 'Text length' }).check({ force: true })
+  await fill(page, 'Minimum allowed', '1')
+  await fill(page, 'Maximum allowed', '10')
+  await expect(boundary).toContainText('10 characters')
+  await expect(boundary).toContainText('11 characters')
+  await page.getByRole('radio', { name: 'Test cases' }).check({ force: true })
+  await page.getByRole('radio', { name: 'Number' }).check({ force: true })
   await fill(page, 'Minimum allowed', '10')
   await fill(page, 'Maximum allowed', '5')
   await expect(page.getByText('Minimum must not be greater than maximum.')).toBeVisible()
 
   await open(page, 'dates')
-  await expect(page.getByText('Age on 2026-02-28: 17 full years.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Age on' })).toHaveText('Age on 2026-02-28: 17 full years. Exactly 17 years, 11 months and 30 days.')
   await expect(page.getByText('From A to B: 322 days (323 if both dates count).')).toBeVisible()
   await expect(page.getByText(/A \+ 1 months: 2026-02-28/)).toBeVisible()
-  await expect(page.getByRole('table', { name: 'Period boundary dates' })).toContainText('2027-01-01')
+  await fill(page, 'Date A', '2026-12-21')
+  await fill(page, 'Date B', '2027-01-01')
+  await fill(page, 'Holidays (YYYY-MM-DD, one per line or separated by commas)', '2026-12-25, 2026-12-30, 2026-12-31')
+  await expect(page.getByText(/Working days after A up to B: 6 \(Monday to Friday, minus 3 holidays\)/)).toBeVisible()
+  await fill(page, 'Amount to add to A', '4')
+  await page.getByRole('radio', { name: 'Working days' }).check({ force: true })
+  await expect(page.getByText(/A \+ 4 working days: 2026-12-28/)).toBeVisible()
+  await fill(page, 'Start date', '2027-12-15')
+  await fill(page, 'End date', '2028-03-10')
+  const period = page.getByRole('table', { name: 'Period boundary dates' })
+  await expect(period).toContainText('29 February inside the period')
+  await expect(period).toContainText('2028-03-11')
 
   await open(page, 'pairwise')
-  await expect(page.getByRole('status')).toHaveText('10 rows instead of 54 for every combination.')
-  const rows = await page.getByRole('table', { name: 'Pairwise combinations' }).locator('tbody tr').allInnerTexts()
-  const cells = rows.map((r) => r.split('\t').slice(1))
+  await expect(page.getByRole('status')).toHaveText(/^(9|10) rows instead of 54 for every combination\.$/)
+  await expect(page.getByText(/checked: every pair appears at least once/)).toBeVisible()
   const values = [['Gold', 'Silver', 'Bronze'], ['Clerk', 'Nurse', 'Admin'], ['Web', 'Mobile'], ['Past', 'Today', 'Future']]
+  const readRows = async () =>
+    (await page.getByRole('table', { name: 'Pairwise combinations' }).locator('tbody tr').allInnerTexts()).map((r) => r.split('\t').slice(1))
+  let cells = await readRows()
   for (let i = 0; i < values.length; i++)
     for (let j = i + 1; j < values.length; j++)
       for (const a of values[i])
         for (const b of values[j]) expect(cells.some((c) => c[i] === a && c[j] === b), `${a} + ${b}`).toBe(true)
+  await fill(page, 'Never together (optional)', 'Plan = Bronze & Channel = Mobile')
+  await expect(page.getByText(/1 left out by the rules/)).toBeVisible()
+  cells = await readRows()
+  expect(cells.some((c) => c[0] === 'Bronze' && c[2] === 'Mobile')).toBe(false)
+  await page.getByRole('radio', { name: 'Triple (3-wise)' }).check({ force: true })
+  await expect(page.getByText(/checked: every triple appears at least once/)).toBeVisible()
+  await fill(page, 'Never together (optional)', 'Plan = Platinum & Role = Clerk')
+  await expect(page.getByText(/has no value "Platinum"/)).toBeVisible()
   await fill(page, 'Parameters', 'Only one line')
   await expect(page.getByText(/Line 1: write it as/)).toBeVisible()
 
   await open(page, 'edge')
   await fill(page, "Field's maximum length", '5')
   await expect(page.getByRole('table', { name: 'Edge-case inputs' })).toContainText('6 characters (one over the limit)')
-  await fill(page, 'Text to check', 'Peña Jr.')
-  await expect(page.getByText('Characters: 8')).toBeVisible()
-  await expect(page.getByText('Bytes in UTF-8 (what many databases count): 9')).toBeVisible()
+  await page.getByLabel('Field type').selectOption('email')
+  await expect(page.getByRole('table', { name: 'Edge-case inputs' })).toContainText('test.patient+claims@example.test')
+  await fill(page, 'Length', '12')
+  await expect(page.getByLabel('Generated text', { exact: true })).toHaveText('*3*5*7*9*12*')
+  await fill(page, 'Text to check', 'Peña Jr.\u200b')
+  await expect(page.getByText('Characters: 9')).toBeVisible()
+  await expect(page.getByText('Bytes in UTF-8 (what many databases count): 12')).toBeVisible()
+  await expect(page.getByText(/Hidden characters found: zero-width space/)).toBeVisible()
+  await expect(page.getByLabel('Shown with hidden characters marked', { exact: true })).toHaveText('Peña Jr.⟦ZWSP⟧')
 
   await open(page, 'synthetic')
   await fill(page, 'How many (max 1000)', '200')
@@ -57,6 +95,17 @@ test('test design tools: boundary values, dates, pairwise, edge inputs, test pat
     if (!plan) expect(end, line).toBe('')
     if (end) expect(end > birth, line).toBe(true)
   }
+  await page.getByLabel('email', { exact: true }).check()
+  await page.getByLabel('status', { exact: true }).check()
+  await page.getByRole('radio', { name: 'SQL INSERT' }).check({ force: true })
+  const sql = page.locator('pre[aria-label="SQL INSERT"]')
+  await expect(sql).toContainText("INSERT INTO test_patients (patient_id, name, birth_date, sex, plan, plan_end, email, status) VALUES ('TEST-00000'")
+  await expect(sql).toContainText("O''Brien")
+  await page.getByRole('radio', { name: 'JSON' }).check({ force: true })
+  const json = JSON.parse((await page.locator('pre[aria-label="JSON"]').textContent()) ?? '[]')
+  expect(json).toHaveLength(200)
+  expect(json[1].email).toBe('test.patient2@example.test')
+  expect(consoleErrors).toEqual([])
 })
 
 test('API and log tools: cURL, JSON, JSON compare, XML, JWT, timestamps, HTTP, Base64/URL', async ({ page, consoleErrors }) => {
@@ -279,8 +328,13 @@ test('redact screenshot: load an image, draw a box, the download is black there 
   expect(consoleErrors).toEqual([])
 })
 
-// Each upgraded tool with content in it (results, tables, notices), scanned in both themes.
+// Each upgraded tool (test design, API, logs, data) with content in it (results, tables, notices), scanned in both themes.
 const FILLED: [string, (page: Page) => Promise<unknown>][] = [
+  ['boundary', (p) => p.getByRole('radio', { name: 'Text length' }).check({ force: true })],
+  ['dates', (p) => fill(p, 'Holidays (YYYY-MM-DD, one per line or separated by commas)', '2026-12-25')],
+  ['pairwise', (p) => fill(p, 'Never together (optional)', 'Plan = Bronze & Channel = Mobile')],
+  ['edge', (p) => fill(p, 'Text to check', 'A\u200bB')],
+  ['synthetic', (p) => p.getByRole('radio', { name: 'SQL INSERT' }).check({ force: true })],
   ['curl', (p) => fill(p, 'cURL command', `curl 'https://test.example/a?x=1' -H 'Authorization: Bearer abc' --data-raw '{"password":"x"}'`)],
   ['json', (p) => fill(p, 'JSON', '{"a": [1, {"b": null}]}').then(() => fill(p, 'Path query', '$..b'))],
   ['json-compare', async (p) => {

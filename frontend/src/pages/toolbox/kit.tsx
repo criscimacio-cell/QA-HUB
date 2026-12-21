@@ -29,12 +29,15 @@ export function Result({
   value,
   filename,
   mime = 'text/plain',
+  copy = true,
   children,
 }: {
   label: string
   value: string
   filename?: string
   mime?: string
+  /** Show the built-in Copy button (turn off when `value` is only a preview). */
+  copy?: boolean
   children?: ReactNode
 }) {
   return (
@@ -43,7 +46,7 @@ export function Result({
         <span className="font-medium">{label}</span>
         <div className="flex flex-wrap gap-2">
           {children}
-          <CopyButton text={value} label={`Copy ${/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label}`} />
+          {copy && <CopyButton text={value} label={`Copy ${/^[A-Z][a-z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label}`} />}
           {filename && (
             <Button variant="secondary" className="px-2 py-1" onClick={() => downloadBlob(filename, value, mime)}>
               Download
