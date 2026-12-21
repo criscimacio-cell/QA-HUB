@@ -85,7 +85,7 @@ export function Choice<T extends string>({
           <label
             key={o.value}
             className={
-              'cursor-pointer border-r border-slate-300 px-2.5 py-1 text-sm last:border-r-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-600 dark:border-slate-700 ' +
+              'relative cursor-pointer border-r border-slate-300 px-2.5 py-1 text-sm last:border-r-0 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-600 dark:border-slate-700 ' +
               (o.value === value
                 ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
                 : 'bg-white hover:bg-slate-100 dark:bg-slate-900 dark:hover:bg-slate-800')

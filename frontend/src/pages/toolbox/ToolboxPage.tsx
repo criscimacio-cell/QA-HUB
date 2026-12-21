@@ -29,7 +29,7 @@ const TOOLS = [
   { key: 'diff', group: 'Data', label: 'Text diff', el: <DiffTool /> },
   { key: 'regex', group: 'Data', label: 'Regex test', el: <RegexTool /> },
   { key: 'hash', group: 'Data', label: 'Hash / checksum', el: <HashTool /> },
-  { key: 'redact', group: 'Evidence', label: 'Redact screenshot', el: <RedactTool /> },
+  { key: 'redact', group: 'Evidence', label: 'Screenshot editor', el: <RedactTool /> },
 ] as const
 
 const GROUPS = ['Test design', 'API and logs', 'Data', 'Evidence'] as const

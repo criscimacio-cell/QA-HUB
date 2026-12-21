@@ -270,7 +270,7 @@ test('data tools: SQL playground, CSV, diff, regex, hash', async ({ page, consol
   expect(consoleErrors).toEqual([])
 })
 
-test('redact screenshot: load an image, draw a box, the download is black there and unchanged elsewhere', async ({
+test('screenshot editor: redact, text, steps, arrow, undo/redo, crop, paste, pixelate; the download is pixels only', async ({
   page,
   consoleErrors,
 }) => {
@@ -288,48 +288,147 @@ test('redact screenshot: load an image, draw a box, the download is black there 
     x.fillText('TEST-12345', 20, 60)
     return c.toDataURL('image/png').split(',')[1]
   })
-  await page.locator('input[type=file]').setInputFiles({ name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
-  const canvas = page.getByLabel('Screenshot being redacted')
+  const file = { name: 'shot.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+  await page.locator('input[type=file]').setInputFiles(file)
+  const canvas = page.getByLabel('Screenshot being edited')
   await expect(canvas).toBeVisible()
-  const box = (await canvas.boundingBox())!
-  const sx = box.width / 400
-  const sy = box.height / 200
-  await page.mouse.move(box.x + 10 * sx, box.y + 20 * sy)
-  await page.mouse.down()
-  await page.mouse.move(box.x + 250 * sx, box.y + 80 * sy, { steps: 5 })
-  await page.mouse.up()
-  await expect(page.getByText(/1 boxes drawn/)).toBeVisible()
+  const at = async (x: number, y: number) => {
+    await canvas.scrollIntoViewIfNeeded()
+    const b = (await canvas.boundingBox())!
+    const w = await canvas.evaluate((c: HTMLCanvasElement) => [c.width, c.height])
+    return { x: b.x + (x * b.width) / w[0], y: b.y + (y * b.height) / w[1] }
+  }
+  const dragOn = async (x1: number, y1: number, x2: number, y2: number) => {
+    const p1 = await at(x1, y1)
+    const p2 = await at(x2, y2)
+    await page.mouse.move(p1.x, p1.y)
+    await page.mouse.down()
+    await page.mouse.move(p2.x, p2.y, { steps: 5 })
+    await page.mouse.up()
+  }
+  const clickOn = async (x: number, y: number) => {
+    const p = await at(x, y)
+    await page.mouse.click(p.x, p.y)
+  }
+  const tool = (name: string) => page.getByRole('group', { name: 'Tool' }).getByRole('radio', { name, exact: true }).check({ force: true })
+  const colour = (name: string) => page.getByRole('group', { name: 'Colour' }).getByRole('radio', { name, exact: true }).check({ force: true })
+  const marks = page.getByText(/^\d+ marks?( · .*)?$/)
+  const downloaded = async () => {
+    const [download] = await Promise.all([page.waitForEvent('download'), click(page, 'Download PNG')])
+    const fs = await import('node:fs/promises')
+    const bytes = await fs.readFile((await download.path())!)
+    const read = await page.evaluate(async (b64) => {
+      const img = new Image()
+      img.src = `data:image/png;base64,${b64}`
+      await img.decode()
+      const c = document.createElement('canvas')
+      c.width = img.width
+      c.height = img.height
+      const x = c.getContext('2d')!
+      x.drawImage(img, 0, 0)
+      return { size: [img.width, img.height], data: Array.from(x.getImageData(0, 0, img.width, img.height).data) }
+    }, bytes.toString('base64'))
+    const px = (x: number, y: number) => read.data.slice((y * read.size[0] + x) * 4, (y * read.size[0] + x) * 4 + 4)
+    return { name: download.suggestedFilename(), size: read.size, px }
+  }
 
-  const [download] = await Promise.all([page.waitForEvent('download'), click(page, 'Download redacted PNG')])
-  expect(download.suggestedFilename()).toBe('redacted-screenshot.png')
-  const fs = await import('node:fs/promises')
-  const bytes = await fs.readFile((await download.path())!)
-  const pixels = await page.evaluate(async (b64) => {
-    const img = new Image()
-    img.src = `data:image/png;base64,${b64}`
-    await img.decode()
-    const c = document.createElement('canvas')
-    c.width = img.width
-    c.height = img.height
-    const x = c.getContext('2d')!
-    x.drawImage(img, 0, 0)
-    const at = (a: number, b: number) => Array.from(x.getImageData(a, b, 1, 1).data)
-    return { size: [img.width, img.height], text: at(40, 50), inside: at(200, 70), outside: at(350, 150) }
-  }, bytes.toString('base64'))
-  expect(pixels.size).toEqual([400, 200]) // full resolution, not the on-screen size
-  expect(pixels.text).toEqual([0, 0, 0, 255])
-  expect(pixels.inside).toEqual([0, 0, 0, 255])
-  expect(pixels.outside).toEqual([255, 255, 255, 255])
+  // Redact the ID.
+  await dragOn(10, 20, 250, 80)
+  await expect(marks).toHaveText('1 mark · 1 redacted')
 
-  // A wrong file type is refused and the previous screenshot is no longer shown.
-  await page.locator('input[type=file]').setInputFiles({ name: 'x.gif', mimeType: 'image/gif', buffer: Buffer.from('GIF89a') })
-  await expect(page.getByText('Choose a PNG, JPEG or WebP image.')).toBeVisible()
+  // A text label in blue.
+  await tool('Text')
+  await colour('Blue')
+  await page.getByLabel('Text to place').fill('Price did not change')
+  await clickOn(270, 120)
+
+  // Two numbered steps in red, then an arrow.
+  await tool('Steps')
+  await colour('Red')
+  await clickOn(360, 40)
+  await expect(page.getByText('Next marker: 2')).toBeVisible()
+  await clickOn(30, 170)
+  await expect(page.getByText('Next marker: 3')).toBeVisible()
+  await tool('Arrow')
+  await dragOn(120, 150, 220, 150)
+  await expect(marks).toHaveText('5 marks · 1 redacted')
+
+  // Undo and redo, by button and keyboard.
+  await click(page, 'Undo')
+  await expect(marks).toHaveText('4 marks · 1 redacted')
+  await click(page, 'Redo')
+  await expect(marks).toHaveText('5 marks · 1 redacted')
+  await page.getByRole('button', { name: 'Undo' }).focus()
+  await page.keyboard.press('Control+z')
+  await expect(marks).toHaveText('4 marks · 1 redacted')
+  await page.keyboard.press('Control+y')
+  await expect(marks).toHaveText('5 marks · 1 redacted')
+
+  let out = await downloaded()
+  expect(out.name).toBe('shot-edited.png')
+  expect(out.size).toEqual([400, 200]) // full resolution, not the on-screen size
+  expect(out.px(40, 50)).toEqual([0, 0, 0, 255]) // the red ID is under the black box
+  expect(out.px(200, 70)).toEqual([0, 0, 0, 255])
+  expect(out.px(268, 118)).toEqual([37, 99, 235, 255]) // blue label background
+  expect(out.px(348, 40)).toEqual([220, 38, 38, 255]) // step 1 marker, beside the white digit
+  expect(out.px(170, 150).slice(0, 3)).toEqual([220, 38, 38]) // on the arrow
+  expect(out.px(350, 190)).toEqual([255, 255, 255, 255]) // untouched
+
+  // Crop by keyboard: keep the left 300 x 100.
+  await tool('Crop')
+  await page.getByText('Or enter the area in pixels (keyboard)').click()
+  await fill(page, 'Left', '0')
+  await fill(page, 'Top', '0')
+  await fill(page, 'Width', '300')
+  await fill(page, 'Height', '100')
+  await click(page, 'Add crop area')
+  await expect(page.getByText(/after crop 300 × 100 px/)).toBeVisible()
+  out = await downloaded()
+  expect(out.size).toEqual([300, 100])
+  expect(out.px(40, 50)).toEqual([0, 0, 0, 255])
+
+  // Paste a new screenshot (Ctrl+V): it replaces the old one and clears the marks.
+  await page.evaluate((b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))
+    const dt = new DataTransfer()
+    dt.items.add(new File([bytes], 'pasted.png', { type: 'image/png' }))
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true }))
+  }, png)
+  await expect(marks).toHaveText('0 marks')
+  await expect(page.getByText('Original 400 × 200 px')).toBeVisible()
+
+  // Pixelate the whole image by keyboard: each 50 px block becomes one colour.
+  await tool('Pixelate')
+  await page.getByText('Or enter the area in pixels (keyboard)').click()
+  await fill(page, 'Width', '400')
+  await fill(page, 'Height', '200')
+  await click(page, 'Add pixelate area')
+  out = await downloaded()
+  expect(out.name).toBe('pasted-edited.png')
+  expect(out.px(20, 50)).toEqual(out.px(45, 95))
+  expect(out.px(20, 50)).not.toEqual([255, 0, 0, 255])
+
+  // A file that is not an image is refused and the previous screenshot is no longer shown.
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') })
+  await expect(page.getByText('Choose a PNG, JPEG, WebP, GIF or BMP image.')).toBeVisible()
   await expect(canvas).toHaveCount(0)
   expect(consoleErrors).toEqual([])
 })
 
 // Each upgraded tool (test design, API, logs, data) with content in it (results, tables, notices), scanned in both themes.
 const FILLED: [string, (page: Page) => Promise<unknown>][] = [
+  ['redact', async (p) => {
+    const b64 = await p.evaluate(() => {
+      const c = document.createElement('canvas')
+      c.width = 300
+      c.height = 150
+      c.getContext('2d')!.fillRect(0, 0, 10, 10)
+      return c.toDataURL('image/png').split(',')[1]
+    })
+    await p.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') })
+    await p.getByRole('radio', { name: 'Text', exact: true }).check({ force: true })
+    await p.getByText('Or enter the area in pixels (keyboard)').count()
+  }],
   ['boundary', (p) => p.getByRole('radio', { name: 'Text length' }).check({ force: true })],
   ['dates', (p) => fill(p, 'Holidays (YYYY-MM-DD, one per line or separated by commas)', '2026-12-25')],
   ['pairwise', (p) => fill(p, 'Never together (optional)', 'Plan = Bronze & Channel = Mobile')],

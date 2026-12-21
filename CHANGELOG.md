@@ -1,4 +1,13 @@
 # Changelog
+## App 0.11.0 — Toolbox: Redact screenshot becomes a screenshot editor (2026-12-21)
+- Tools: Redact (solid black), Pixelate, Box, Highlight, Arrow, Pen, Text (plain or on a coloured label), numbered Steps (1, 2, 3… placed in order) and Crop. Seven colours, three line widths and three text sizes, scaled to the image so marks stay readable on large screenshots.
+- Load by choosing a file, dropping it, or pasting (Ctrl+V) a screenshot; PNG, JPEG, WebP, GIF or BMP.
+- Undo, redo (buttons, Ctrl+Z, Ctrl+Y) and Clear all; a status line counts marks and redacted areas.
+- Keyboard: rectangle tools (redact, pixelate, box, highlight, crop) can be placed by typing the area in pixels, so redaction no longer needs a mouse. Arrows, pen, text and steps still need a mouse or touch.
+- Download PNG or copy the image to the clipboard (the browser may ask permission). The export is pixels only: no file name, camera or location data.
+- Pixelate is for faces and backgrounds, not text: blurred or pixelated text can sometimes be read back. Use Redact for names, numbers and IDs.
+- Fixed while testing: text placed near the edge was cut off; a toolbar radio button could miss its click because the hidden input sat outside its label.
+- 303 backend, 183 frontend and 71 end-to-end tests pass; the browser test checks the exported pixels (black redaction, blue box, red arrow, crop size, pixel blocks) and that a non-image file is refused.
 ## App 0.10.0 — Toolbox upgrade: the 5 test design tools (2026-12-21)
 - Boundary values: now for numbers, text length and dates; each edge can be "allowed" or "not allowed" (for rules like "more than 0"); 2-value or 3-value analysis; an equivalence-partition table; an "Also test" list per type (empty, letters, one decimal place too many, negative, spaces around, far too large; only spaces and emoji for length; 29 February in a non-leap year and day/month order for dates); copy per value; export as CSV, Markdown or numbered test cases. Text-length values are counter strings (*3*5*7*10*), so a cut-off shows exactly where.
 - Date checks: exact age in years, months and days; facts about a date (weekday, ISO week, day of year, quarter, leap year, days in month); years/months/days and weeks between two dates; working days between two dates and adding working days, skipping weekends and the holidays you paste (no holiday list is built in: they change every year); add days, weeks, months or years; period test dates with included or excluded edges, plus 29 February, the first month-end and 31 December when they fall inside; export.

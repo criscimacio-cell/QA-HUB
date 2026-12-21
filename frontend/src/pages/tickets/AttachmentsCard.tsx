@@ -64,9 +64,9 @@ export default function AttachmentsCard({ ticketId }: { ticketId: string }) {
       <p className="mb-2 text-sm">
         Screenshots (PNG, JPEG, WebP), PDFs and text files up to 10 MB. Redact personal data first: use the{' '}
         <Link to="/toolbox?tool=redact" className="text-accent-700 underline dark:text-accent-300">
-          Redact screenshot
+          Screenshot editor
         </Link>{' '}
-        tool.
+        (redact, arrows, text, steps).
       </p>
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={redacted} onChange={(e) => setRedacted(e.target.checked)} />I have checked and redacted
