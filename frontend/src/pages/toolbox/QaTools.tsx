@@ -7,12 +7,9 @@ import {
   addMonths,
   ageOn,
   boundaryValues,
-  convertTimestamp,
-  curlForTicket,
   edgeInputs,
   fullCombinationCount,
   pairwise,
-  parseCurl,
   parseDay,
   parseParameters,
   periodBoundaries,
@@ -21,7 +18,6 @@ import {
   weekday,
 } from '../../lib/qaTools'
 import { toCsv } from '../../lib/tools'
-import { Output } from './TextTools'
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const [copied, setCopied] = useState(false)
@@ -321,70 +317,3 @@ export function EdgeInputsTool() {
 }
 
 // ---- Timestamps ------------------------------------------------------------------------------
-
-export function TimestampTool() {
-  const [text, setText] = useState('')
-  const result = text.trim() ? convertTimestamp(text) : null
-  return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-64 flex-1">
-          <TextField
-            label="Timestamp or date"
-            value={text}
-            onChange={setText}
-            help="Unix seconds or milliseconds (from logs and APIs), or an ISO date such as 2026-12-19T08:00:00+08:00."
-          />
-        </div>
-        <Button variant="secondary" onClick={() => setText(String(Math.floor(Date.now() / 1000)))}>
-          Now
-        </Button>
-      </div>
-      {result && !result.ok && <Notice tone="error">{result.error}</Notice>}
-      {result?.ok && (
-        <>
-          <p className="text-sm">{result.value.read}</p>
-          <Table
-            caption="Converted time"
-            head={['As', 'Value']}
-            rows={[
-              ['UTC (ISO)', <Mono key="u">{result.value.utc}</Mono>],
-              ['Philippines (Asia/Manila)', result.value.manila],
-              ['This computer', result.value.local],
-              ['Unix seconds', <Mono key="s">{result.value.epochSeconds}</Mono>],
-              ['Unix milliseconds', <Mono key="m">{result.value.epochMillis}</Mono>],
-            ]}
-          />
-        </>
-      )}
-    </div>
-  )
-}
-
-// ---- cURL to ticket ----------------------------------------------------------------------------
-
-export function CurlTool() {
-  const [text, setText] = useState('')
-  const [hide, setHide] = useState(true)
-  const parsed = text.trim() ? parseCurl(text) : null
-  return (
-    <div className="space-y-3">
-      <p className="text-sm text-slate-700 dark:text-slate-300">
-        In browser DevTools (Network tab) or Postman, copy a request as cURL and paste it here. You get readable request
-        text for a defect, with tokens, cookies and passwords hidden. Nothing is sent anywhere.
-      </p>
-      <TextField label="cURL command" value={text} onChange={setText} multiline rows={6} />
-      <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={hide} onChange={(e) => setHide(e.target.checked)} />
-        Hide tokens, cookies, passwords and keys (recommended)
-      </label>
-      {parsed && !parsed.ok && <Notice tone="error">{parsed.error}</Notice>}
-      {parsed?.ok && (
-        <>
-          {!hide && <Notice tone="warn">Secrets are shown. Do not paste this into a ticket or chat.</Notice>}
-          <Output label="Request for the ticket" value={curlForTicket(parsed.value, hide)} />
-        </>
-      )}
-    </div>
-  )
-}

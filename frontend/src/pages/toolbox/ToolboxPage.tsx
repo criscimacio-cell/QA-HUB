@@ -3,22 +3,13 @@ import { useSearchParams } from 'react-router'
 import { ApiError, api, type MyToolList } from '../../lib/api'
 import { usePageTitle } from '../PageTitle'
 import { MyToolPanel, MyToolsHelp } from './MyTools'
-import { BoundaryTool, CurlTool, DateTool, EdgeInputsTool, PairwiseTool, TimestampTool } from './QaTools'
+import { Base64Tool, CurlTool, HashTool, HttpStatusTool, JwtTool, RegexTool, TimestampTool } from './CodecTools'
+import { CsvTool, DiffTool } from './DataViewTools'
+import { JsonCompareTool, JsonTool, XmlTool } from './JsonXmlTools'
+import { BoundaryTool, DateTool, EdgeInputsTool, PairwiseTool } from './QaTools'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
-import {
-  Base64Tool,
-  CsvTool,
-  DiffTool,
-  HashTool,
-  HttpStatusTool,
-  JsonCompareTool,
-  JsonTool,
-  JwtTool,
-  RegexTool,
-  SyntheticTool,
-  XmlTool,
-} from './TextTools'
+import { SyntheticTool } from './TextTools'
 
 const TOOLS = [
   { key: 'boundary', group: 'Test design', label: 'Boundary values', el: <BoundaryTool /> },
@@ -38,7 +29,7 @@ const TOOLS = [
   { key: 'csv', group: 'Data', label: 'CSV view', el: <CsvTool /> },
   { key: 'diff', group: 'Data', label: 'Text diff', el: <DiffTool /> },
   { key: 'regex', group: 'Data', label: 'Regex test', el: <RegexTool /> },
-  { key: 'hash', group: 'Data', label: 'SHA-256', el: <HashTool /> },
+  { key: 'hash', group: 'Data', label: 'Hash / checksum', el: <HashTool /> },
   { key: 'redact', group: 'Evidence', label: 'Redact screenshot', el: <RedactTool /> },
 ] as const
 

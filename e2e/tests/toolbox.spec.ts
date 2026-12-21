@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
 // Every Toolbox tool, driven in the real browser with inputs whose correct output is known.
@@ -64,56 +65,79 @@ test('API and log tools: cURL, JSON, JSON compare, XML, JWT, timestamps, HTTP, B
     page,
     'cURL command',
     `curl 'https://test.example/api/v1/members/TEST-1?x=1' -X POST -H 'Authorization: Bearer abcdefghijklmnop' ` +
-      `-H 'Cookie: sid=secret123' --data-raw '{"memberId":"TEST-1","password":"hunter2"}'`,
+      `-H 'Cookie: sid=secret123' -H 'sec-ch-ua: "Chromium"' --data-raw '{"memberId":"TEST-1","password":"hunter2"}'`,
   )
-  const req = page.getByLabel('Request for the ticket')
+  const req = page.getByLabel('Request for the ticket', { exact: true })
   await expect(req).toContainText('POST https://test.example/api/v1/members/TEST-1')
   await expect(req).toContainText('x = 1')
   await expect(req).not.toContainText('abcdefghijklmnop')
   await expect(req).not.toContainText('secret123')
   await expect(req).not.toContainText('hunter2')
+  await expect(req).not.toContainText('sec-ch-ua')
+  await expect(page.getByText('1 browser headers left out')).toBeVisible()
+  await page.getByRole('radio', { name: 'Clean cURL' }).check({ force: true })
+  await expect(req).toContainText("curl -X POST 'https://test.example/api/v1/members/TEST-1?x=1'")
+  await expect(req).not.toContainText('hunter2')
 
   await open(page, 'json')
-  await fill(page, 'JSON', '{"a": {"b": 1}}')
-  await click(page, 'Minify')
-  await expect(page.getByLabel('Result')).toHaveText('{"a":{"b":1}}')
-  await fill(page, 'JSON', '{bad')
-  await click(page, 'Format')
-  await expect(page.getByText(/line 1/)).toHaveCount(1) // line and column said once, not twice
-  await expect(page.getByText(/\(line 1.*\(line 1/)).toHaveCount(0)
+  await fill(page, 'JSON', '{"b": 2, "a": {"c": [1, 2]}}')
+  await expect(page.getByText('Valid JSON.')).toBeVisible()
+  await page.getByRole('radio', { name: 'Minify' }).check({ force: true })
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('{"b":2,"a":{"c":[1,2]}}')
+  await page.getByLabel('Sort keys A–Z').check()
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('{"a":{"c":[1,2]},"b":2}')
+  await fill(page, 'Path query', '$.a.c[-1]')
+  await expect(page.getByLabel('1 match', { exact: true })).toHaveText('$.a.c[1] = 2')
+  await fill(page, 'JSON', '{"a": 1,\n "b": }')
+  await expect(page.getByText(/line 2/)).toBeVisible()
+  await expect(page.getByLabel('Result', { exact: true })).toHaveCount(0)
 
   await open(page, 'json-compare')
-  await fill(page, 'Left (e.g. expected)', '{"a":1,"b":{"c":[1,2]},"d":"x"}')
-  await fill(page, 'Right (e.g. actual)', '{"b":{"c":[1,3]},"a":1,"e":true}')
+  await fill(page, 'Left (e.g. expected)', '{"a":1,"b":{"c":[1,2]},"d":"x","n":1}')
+  await fill(page, 'Right (e.g. actual)', '{"b":{"c":[1,3]},"a":1,"e":true,"n":"1"}')
   await click(page, 'Compare')
-  await expect(page.getByText('3 differences')).toBeVisible()
-  for (const path of ['$.b.c[1]', '$.d', '$.e']) await expect(page.getByRole('cell', { name: path, exact: true })).toBeVisible()
+  await expect(page.getByText('4 differences')).toBeVisible()
+  for (const path of ['$.b.c[1]', '$.d', '$.e', '$.n']) await expect(page.getByRole('cell', { name: path, exact: true })).toBeVisible()
+  await page.getByLabel('Treat 1 and "1" as equal').check()
+  await fill(page, 'Ignore these keys', 'd, e')
+  await expect(page.getByText('1 differences')).toBeVisible()
 
   await open(page, 'xml')
-  await fill(page, 'XML', '<a><b x="1">t</b><c/></a>')
-  await click(page, 'Format')
-  await expect(page.getByLabel('Result')).toHaveText('<a>\n  <b x="1">t</b>\n  <c/>\n</a>')
-  await fill(page, 'XML', '<a><b></a>')
-  await click(page, 'Format')
+  await page.getByRole('textbox', { name: 'XML', exact: true }).fill('<?xml version="1.0"?><a><b x="1">t</b><c/></a>')
+  await expect(page.getByText('Well-formed XML.')).toBeVisible()
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('<?xml version="1.0"?>\n<a>\n  <b x="1">t</b>\n  <c/>\n</a>')
+  await fill(page, 'XPath', '//b/@x')
+  await expect(page.getByText(/^1 (result|match)/)).toBeVisible()
+  await page.getByRole('textbox', { name: 'XML', exact: true }).fill('<a><b></a>')
   await expect(page.getByText(/^Not valid XML: /)).toBeVisible()
   await expect(page.getByText(/This page contains/)).toHaveCount(0)
 
   await open(page, 'jwt')
+  // The jwt.io sample token, signed with the documented test secret.
   await fill(
     page,
     'Token',
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJURVNULTAwMSIsImV4cCI6MTc5OTk5OTk5OX0.c2ln',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c',
   )
-  await expect(page.getByLabel('Payload')).toContainText('"sub": "TEST-001"')
-  await expect(page.getByText(/exp: 2027-01-15T07:59:59Z/)).toBeVisible()
+  await expect(page.getByLabel('Payload JSON', { exact: true })).toContainText('"name": "John Doe"')
+  await expect(page.getByText('No exp claim: this token never expires.')).toBeVisible()
+  await expect(page.getByText(/signature is NOT verified/)).toBeVisible()
+  await fill(page, 'Secret', 'wrong-secret')
+  await click(page, 'Verify signature')
+  await expect(page.getByText('Signature does NOT match this secret.')).toBeVisible()
+  await fill(page, 'Secret', 'your-256-bit-secret')
+  await click(page, 'Verify signature')
+  await expect(page.getByText('Signature matches this secret.')).toBeVisible()
 
   await open(page, 'timestamp')
   await fill(page, 'Timestamp or date', '1766131200000')
-  await expect(page.getByText('Read as Unix time in milliseconds.')).toBeVisible()
+  await expect(page.getByText(/Read as Unix time in milliseconds\./)).toBeVisible()
   await expect(page.getByRole('table', { name: 'Converted time' })).toContainText('2025-12-19T08:00:00.000Z')
   await expect(page.getByRole('table', { name: 'Converted time' })).toContainText('19 December 2025 at 16:00:00')
   await fill(page, 'Timestamp or date', '2026-12-19 08:00')
   await expect(page.getByText(/No time zone given/)).toBeVisible()
+  await fill(page, 'Timestamp or date', '1766131200\n1766131260')
+  await expect(page.getByText('2 timestamps')).toBeVisible()
 
   await open(page, 'http')
   await fill(page, 'Filter', '422')
@@ -121,60 +145,79 @@ test('API and log tools: cURL, JSON, JSON compare, XML, JWT, timestamps, HTTP, B
 
   await open(page, 'encode')
   await fill(page, 'Text', 'Peña & Co/?')
-  await click(page, 'Base64 encode')
-  await expect(page.getByLabel('Result')).toHaveText('UGXDsWEgJiBDby8/')
-  await fill(page, 'Text', 'UGXDsWEgJiBDby8/')
-  await click(page, 'Base64 decode')
-  await expect(page.getByLabel('Result')).toHaveText('Peña & Co/?')
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('UGXDsWEgJiBDby8/')
+  await page.getByLabel('URL-safe (- and _, no padding)').check()
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('UGXDsWEgJiBDby8_')
+  await page.getByRole('radio', { name: 'Decode' }).check({ force: true })
+  await fill(page, 'Base64 (or a data: URI)', 'UGXDsWEgJiBDby8/')
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('Peña & Co/?')
+  // A Base64 PDF is recognised as a file, not shown as garbage text.
+  await fill(page, 'Base64 (or a data: URI)', 'JVBERi0xLjQKJcfsj6IK')
+  await expect(page.getByRole('button', { name: /Download decoded file/ })).toBeVisible()
+  await page.getByRole('radio', { name: 'URL', exact: true }).check({ force: true })
+  await page.getByRole('radio', { name: 'Encode' }).check({ force: true })
   await fill(page, 'Text', 'a b&c=ñ')
-  await click(page, 'URL encode')
-  await expect(page.getByLabel('Result')).toHaveText('a%20b%26c%3D%C3%B1')
-  await fill(page, 'Text', '%E0%A4%A')
-  await click(page, 'URL decode')
+  await expect(page.getByLabel('Result', { exact: true })).toHaveText('a%20b%26c%3D%C3%B1')
+  await page.getByRole('radio', { name: 'Decode' }).check({ force: true })
+  await fill(page, 'Encoded text', '%E0%A4%A')
   await expect(page.getByText(/Not valid URL encoding/)).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
 
-test('data tools: SQL playground, CSV, diff, regex, SHA-256', async ({ page, consoleErrors }) => {
+test('data tools: SQL playground, CSV, diff, regex, hash', async ({ page, consoleErrors }) => {
   await open(page, 'sql')
   await fill(page, 'SQL', 'DELETE FROM claims')
   await click(page, 'Run')
   await expect(page.getByText('Done. 8 rows changed (in the throwaway copy).')).toBeVisible()
   await fill(page, 'SQL', 'SELECT COUNT(*) AS n FROM claims')
-  await click(page, 'Run')
-  await expect(page.getByText('1 row', { exact: true })).toBeVisible()
+  await page.getByLabel('SQL', { exact: true }).press('Control+Enter')
+  await expect(page.getByText(/^1 row · \d+ ms$/)).toBeVisible()
   await expect(page.getByRole('cell', { name: '8', exact: true })).toBeVisible() // the delete was thrown away
   await fill(page, 'SQL', 'SELECT * FROM nope')
   await click(page, 'Run')
   await expect(page.getByText('no such table: nope')).toBeVisible()
+  await expect(page.getByLabel('Recent queries')).toContainText('SELECT COUNT(*) AS n FROM claims')
   consoleErrors.splice(0, consoleErrors.length, ...consoleErrors.filter((e) => !e.includes('status of 422')))
 
   await open(page, 'csv')
-  await fill(page, 'CSV text', 'id,name,note\n1,"Cruz, Ana","said ""hi"""')
-  await expect(page.getByText('1 data row', { exact: true })).toBeVisible()
-  await expect(page.getByRole('cell', { name: 'Cruz, Ana' })).toBeVisible()
+  await fill(page, 'CSV text', 'id;name;note\n1;"Cruz; Ana";"said ""hi"""\n2;;x\n2;;x')
+  await expect(page.getByLabel('Delimiter')).toHaveValue(/;|semicolon|auto/)
+  await expect(page.getByRole('cell', { name: 'Cruz; Ana' })).toBeVisible()
   await expect(page.getByRole('cell', { name: 'said "hi"' })).toBeVisible()
+  await expect(page.getByText(/1 duplicate row/)).toBeVisible()
+  await fill(page, 'Search rows', 'cruz')
+  await expect(page.getByRole('cell', { name: 'x', exact: true })).toHaveCount(0)
   await fill(page, 'CSV text', 'a,b\n"unterminated,1')
   await expect(page.getByText(/opened but never closed/)).toBeVisible()
 
   await open(page, 'diff')
-  await fill(page, 'Before', 'a\nb\nc')
-  await fill(page, 'After', 'a\nB\nc\nd')
+  await fill(page, 'Before', 'a\nb total\nc')
+  await fill(page, 'After', 'a\nb TOTAL\nc\nd')
   await click(page, 'Compare')
-  await expect(page.getByLabel('Differences')).toHaveText(/- b\s*\+ B[\s\S]*\+ d/)
+  const diff = page.getByLabel('Differences')
+  await expect(diff).toContainText('removed: b total')
+  await expect(diff).toContainText('added: d')
+  await expect(page.getByText('1 changed')).toBeVisible()
+  await page.getByLabel('Ignore case').check()
+  await expect(page.getByText('0 changed')).toBeVisible()
 
   await open(page, 'regex')
-  await fill(page, 'Pattern', '^TEST-\\d{3}$')
-  await fill(page, 'Flags', 'm')
+  await fill(page, 'Pattern', '^TEST-(?<n>\\d{3})$')
+  await page.getByLabel('m: ^ $ per line').check()
   await fill(page, 'Test text', 'TEST-001\nTEST-1\nTEST-999')
   await expect(page.getByText('2 matches')).toBeVisible()
-  await expect(page.getByText('at 16: “TEST-999”')).toBeVisible()
+  const matches = page.getByRole('table', { name: 'Matches' })
+  await expect(matches).toContainText('"TEST-999"')
+  await expect(matches).toContainText('"999"')
+  await fill(page, 'Replace with (optional)', 'ID-$<n>')
+  await expect(page.getByLabel('After replace', { exact: true })).toHaveText('ID-001\nTEST-1\nID-999')
 
   await open(page, 'hash')
   await fill(page, 'Text', 'abc')
-  await expect(page.locator('pre[aria-label="SHA-256"]')).toHaveText(
-    'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad',
-  )
+  await expect(page.getByLabel('SHA-256 result')).toHaveText('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')
+  await expect(page.getByLabel('MD5 result')).toHaveText('900150983cd24fb0d6963f7d28e17f72')
+  await fill(page, 'Expected checksum (optional)', 'BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD')
+  await expect(page.getByText(/Matches the SHA-256/)).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
 
@@ -235,3 +278,53 @@ test('redact screenshot: load an image, draw a box, the download is black there 
   await expect(canvas).toHaveCount(0)
   expect(consoleErrors).toEqual([])
 })
+
+// Each upgraded tool with content in it (results, tables, notices), scanned in both themes.
+const FILLED: [string, (page: Page) => Promise<unknown>][] = [
+  ['curl', (p) => fill(p, 'cURL command', `curl 'https://test.example/a?x=1' -H 'Authorization: Bearer abc' --data-raw '{"password":"x"}'`)],
+  ['json', (p) => fill(p, 'JSON', '{"a": [1, {"b": null}]}').then(() => fill(p, 'Path query', '$..b'))],
+  ['json-compare', async (p) => {
+    await fill(p, 'Left (e.g. expected)', '{"a":1,"b":[1,2]}')
+    await fill(p, 'Right (e.g. actual)', '{"a":"1","c":true}')
+    await click(p, 'Compare')
+  }],
+  ['xml', (p) => p.getByRole('textbox', { name: 'XML', exact: true }).fill('<a><b x="1">t</b></a>').then(() => fill(p, 'XPath', '//b'))],
+  ['jwt', (p) => fill(p, 'Token', 'eyJhbGciOiJub25lIn0.eyJzdWIiOiJURVNULTEiLCJleHAiOjE2MDAwMDAwMDB9.')],
+  ['timestamp', (p) => fill(p, 'Timestamp or date', '1766131200\n2026-12-19 08:00')],
+  ['http', (p) => fill(p, 'Filter', '40')],
+  ['encode', (p) => fill(p, 'Text', 'Peña')],
+  ['csv', (p) => fill(p, 'CSV text', 'id,name\n1, Ana\n2,\n2,')],
+  ['diff', async (p) => {
+    await fill(p, 'Before', 'a\nb\nc')
+    await fill(p, 'After', 'a\nB\nd')
+    await click(p, 'Compare')
+  }],
+  ['regex', async (p) => {
+    await fill(p, 'Pattern', '(\\d+)')
+    await fill(p, 'Test text', 'a1 b22')
+    await fill(p, 'Replace with (optional)', '#$1')
+  }],
+  ['hash', (p) => fill(p, 'Text', 'abc').then(() => fill(p, 'Expected checksum (optional)', 'nope'))],
+  ['sql', (p) => click(p, 'Run')],
+]
+
+for (const theme of ['light', 'dark'] as const) {
+  test(`axe: every upgraded tool with results showing, ${theme} theme (AC12)`, async ({ page, request, consoleErrors }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await request.patch('/api/v1/settings', { data: { theme } })
+    const problems: string[] = []
+    for (const [key, setUp] of FILLED) {
+      await open(page, key)
+      if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+      await setUp(page)
+      await page.waitForTimeout(150) // async results (hashes, SQL) settle
+      await page.evaluate(() => window.scrollTo(0, 0))
+      const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
+      for (const v of r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'))
+        problems.push(`${key}: ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)
+    }
+    await request.patch('/api/v1/settings', { data: { theme: 'light' } })
+    expect(problems).toEqual([])
+    expect(consoleErrors).toEqual([])
+  })
+}

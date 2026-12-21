@@ -534,6 +534,30 @@ function maskJson(value: unknown): unknown {
   return value
 }
 
+/** A request body with secret JSON keys and form fields hidden. `pretty` indents JSON. */
+export function maskBody(body: string, hideSecrets: boolean, pretty: boolean): string {
+  const hide = (name: string, value: string) => (hideSecrets && isSecretName(name) ? HIDDEN : value)
+  try {
+    const json = JSON.parse(body)
+    return pretty || hideSecrets ? JSON.stringify(hideSecrets ? maskJson(json) : json, null, pretty ? 2 : undefined) : body
+  } catch {
+    if (!/^[^=&\s]+=[^&]*(&[^=&\s]+=[^&]*)*$/.test(body)) return body
+    return body
+      .split('&')
+      .map((p) => {
+        const [k, ...v] = p.split('=')
+        let name = k
+        try {
+          name = decodeURIComponent(k)
+        } catch {
+          // keep the raw name
+        }
+        return `${k}=${hide(name, v.join('='))}`
+      })
+      .join('&')
+  }
+}
+
 /** Request text for a ticket, with secrets in headers, query, form fields and JSON bodies hidden. */
 export function curlForTicket(req: ParsedCurl, hideSecrets = true): string {
   const hide = (name: string, value: string) => (hideSecrets && isSecretName(name) ? HIDDEN : value)
@@ -546,30 +570,7 @@ export function curlForTicket(req: ParsedCurl, hideSecrets = true): string {
     lines.push('', 'Headers:')
     for (const [k, v] of req.headers) lines.push(`  ${k}: ${hide(k, v)}`)
   }
-  if (req.body !== null) {
-    lines.push('', 'Body:')
-    let shown = req.body
-    try {
-      const json = JSON.parse(req.body)
-      shown = JSON.stringify(hideSecrets ? maskJson(json) : json, null, 2)
-    } catch {
-      if (/^[^=&\s]+=[^&]*(&[^=&\s]+=[^&]*)*$/.test(req.body))
-        shown = req.body
-          .split('&')
-          .map((p) => {
-            const [k, ...v] = p.split('=')
-            let name = k
-            try {
-              name = decodeURIComponent(k)
-            } catch {
-              // keep the raw name
-            }
-            return `${k}=${hide(name, v.join('='))}`
-          })
-          .join('&')
-    }
-    lines.push(shown)
-  }
+  if (req.body !== null) lines.push('', 'Body:', maskBody(req.body, hideSecrets, true))
   if (req.notes.length) lines.push('', ...req.notes.map((n) => `Note: ${n}`))
   return lines.join('\n')
 }

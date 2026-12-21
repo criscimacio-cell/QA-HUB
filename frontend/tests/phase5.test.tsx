@@ -12,8 +12,9 @@ describe('Toolbox', () => {
     renderApp('/toolbox?tool=json')
     await user.click(await screen.findByLabelText('JSON'))
     await user.paste('{"a":1}')
-    await user.click(screen.getByRole('button', { name: 'Format' }))
-    expect(screen.getByLabelText('Result').textContent).toBe('{\n  "a": 1\n}')
+    // Formats as you type; no button needed.
+    expect((await screen.findByLabelText('Result')).textContent).toBe('{\n  "a": 1\n}')
+    expect(screen.getByText('Valid JSON.')).toBeTruthy()
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/tools'))).toBe(false)
   })
 
@@ -35,7 +36,7 @@ describe('Toolbox', () => {
     const user = userEvent.setup()
     renderApp('/toolbox?tool=sql')
     await user.click(await screen.findByRole('button', { name: 'Run' }))
-    expect(await screen.findByText('2 rows')).toBeTruthy()
+    expect(await screen.findByText(/^2 rows · \d+ ms$/)).toBeTruthy()
     const box = screen.getByLabelText('SQL')
     await user.clear(box)
     await user.type(box, 'ATTACH x')

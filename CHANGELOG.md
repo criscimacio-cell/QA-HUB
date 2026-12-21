@@ -1,4 +1,22 @@
 # Changelog
+## App 0.9.0 — Toolbox upgrade: the 13 API, log and data tools (2026-12-21)
+- Each tool gained the features common in popular online versions, still running only in this browser (nothing is sent anywhere):
+  - JSON format: formats as you type; line/column and a caret on errors (found by the tool itself, because browsers word JSON errors differently and some give no position); 2/4 spaces, tab or minify; sort keys; collapsible tree; path query ($.a[0], [*], [-1], ..key); unwrap stringified JSON; escape as a string; load file; size and depth facts.
+  - JSON compare: ignore array order, treat 1 and "1" as equal, ignore listed keys; filter by change type; swap; copy as text; download CSV.
+  - XML format: formats as you type, keeps the <?xml?> declaration; XPath query; XML to JSON; indent choice; element and attribute counts.
+  - JWT decode: coloured parts; claims explained (exp, iat, nbf shown as dates with "in 3 days"/"2 hours ago"); warnings for expired, not yet valid, no expiry and alg "none"; signature check with a secret (HS256/384/512) or public key (RS, PS, ES). A warning stays on screen that decoding alone proves nothing.
+  - Timestamps: live clock with copy buttons; many timestamps at once (one per line); RFC 2822; relative time; date + time + zone to Unix time.
+  - HTTP statuses: 38 codes with a "what to check" hint for testers; filter by class.
+  - Base64 / URL: plus HTML entities and hex; encode and decode; URL-safe Base64; encode a file; decoded files are recognised (PDF, PNG, JPEG, GIF, ZIP, GZIP, WebP) with download and image preview; URL broken into parts with secret parameters hidden.
+  - Hash / checksum (was SHA-256): MD5, SHA-1, SHA-256, SHA-384, SHA-512 at once, of text or a file; HMAC with a key; paste an expected checksum to check a download; hex or Base64. MD5 and SHA-1 are marked "checksums only, not secure".
+  - Regex test: flag checkboxes, highlighted matches, named groups, replace preview, a library of common patterns, cheat sheet.
+  - Text diff: side by side or unified, word-level highlights inside changed lines, ignore spaces or case, only changed lines, load files, copy as unified diff.
+  - CSV view: auto-detects the delimiter (comma, semicolon, tab, pipe); sortable columns; search; column summary (empty, unique, numeric); empty cells and cells with stray spaces marked; duplicate and ragged rows counted; download as JSON; copy as Markdown table.
+  - SQL playground: tables sidebar, examples, recent queries, Ctrl+Enter to run, row count and time, sortable results, copy as Markdown, download CSV.
+  - cURL to ticket: output as ticket text, Markdown, Jira or a clean cURL; browser noise headers (sec-ch-ua, user-agent…) left out by default.
+- Fixed while testing: "Clean cURL" output put passwords from the request body back in; secrets in JSON and form bodies are now hidden there too. The CSV "(empty)" marker failed the contrast check. JWT header and payload tables were misaligned and "Copy payload json" lost its capitals.
+- Limits: a badly written regex can still freeze the tab (the browser gives no safe way to stop it); clean cURL with hidden secrets will not run as is; nothing here sends requests (no HTTP client, by design).
+- New browser tests drive every upgraded tool and scan each with results showing, in light and dark themes. 303 backend, 158 frontend and 71 end-to-end tests pass.
 ## App 0.8.0 — My tools: your own tools in the Toolbox (2026-12-20)
 - New "My tools" dropdown in the Toolbox lists the tools in your private folder `<data dir>/my-tools/` (default `~/.local/share/qa-companion/my-tools/`), outside the repository, so work tools are never committed. Each tool has a small `qa-tool.json`; format in docs/MY_TOOLS.md.
 - Three kinds, each run unchanged: page (an HTML tool, shown in a frame from a second local address, 127.0.0.1:port+1, so it keeps its own saved settings but cannot reach the app's data or the internet), script (a form built from its inputs; runs the program without a shell, shows exit code and output, offers the files it wrote and a zip), server (start and stop a tool's own local web server, shown in a frame; a server you started yourself is reused and never stopped).
