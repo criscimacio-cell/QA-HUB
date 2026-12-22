@@ -19,7 +19,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const accept = useCallback((s: Settings) => {
     themeRef.current = s.theme
     applyTheme(s.theme)
-    applyAccent(s.accent ?? 'plum')
+    applyAccent(s.accent ?? 'crimson')
     setSettings(s)
   }, [])
 

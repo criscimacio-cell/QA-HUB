@@ -88,12 +88,35 @@ def test_malformed_json_is_rejected(client):
     assert r.json()["error"]["code"] == "validation_error"
 
 
-def test_accent_defaults_to_plum_and_can_be_changed(client):
-    assert client.get("/api/v1/settings").json()["accent"] == "plum"
-    for accent in ("indigo", "petrol", "graphite", "green", "plum"):
+def test_accent_defaults_to_crimson_and_can_be_changed(client):
+    assert client.get("/api/v1/settings").json()["accent"] == "crimson"
+    for accent in ("plum", "indigo", "petrol", "graphite", "green", "crimson"):
         r = client.patch("/api/v1/settings", json={"accent": accent})
         assert r.status_code == 200 and r.json()["accent"] == accent
     r = client.patch("/api/v1/settings", json={"accent": "terracotta"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "validation_error"
-    assert client.get("/api/v1/settings").json()["accent"] == "plum"
+    assert client.get("/api/v1/settings").json()["accent"] == "crimson"
+
+
+def test_migration_moves_plum_to_crimson_and_keeps_other_settings(tmp_path):
+    """0.15.0 defaulted to plum; 009 moves those settings to crimson and keeps everything else."""
+    import shutil
+    import sqlite3
+
+    from app.db import MIGRATIONS_DIR, migrate
+
+    old = tmp_path / "old"
+    old.mkdir()
+    for f in MIGRATIONS_DIR.glob("*.sql"):
+        if f.name < "009":
+            shutil.copy(f, old / f.name)
+    conn = sqlite3.connect(tmp_path / "db.sqlite")
+    conn.row_factory = sqlite3.Row
+    migrate(conn, old)
+    assert conn.execute("SELECT accent FROM settings").fetchone()["accent"] == "plum"
+    conn.execute("UPDATE settings SET theme = 'dark', ai_timeout_s = 90")
+    conn.commit()
+    migrate(conn)
+    row = conn.execute("SELECT theme, ai_timeout_s, accent FROM settings").fetchone()
+    assert (row["theme"], row["ai_timeout_s"], row["accent"]) == ("dark", 90, "crimson")

@@ -58,7 +58,7 @@ test('save a checklist copy, then find it by type and module', async ({ page, co
   await expect(page.getByLabel('Show module').locator('option', { hasText: module })).toHaveCount(1)
   await page.getByLabel('Show module').selectOption(module)
   // The built-in checklist has the same title; the filtered list shows only the saved copy.
-  const yours = page.locator('section, div').filter({ has: page.getByRole('heading', { name: 'Your items' }) }).last()
+  const yours = page.getByRole('region', { name: 'Your items' })
   await expect(yours.getByRole('link', { name: 'Test environment readiness (smoke test)' })).toHaveCount(1)
   await expect(yours.getByText(`Checklist · ${module}`, { exact: false })).toBeVisible()
 })

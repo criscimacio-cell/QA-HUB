@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 
-test('pages fade in, a slow server shows the loading bar and placeholders, buttons lift on hover', async ({ page, consoleErrors }) => {
+test('pages fade in, a slow server shows the loading bar and placeholders, buttons change colour but do not move', async ({ page, consoleErrors }) => {
   void consoleErrors
   await page.goto('/tickets')
   await expect(page.getByRole('heading', { level: 1, name: 'Tickets' })).toBeVisible()
@@ -32,12 +32,14 @@ test('pages fade in, a slow server shows the loading bar and placeholders, butto
   await expect(page.getByRole('status').filter({ hasText: 'Loading ticket…' })).toHaveCount(0)
   await expect(page.getByTestId('top-progress')).not.toHaveAttribute('data-active')
 
+  // Design system: state changes are colour only (120 ms); nothing moves.
   const btn = page.getByRole('button', { name: 'Check my ticket' })
   const before = await btn.boundingBox()
+  const bg = await btn.evaluate((el) => getComputedStyle(el).backgroundColor)
   await btn.hover()
   await page.waitForTimeout(250)
-  const after = await btn.boundingBox()
-  expect(before!.y - after!.y).toBeCloseTo(1, 0)
+  expect((await btn.boundingBox())!.y).toBeCloseTo(before!.y, 1)
+  expect(await btn.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(bg)
 })
 
 test('with reduced motion asked for, nothing moves', async ({ page, consoleErrors }) => {

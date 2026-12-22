@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
+import { PanelLeft, Search } from 'lucide-react'
 import TopProgress from '../components/TopProgress'
 import { SECTIONS } from '../sections'
 
@@ -90,28 +91,32 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-sm supports-[backdrop-filter]:bg-white/80 dark:border-slate-800 dark:bg-slate-900/90 dark:supports-[backdrop-filter]:bg-slate-900/80">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:px-6 dark:border-slate-800 dark:bg-slate-900">
         <TopProgress />
         <button
           type="button"
           onClick={toggleMenu}
           aria-expanded={!collapsed}
           aria-controls="sidebar"
-          className="shrink-0 rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-700 transition-colors duration-[120ms] ease-out hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
         >
+          <PanelLeft aria-hidden="true" className="h-4 w-4" strokeWidth={1.75} />
           {collapsed ? 'Show menu' : 'Hide menu'}
         </button>
         <NavLink to="/" className="flex shrink-0 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="grid h-7 w-7 place-items-center rounded-[5px] bg-slate-900 font-mono text-[0.6875rem] font-medium tracking-tight text-slate-50 dark:bg-slate-100 dark:text-slate-900"
+            className="grid h-8 w-8 place-items-center rounded-md bg-slate-800 font-display text-[0.8125rem] font-bold tracking-tight text-slate-50 dark:bg-slate-100 dark:text-slate-900"
           >
             QA
           </span>
-          <span className="sr-only font-serif text-[1.125rem] font-semibold sm:not-sr-only tracking-[-0.01em] text-slate-900 dark:text-slate-50">
+          <span className="sr-only font-display text-[1.0625rem] font-semibold tracking-[-0.01em] text-slate-900 sm:not-sr-only dark:text-slate-50">
             QA Companion
           </span>
         </NavLink>
+        <span className="hidden font-mono text-xs text-slate-600 tabular-nums sm:inline dark:text-slate-300">
+          <span className="sr-only">Version </span>v{__APP_VERSION__}
+        </span>
         <form
           role="search"
           className="relative ml-auto min-w-0 flex-1 md:flex-none"
@@ -123,6 +128,11 @@ export default function Layout({ children }: { children: ReactNode }) {
           <label htmlFor="global-search" className="sr-only">
             Search everything
           </label>
+          <Search
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+            strokeWidth={1.75}
+          />
           <input
             id="global-search"
             ref={searchRef}
@@ -131,12 +141,12 @@ export default function Layout({ children }: { children: ReactNode }) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search tickets, notes, lessons…"
             aria-describedby="global-search-hint"
-            className="w-full rounded-md border border-slate-300 bg-slate-50 py-1.5 pr-9 pl-3 text-sm placeholder:text-slate-500 md:w-80 xl:w-96 dark:border-slate-700 dark:bg-slate-950 dark:placeholder:text-slate-400"
+            className="w-full rounded-md border border-slate-200 bg-slate-50 py-1.5 pr-9 pl-9 text-sm placeholder:text-slate-500 md:w-96 dark:border-slate-700 dark:bg-slate-950 dark:placeholder:text-slate-400"
           />
           <kbd
             id="global-search-hint"
             aria-label="Press slash to search"
-            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border border-slate-300 px-1.5 text-[0.6875rem] leading-4 text-slate-600 dark:border-slate-700 dark:text-slate-300"
+            className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-sm border border-slate-300 bg-white px-1.5 font-mono text-[0.6875rem] leading-4 text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
             /
           </kbd>
@@ -152,19 +162,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           hidden={collapsed}
           className={
             (wide ? 'sticky' : 'fixed left-0 z-40 animate-[qa-drawer_220ms_var(--ease-out-quart)_both] shadow-lg') +
-            ' top-14 h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50 px-3 py-5 dark:border-slate-800 dark:bg-slate-950'
+            ' top-14 flex h-[calc(100dvh-3.5rem)] w-60 shrink-0 flex-col overflow-y-auto border-r border-slate-200 bg-white px-4 py-5 dark:border-slate-800 dark:bg-slate-900'
           }
         >
-          <ul>
+          <ul className="flex flex-1 flex-col">
             {SECTIONS.map((s, i) => {
               const startsGroup = s.group && s.group !== SECTIONS[i - 1]?.group
               const endsGroups = !s.group && i > 0 && SECTIONS[i - 1]?.group
               return (
-                <li key={s.path} className={endsGroups ? 'mt-6 border-t border-slate-200 pt-4 dark:border-slate-800' : ''}>
+                <li key={s.path} className={endsGroups ? 'mt-auto border-t border-slate-200 pt-4 dark:border-slate-800' : 'mt-0.5'}>
                   {startsGroup && (
                     <p
                       aria-hidden="true"
-                      className="mt-6 mb-1.5 px-3 text-[0.6875rem] font-medium tracking-[0.08em] text-slate-600 uppercase dark:text-slate-300"
+                      className="mt-6 mb-2 px-3 text-xs font-semibold tracking-[0.04em] text-slate-600 uppercase dark:text-slate-300"
                     >
                       {s.group}
                     </p>
@@ -173,13 +183,14 @@ export default function Layout({ children }: { children: ReactNode }) {
                     to={s.path}
                     end={s.path === '/'}
                     className={({ isActive }) =>
-                      'relative flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ' +
+                      'relative flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors duration-[120ms] ease-out ' +
                       (isActive
-                        ? 'bg-white font-medium text-slate-900 shadow-[inset_2px_0_0_var(--color-accent-700)] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-50 dark:shadow-[inset_2px_0_0_var(--color-accent-300)] dark:ring-slate-800'
+                        ? 'bg-accent-100 font-semibold text-accent-800 dark:bg-accent-800/40 dark:text-accent-100'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50')
                     }
                   >
-                    <span>{s.label}</span>
+                    <s.icon aria-hidden="true" className="h-[1.125rem] w-[1.125rem] shrink-0" strokeWidth={1.75} />
+                    <span className="flex-1">{s.label}</span>
                     {s.phase !== undefined && (
                       <span className="text-xs text-slate-600 dark:text-slate-300">Phase {s.phase}</span>
                     )}

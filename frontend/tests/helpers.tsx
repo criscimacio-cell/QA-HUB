@@ -5,7 +5,7 @@ import App from '../src/App'
 
 export const DEFAULT_SETTINGS = {
   theme: 'system',
-  accent: 'plum',
+  accent: 'crimson',
   ai_enabled: true,
   ai_model: 'qwen3:4b-instruct-2507-q4_K_M',
   ai_timeout_s: 60,

@@ -479,7 +479,9 @@ const FILLED: [string, (page: Page) => Promise<unknown>][] = [
       return c.toDataURL('image/png').split(',')[1]
     })
     await p.locator('input[type=file]').setInputFiles({ name: 'a.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') })
-    await p.getByRole('radio', { name: 'Text', exact: true }).check({ force: true })
+    // Click the visible label: a forced click on the hidden radio itself sometimes misses.
+    await p.locator('label').filter({ has: p.getByRole('radio', { name: 'Text', exact: true }) }).click()
+    await expect(p.getByRole('radio', { name: 'Text', exact: true })).toBeChecked()
     await p.getByText('Or enter the area in pixels (keyboard)').count()
   }],
   ['boundary', (p) => p.getByRole('radio', { name: 'Text length' }).check({ force: true })],

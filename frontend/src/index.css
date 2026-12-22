@@ -3,32 +3,74 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens. A quiet, paper-and-ink look on purpose: warm neutrals, one deep green accent,
- * hairline rules instead of shadows, small radii, a serif only for page titles. No gradients,
- * glass effects or glow. Fonts are bundled (the CSP allows no outside font hosts).
+ * Design tokens: "Editorial Precision" (docs/DESIGN_SYSTEM.md). Flat tonal layers, hairline rules,
+ * no heavy shadows. Cool chalk surfaces, navy ink, a crimson accent. Fonts are bundled (the CSP
+ * allows no outside font hosts): Plus Jakarta Sans for headings, Instrument Sans for the interface,
+ * Red Hat Mono for IDs, versions and times.
  *
- * The slate scale is replaced with warm neutrals so every existing slate-* class follows.
- * Contrast (WCAG AA) was checked for text pairs: slate-600 on slate-50 ≈ 6.9:1,
- * slate-300 on slate-950 ≈ 11:1, white on accent-700 ≈ 8.4:1, accent-300 on slate-950 ≈ 8:1.
+ * The slate scale is replaced so every existing slate-* class follows. Contrast (WCAG AA) checked:
+ * slate-600 on slate-50 ≈ 6.1:1, slate-500 on white ≈ 5.0:1, slate-400 on slate-900 ≈ 5.0:1,
+ * accent-700 on slate-50 ≈ 8.7:1, accent-300 on slate-900 ≈ 10:1.
  */
 @theme {
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', monospace;
-  --font-serif: 'Source Serif 4 Variable', 'Source Serif 4', Georgia, serif;
+  --font-sans: 'Instrument Sans Variable', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display);
+  --font-mono: 'Red Hat Mono Variable', 'Red Hat Mono', ui-monospace, 'SFMono-Regular', monospace;
 
-  --color-slate-50: #f7f6f2;
-  --color-slate-100: #efede7;
-  --color-slate-200: #e2dfd7;
-  --color-slate-300: #cdc8bd;
-  --color-slate-400: #a39c90;
-  --color-slate-500: #7a7469;
-  --color-slate-600: #5a554c;
-  --color-slate-700: #433f38;
-  --color-slate-800: #2c2a25;
-  --color-slate-900: #1c1b18;
-  --color-slate-950: #121110;
+  --color-slate-50: #f8f9ff; /* surface */
+  --color-slate-100: #eff4ff; /* surface-container-low */
+  --color-slate-200: #dce5f5; /* hairline */
+  --color-slate-300: #c3cee2;
+  --color-slate-400: #7e8ba1; /* input borders (3:1), muted text on dark */
+  --color-slate-500: #647086;
+  --color-slate-600: #545f73; /* secondary */
+  --color-slate-700: #3e495d;
+  --color-slate-800: #26364a;
+  --color-slate-900: #0b1c30; /* on-surface; dark cards */
+  --color-slate-950: #031427; /* dark surface */
 
-  /* Accent: links, focus, the selected menu item. Plum by default (Settings → Appearance changes it). */
+  /* Accent: links, focus, the selected menu item. Crimson by default (Settings → Appearance changes it). */
+  --color-accent-50: #fff1f2;
+  --color-accent-100: #ffe0e3;
+  --color-accent-200: #ffc2c8;
+  --color-accent-300: #ffb2b7;
+  --color-accent-600: #be123c;
+  --color-accent-700: #95002a;
+  --color-accent-800: #6e001f;
+
+  /* Status (reserved for health, severity and review states), light values; dark ones below. */
+  --color-success: #006c4e;
+  --color-success-container: #87f8c9;
+  --color-on-success-container: #002115;
+  --color-warning: #9b4500;
+  --color-warning-container: #ffdbca;
+  --color-on-warning-container: #331200;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+
+  /* Corners: 4px buttons and inputs (rounded-md), 6px cards (rounded-lg), 8px large panels (rounded-xl). */
+  --radius-sm: 0.1875rem;
+  --radius: 0.25rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+}
+html.dark {
+  --color-success: #6adbae;
+  --color-success-container: #00513a;
+  --color-on-success-container: #87f8c9;
+  --color-warning: #ffb68e;
+  --color-warning-container: #763300;
+  --color-on-warning-container: #ffdbca;
+  --color-error: #ffb4ab;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+}
+
+/* Other accents. Each was checked: text shades reach at least 6.7:1 on the surfaces, light and dark. */
+html[data-accent='plum'] {
   --color-accent-50: #f6f1f8;
   --color-accent-100: #ebdff1;
   --color-accent-200: #d6c0e2;
@@ -36,14 +78,7 @@
   --color-accent-600: #6d4983;
   --color-accent-700: #5b3a6e;
   --color-accent-800: #452a55;
-
-  --radius-sm: 0.1875rem;
-  --radius: 0.3125rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
 }
-
-/* Other accents. Each was checked: text shades reach at least 6.7:1 on the paper and on dark. */
 html[data-accent='indigo'] {
   --color-accent-50: #f0f0fb;
   --color-accent-100: #e0e1f7;
@@ -84,7 +119,6 @@ html[data-accent='green'] {
 html {
   @apply bg-slate-50 font-sans text-slate-900 antialiased;
   font-size: 15px;
-  font-feature-settings: 'ss02';
 }
 html.dark {
   @apply bg-slate-950 text-slate-100;
@@ -94,11 +128,11 @@ html.dark {
 @layer base {
   /* Page titles: the one serif element. */
   main h1 {
-    @apply font-serif text-[1.875rem] leading-tight font-semibold tracking-[-0.01em] text-slate-900 dark:text-slate-50;
-    font-variation-settings: 'opsz' 40;
+    @apply font-display text-[2rem] leading-tight font-bold tracking-[-0.025em] text-slate-900 dark:text-slate-50;
   }
-  main h2 {
-    @apply tracking-[-0.005em];
+  main h2,
+  main h3 {
+    @apply font-display tracking-[-0.01em];
   }
   table {
     font-variant-numeric: tabular-nums;
@@ -117,8 +151,10 @@ html.dark {
   }
   code,
   pre,
-  kbd {
+  kbd,
+  time {
     @apply font-mono;
+    font-variant-numeric: tabular-nums;
   }
   input[type='checkbox'],
   input[type='radio'] {
@@ -127,7 +163,7 @@ html.dark {
   input:not([type='checkbox']):not([type='radio']):not([type='file']),
   textarea,
   select {
-    @apply transition-colors duration-100;
+    @apply transition-colors duration-[120ms] ease-out;
   }
   input:not([type='checkbox']):not([type='radio']):not([type='file']):hover,
   textarea:hover,
@@ -160,7 +196,7 @@ html.dark :focus-visible {
   @apply max-w-[68ch] text-[1.0625rem] leading-relaxed;
 }
 .lesson-body h2 {
-  @apply mt-10 mb-3 border-t border-slate-200 pt-6 font-serif text-[1.375rem] font-semibold dark:border-slate-800;
+  @apply mt-10 mb-3 border-t border-slate-200 pt-6 font-display text-[1.375rem] font-semibold tracking-[-0.01em] dark:border-slate-800;
 }
 .lesson-body p,
 .lesson-body ul,
@@ -198,11 +234,12 @@ html.dark :focus-visible {
 
 
 /* ---- Motion -------------------------------------------------------------------------------------
-   Short and functional: things respond to a press, new content eases in, waiting shows progress.
-   No bounce, glow or parallax. Everything below is switched off for people who ask for less motion. */
+   Crisp and immediate: state changes take 120 ms (colour, border, opacity only), new surfaces ease
+   in over 200 ms, and only functional indicators (a spinner, the loading bar) repeat. Nothing bounces,
+   pulses or moves layout. Everything is switched off for people who ask for less motion. */
 @theme {
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --animate-enter: qa-enter 240ms var(--ease-out-quart) both;
+  --ease-out-quart: cubic-bezier(0.2, 0, 0, 1); /* surface-enter */
+  --animate-enter: qa-enter 200ms var(--ease-out-quart) both;
   --animate-pop: qa-pop 260ms var(--ease-out-quart) both;
   --animate-shimmer: qa-shimmer 1.4s ease-in-out infinite;
   --animate-progress: qa-progress 1.1s var(--ease-out-quart) infinite;
@@ -254,13 +291,6 @@ html.dark :focus-visible {
 @layer components {
   .skeleton {
     @apply rounded bg-slate-200 dark:bg-slate-800;
-    background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
-    background-size: 200% 100%;
-    background-repeat: no-repeat;
-    animation: var(--animate-shimmer);
-  }
-  html.dark .skeleton {
-    background-image: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.06) 50%, transparent 100%);
   }
 }
 

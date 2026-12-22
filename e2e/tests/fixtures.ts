@@ -16,7 +16,7 @@ export const SECTIONS = [
 /** Fails the test if the page logs a console error or throws. Resets theme first. */
 export const test = base.extend<{ consoleErrors: string[] }>({
   consoleErrors: async ({ page, request }, use) => {
-    await request.patch('/api/v1/settings', { data: { theme: 'light', accent: 'plum' } })
+    await request.patch('/api/v1/settings', { data: { theme: 'light', accent: 'crimson' } })
     const errors: string[] = []
     page.on('console', (m) => {
       if (m.type() === 'error') errors.push(m.text())

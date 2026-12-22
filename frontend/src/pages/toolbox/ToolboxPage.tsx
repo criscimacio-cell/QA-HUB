@@ -90,9 +90,9 @@ export default function ToolboxPage() {
                     aria-pressed={t.key === active}
                     onClick={() => choose(t.key)}
                     className={
-                      'rounded-md border px-3 py-1 text-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] ' +
+                      'rounded-md border px-3 py-1 text-sm transition-colors duration-[120ms] ease-out ' +
                       (t.key === active
-                        ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
+                        ? 'border-accent-200 bg-accent-100 font-semibold text-accent-800 dark:border-accent-800 dark:bg-accent-800/40 dark:text-accent-100'
                         : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800')
                     }
                   >

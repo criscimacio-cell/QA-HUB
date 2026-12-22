@@ -14,7 +14,7 @@ from app.errors import ApiError
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 
 Theme = Literal["light", "dark", "system"]
-Accent = Literal["plum", "indigo", "petrol", "graphite", "green"]
+Accent = Literal["crimson", "plum", "indigo", "petrol", "graphite", "green"]
 # Ollama model names: letters, digits, and . _ : / - (e.g. qwen3:4b-instruct-2507-q4_K_M).
 ModelName = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")]
 

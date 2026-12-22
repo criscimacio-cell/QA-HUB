@@ -1,4 +1,14 @@
 # Changelog
+## App 0.16.0 — "Editorial Precision" design (2026-12-22)
+- New look from the supplied design system (docs/DESIGN_SYSTEM.md): cool chalk surfaces, white cards with hairline borders, navy ink, crimson accent, flat tonal layers with no shadows.
+- Fonts: Plus Jakarta Sans (headings), Instrument Sans (interface), Red Hat Mono (IDs, versions, times, tabular numbers). Bundled; no font host.
+- Sidebar and quick links have icons; the selected menu item is a tinted row. The header shows the app version and a search icon.
+- Dashboard rebuilt to the mockup: icon quick-start cards, recent tickets with a type pill and time, status pills, the model in a tonal box, backups and "Waiting on you" panels.
+- Status colours are dedicated tokens (success, warning, error and their containers), separate from the accent, in light and dark.
+- Motion follows the design system: 120 ms colour changes, 200 ms fade-in, nothing moves on hover except the arrows on quick links; buttons no longer lift (0.14.0). Loading placeholders are static; the spinner and the loading bar remain.
+- Crimson is the default accent; plum, indigo, petrol, graphite and green stay available in Settings. Settings that were on plum (the 0.15.0 default) move to crimson (migration 009).
+- Fixed while testing: the build inlined small font files as data: URLs, which the content security policy blocks; fonts are now always separate files.
+- 305 backend, 204 frontend and 81 end-to-end tests pass, including accessibility scans of every page in light and dark.
 ## App 0.15.0 — Accent colours; plum by default (2026-12-22)
 - The accent (links, focus rings, the selected menu item, checkboxes, the loading bar) is now plum by default. The earlier green was close to the green of passed results, so a link or the selected item could read as a status.
 - Settings → Appearance → Accent colour: Plum, Indigo, Petrol, Graphite or Green (the earlier look). Saved with your settings and in backups; applied before the page is drawn, so there is no flash of the old colour.

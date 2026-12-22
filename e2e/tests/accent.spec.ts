@@ -10,15 +10,15 @@ async function serious(page: import('@playwright/test').Page) {
 const linkColour = (page: import('@playwright/test').Page) =>
   page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--color-accent-700').trim())
 
-test('accent colour: plum by default, each choice applies, is kept after reload and passes axe', async ({ page, consoleErrors }) => {
+test('accent colour: crimson by default, each choice applies, is kept after reload and passes axe', async ({ page, consoleErrors }) => {
   void consoleErrors
   await page.goto('/settings')
   const group = page.getByRole('group', { name: 'Accent colour' })
-  await expect(group.getByRole('radio', { name: /Plum/ })).toBeChecked()
+  await expect(group.getByRole('radio', { name: /Crimson/ })).toBeChecked()
   await expect(page.locator('html')).not.toHaveAttribute('data-accent')
-  expect(await linkColour(page)).toBe('#5b3a6e')
+  expect(await linkColour(page)).toBe('#95002a')
 
-  const want = { indigo: '#3730a3', petrol: '#1f5c70', graphite: '#2e3440', green: '#22573d' }
+  const want = { plum: '#5b3a6e', indigo: '#3730a3', petrol: '#1f5c70', graphite: '#2e3440', green: '#22573d' }
   for (const [name, colour] of Object.entries(want)) {
     await group.getByText(new RegExp('^' + name, 'i')).click()
     await expect(page.locator('html')).toHaveAttribute('data-accent', name)
@@ -39,7 +39,7 @@ test('accent colour: plum by default, each choice applies, is kept after reload 
   await page.evaluate(() => localStorage.clear())
   await page.reload()
   await expect(page.locator('html')).toHaveAttribute('data-accent', 'green')
-  await page.getByRole('group', { name: 'Accent colour' }).getByText(/^Plum/).click()
+  await page.getByRole('group', { name: 'Accent colour' }).getByText(/^Crimson/).click()
   await expect(page.locator('html')).not.toHaveAttribute('data-accent')
 })
 
@@ -56,6 +56,6 @@ test('passed results stay green whatever the accent', async ({ page, consoleErro
     probe.remove()
     return [getComputedStyle(el).backgroundColor, a]
   })
-  expect(accentColour).toBe('rgb(74, 66, 184)')
+  expect(accentColour).toBe('rgb(74, 66, 184)') // indigo 600
   expect(dotColour).not.toBe(accentColour)
 })

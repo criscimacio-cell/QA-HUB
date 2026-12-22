@@ -15,7 +15,8 @@ const THEMES: { value: Theme; label: string }[] = [
 ]
 // Swatches show each accent's light and dark shade; the names say what to expect.
 const ACCENTS: { value: Accent; label: string; hint: string; light: string; dark: string }[] = [
-  { value: 'plum', label: 'Plum', hint: 'Default. No status uses purple.', light: '#5b3a6e', dark: '#c7a9d8' },
+  { value: 'crimson', label: 'Crimson', hint: 'Default (design system). Close to the red of errors and defects.', light: '#95002a', dark: '#ffb2b7' },
+  { value: 'plum', label: 'Plum', hint: 'No status uses purple.', light: '#5b3a6e', dark: '#c7a9d8' },
   { value: 'indigo', label: 'Indigo', hint: 'Close to the blue of info messages.', light: '#3730a3', dark: '#aab0ec' },
   { value: 'petrol', label: 'Petrol', hint: 'Blue-green.', light: '#1f5c70', dark: '#8cc4d3' },
   { value: 'graphite', label: 'Graphite', hint: 'No colour: links are harder to spot.', light: '#2e3440', dark: '#b6bdc9' },
@@ -62,7 +63,7 @@ function ThemeCard() {
   const [accentPick, setAccentPick] = useState<Accent | null>(null)
   if (!settings) return null
   const current = selected ?? settings.theme
-  const accent = accentPick ?? settings.accent ?? 'plum'
+  const accent = accentPick ?? settings.accent ?? 'crimson'
 
   async function chooseAccent(next: Accent) {
     const previous = accent

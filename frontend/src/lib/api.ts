@@ -2,7 +2,7 @@
 // backend's error format (docs/planning/13_API_CONTRACTS.md).
 
 export type Theme = 'light' | 'dark' | 'system'
-export type Accent = 'plum' | 'indigo' | 'petrol' | 'graphite' | 'green'
+export type Accent = 'crimson' | 'plum' | 'indigo' | 'petrol' | 'graphite' | 'green'
 
 export interface Settings {
   theme: Theme
