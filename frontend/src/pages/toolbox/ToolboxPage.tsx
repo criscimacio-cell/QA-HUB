@@ -8,6 +8,11 @@ import { CsvTool, DiffTool } from './DataViewTools'
 import { JsonCompareTool, JsonTool, XmlTool } from './JsonXmlTools'
 import { BoundaryTool, DateTool, EdgeInputsTool, PairwiseTool, SyntheticTool } from './TestDesignTools'
 import CounterTool from './CounterTool'
+import HarTool from './HarTool'
+import LogTool from './LogTool'
+import SessionTool from './SessionTool'
+import TableCompareTool from './TableCompareTool'
+import UploadFilesTool from './UploadFilesTool'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
 
@@ -17,6 +22,10 @@ const TOOLS = [
   { key: 'pairwise', group: 'Test design', label: 'Pairwise combinations', el: <PairwiseTool /> },
   { key: 'edge', group: 'Test design', label: 'Edge-case inputs', el: <EdgeInputsTool /> },
   { key: 'synthetic', group: 'Test design', label: 'Test patients', el: <SyntheticTool /> },
+  { key: 'upload', group: 'Test design', label: 'Upload test files', el: <UploadFilesTool /> },
+  { key: 'session', group: 'Test design', label: 'Test session timer', el: <SessionTool /> },
+  { key: 'har', group: 'API and logs', label: 'HAR analyser', el: <HarTool /> },
+  { key: 'log', group: 'API and logs', label: 'Log viewer', el: <LogTool /> },
   { key: 'curl', group: 'API and logs', label: 'cURL to ticket', el: <CurlTool /> },
   { key: 'json', group: 'API and logs', label: 'JSON format', el: <JsonTool /> },
   { key: 'json-compare', group: 'API and logs', label: 'JSON compare', el: <JsonCompareTool /> },
@@ -28,6 +37,7 @@ const TOOLS = [
   { key: 'count', group: 'Data', label: 'Character counter', el: <CounterTool /> },
   { key: 'sql', group: 'Data', label: 'SQL playground', el: <SqlTool /> },
   { key: 'csv', group: 'Data', label: 'CSV view', el: <CsvTool /> },
+  { key: 'table-compare', group: 'Data', label: 'Table compare', el: <TableCompareTool /> },
   { key: 'diff', group: 'Data', label: 'Text diff', el: <DiffTool /> },
   { key: 'regex', group: 'Data', label: 'Regex test', el: <RegexTool /> },
   { key: 'hash', group: 'Data', label: 'Hash / checksum', el: <HashTool /> },

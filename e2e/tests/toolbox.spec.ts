@@ -513,6 +513,23 @@ const FILLED: [string, (page: Page) => Promise<unknown>][] = [
   ['hash', (p) => fill(p, 'Text', 'abc').then(() => fill(p, 'Expected checksum (optional)', 'nope'))],
   ['sql', (p) => click(p, 'Run')],
   ['count', (p) => fill(p, 'Text', 'Peña 😀 a\u200b b\r\nc').then(() => fill(p, 'Limit', '5'))],
+  ['har', (p) =>
+    p.getByLabel('Load HAR file').setInputFiles({
+      name: 'r.har',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ log: { entries: [{ time: 1500, request: { method: 'POST', url: 'https://a.test/x', headers: [{ name: 'Cookie', value: 'a' }] }, response: { status: 500, headers: [], content: { mimeType: 'application/json', text: '{}' } } }] } })),
+    }).then(() => p.getByRole('button', { name: '/x' }).click())],
+  ['log', (p) => p.getByRole('button', { name: 'Show only ERROR' }).click()],
+  ['table-compare', (p) => p.getByRole('radio', { name: 'Changed (1)' }).check({ force: true })],
+  ['upload', (p) => fill(p, 'Size', '1')],
+  ['session', async (p) => {
+    await fill(p, 'Mission', 'Explore')
+    const n = p.getByRole('textbox', { name: 'Note', exact: true })
+    await n.fill('b: x')
+    await n.press('Enter')
+    await n.fill('q: y')
+    await n.press('Enter')
+  }],
 ]
 
 for (const theme of ['light', 'dark'] as const) {
