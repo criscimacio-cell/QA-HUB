@@ -1,4 +1,12 @@
 # Changelog
+## App 0.12.0 — Toolbox: Character counter (2026-12-22)
+- New Data tool "Character counter". Counts update as you type: characters (as a person sees them, so 👍🏽 is 1), code points, UTF-16 units and UTF-8 bytes side by side, plus words, sentences, lines and paragraphs. Selecting part of the text counts only that part.
+- Check against a limit: type a limit, choose what it counts (characters, code points, UTF-16 units or UTF-8 bytes), optionally ignore spaces at the start and end. A bar and "N left / N over" update live, every unit is shown against the same limit, the part over the limit is highlighted, and the tool warns when a plain cut at the limit would split a character (e.g. an emoji at a byte limit). Presets for common limits (HTML maxlength, VARCHAR, NVARCHAR, Oracle VARCHAR2 BYTE, one SMS, bcrypt's 72 bytes); these are typical defaults, so check the real system's settings.
+- Details: bytes in UTF-16 and Latin-1, letters (upper/lower), digits, punctuation, whitespace, non-ASCII, emoji, combining marks, longest line, line endings (warns on mixed LF/CRLF), spaces at start or end, double spaces, and scripts (warns when Latin is mixed with look-alike Cyrillic or Greek letters).
+- SMS: GSM-7 or UCS-2, units and number of messages (160/153 or 70/67), which characters force UCS-2 and which count double. Standard GSM arithmetic; providers can differ.
+- Hidden characters: zero-width spaces, no-break spaces, byte order marks, direction marks and other control or format characters are listed with their codes, shown marked in the text, and can be copied without them or removed from the text.
+- Characters table: each distinct character with its code, kind, count and UTF-8 size; filter to unusual ones; copy as Markdown.
+- 303 backend, 189 frontend and 72 end-to-end tests pass; the new tool is included in the accessibility scans in light and dark themes. A toolbar radio test failed once in one full run and could not be reproduced in two more runs; the new test clicks the visible label instead and passed 8 times in a row.
 ## App 0.11.0 — Toolbox: Redact screenshot becomes a screenshot editor (2026-12-21)
 - Tools: Redact (solid black), Pixelate, Box, Highlight, Arrow, Pen, Text (plain or on a coloured label), numbered Steps (1, 2, 3… placed in order) and Crop. Seven colours, three line widths and three text sizes, scaled to the image so marks stay readable on large screenshots.
 - Load by choosing a file, dropping it, or pasting (Ctrl+V) a screenshot; PNG, JPEG, WebP, GIF or BMP.

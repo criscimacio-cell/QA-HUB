@@ -416,6 +416,59 @@ test('screenshot editor: redact, text, steps, arrow, undo/redo, crop, paste, pix
 })
 
 // Each upgraded tool (test design, API, logs, data) with content in it (results, tables, notices), scanned in both themes.
+test('character counter: live counts, limit with cut-off, SMS, hidden characters, selection', async ({ page, consoleErrors }) => {
+  await open(page, 'count')
+  const counts = page.getByLabel('Counts')
+  const tile = (name: string) => counts.locator('div', { has: page.getByText(name, { exact: true }) }).locator('dd').first()
+  await fill(page, 'Text', 'Peña 😀')
+  await expect(tile('Characters')).toHaveText('6')
+  await expect(tile('Code points')).toHaveText('6')
+  await expect(tile('UTF-16 units')).toHaveText('7')
+  await expect(tile('UTF-8 bytes')).toHaveText('10')
+  await expect(tile('Words')).toHaveText('1')
+  // typing updates at once
+  await page.getByLabel('Text', { exact: true }).pressSequentially(' ok')
+  await expect(tile('Characters')).toHaveText('9')
+  await expect(tile('Words')).toHaveText('2')
+
+  // byte limit: the emoji would be split by a plain cut
+  await fill(page, 'Text', 'abc😀')
+  await fill(page, 'Limit', '5')
+  await page.getByRole('group', { name: 'Count as' }).getByText('UTF-8 bytes', { exact: true }).click() // click the visible label, as a person does
+  await expect(page.getByText('7 of 5 bytes ·')).toBeVisible()
+  await expect(page.getByText('2 over the limit')).toBeVisible()
+  await expect(page.getByLabel('Text with the part over the limit marked').locator('mark')).toHaveText('😀')
+  await expect(page.getByText(/A plain cut at 5 bytes would split “😀” \(4 bytes\)/)).toBeVisible()
+  await page.getByRole('group', { name: 'Count as' }).getByText('Characters', { exact: true }).click() // click the visible label, as a person does
+  await expect(page.getByText('1 left', { exact: true })).toBeVisible()
+  await page.getByLabel('Common limits').selectOption({ label: 'VARCHAR2(4000 BYTE) (Oracle)' })
+  await expect(page.getByLabel('Limit', { exact: true })).toHaveValue('4000')
+  await expect(page.getByRole('radio', { name: 'UTF-8 bytes' })).toBeChecked()
+
+  // SMS: one non-GSM character turns the whole message into UCS-2
+  await fill(page, 'Text', 'a'.repeat(161))
+  await expect(page.getByText(/GSM-7 · 161 units · 2 messages/)).toBeVisible()
+  await fill(page, 'Text', 'Hi 😀')
+  await expect(page.getByText(/UCS-2 · 5 UTF-16 units · 1 message/)).toBeVisible()
+
+  // hidden characters: shown, listed in the table, removed on request
+  await fill(page, 'Text', 'ID\u200b123\u00a0x')
+  await expect(page.getByText(/zero-width space \(U\+200B\) ×1/)).toBeVisible()
+  await expect(page.getByLabel('Text with hidden characters shown')).toHaveText('ID⟦U+200B⟧123⟦U+00A0⟧x')
+  await expect(page.getByRole('cell', { name: 'hidden: zero-width space' })).toBeVisible()
+  await click(page, 'Remove them from the text')
+  await expect(page.getByLabel('Text', { exact: true })).toHaveValue('ID123 x')
+  await expect(page.getByText('None found.')).toBeVisible()
+
+  // selection counts only the selected part
+  const box = page.getByLabel('Text', { exact: true })
+  await box.press('Control+Home')
+  await box.press('Shift+ArrowRight')
+  await box.press('Shift+ArrowRight')
+  await expect(page.getByText('Selected: 2 characters · 2 UTF-16 units · 2 bytes')).toBeVisible()
+  expect(consoleErrors).toEqual([])
+})
+
 const FILLED: [string, (page: Page) => Promise<unknown>][] = [
   ['redact', async (p) => {
     const b64 = await p.evaluate(() => {
@@ -459,6 +512,7 @@ const FILLED: [string, (page: Page) => Promise<unknown>][] = [
   }],
   ['hash', (p) => fill(p, 'Text', 'abc').then(() => fill(p, 'Expected checksum (optional)', 'nope'))],
   ['sql', (p) => click(p, 'Run')],
+  ['count', (p) => fill(p, 'Text', 'Peña 😀 a\u200b b\r\nc').then(() => fill(p, 'Limit', '5'))],
 ]
 
 for (const theme of ['light', 'dark'] as const) {

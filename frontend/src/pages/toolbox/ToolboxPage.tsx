@@ -7,6 +7,7 @@ import { Base64Tool, CurlTool, HashTool, HttpStatusTool, JwtTool, RegexTool, Tim
 import { CsvTool, DiffTool } from './DataViewTools'
 import { JsonCompareTool, JsonTool, XmlTool } from './JsonXmlTools'
 import { BoundaryTool, DateTool, EdgeInputsTool, PairwiseTool, SyntheticTool } from './TestDesignTools'
+import CounterTool from './CounterTool'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
 
@@ -24,6 +25,7 @@ const TOOLS = [
   { key: 'timestamp', group: 'API and logs', label: 'Timestamps', el: <TimestampTool /> },
   { key: 'http', group: 'API and logs', label: 'HTTP statuses', el: <HttpStatusTool /> },
   { key: 'encode', group: 'API and logs', label: 'Base64 / URL', el: <Base64Tool /> },
+  { key: 'count', group: 'Data', label: 'Character counter', el: <CounterTool /> },
   { key: 'sql', group: 'Data', label: 'SQL playground', el: <SqlTool /> },
   { key: 'csv', group: 'Data', label: 'CSV view', el: <CsvTool /> },
   { key: 'diff', group: 'Data', label: 'Text diff', el: <DiffTool /> },
