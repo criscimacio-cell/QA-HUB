@@ -76,7 +76,7 @@ export default function UploadFilesTool() {
             <TextField label="Size" value={size} onChange={setSize} error={sizeOk ? undefined : `0 to ${MAX_BYTES / 1_048_576} MiB.`} />
           </div>
           <SelectField label="Unit" value={unit} onChange={(v) => setUnit(v as SizeUnit)} options={UNITS} />
-          <Button disabled={!sizeOk || busy} onClick={() => make(kind, bytes, `test-${bytes}-bytes.${ext(kind)}`)}>
+          <Button loading={busy} disabled={!sizeOk} onClick={() => make(kind, bytes, `test-${bytes}-bytes.${ext(kind)}`)}>
             {busy ? 'Making…' : 'Make and download'}
           </Button>
         </div>

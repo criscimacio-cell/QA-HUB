@@ -58,7 +58,29 @@ export class ApiError extends Error {
   }
 }
 
+// How many requests are in flight, for the loading bar at the top of the page.
+let inFlight = 0
+const listeners = new Set<(n: number) => void>()
+export function onRequestsInFlight(fn: (n: number) => void): () => void {
+  listeners.add(fn)
+  fn(inFlight)
+  return () => listeners.delete(fn)
+}
+const bump = (d: number) => {
+  inFlight = Math.max(0, inFlight + d)
+  for (const fn of listeners) fn(inFlight)
+}
+
 async function request<T>(method: string, path: string, body?: unknown, raw?: Blob): Promise<T> {
+  bump(1)
+  try {
+    return await send<T>(method, path, body, raw)
+  } finally {
+    bump(-1)
+  }
+}
+
+async function send<T>(method: string, path: string, body?: unknown, raw?: Blob): Promise<T> {
   let response: Response
   try {
     response = await fetch(`/api/v1${path}`, {

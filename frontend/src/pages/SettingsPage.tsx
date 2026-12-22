@@ -6,6 +6,7 @@ import { api, ApiError, type Backup, type Theme, type VerifyResult } from '../li
 import { formatBytes, formatDate } from '../lib/format'
 import { useSettings } from '../lib/settings'
 import { usePageTitle } from './PageTitle'
+import Loading from '../components/Loading'
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
@@ -32,7 +33,7 @@ export default function SettingsPage() {
           <Button onClick={() => void reload()}>Try again</Button>
         </div>
       )}
-      {!settings && !loadError && <p>Loading settings…</p>}
+      {!settings && !loadError && <Loading label="Loading settings…" />}
       {settings && (
         <>
           <ThemeCard />
@@ -214,7 +215,7 @@ function AiCard() {
           </p>
         )}
         <div className="flex items-center gap-3">
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" loading={saving}>
             {saving ? 'Saving…' : 'Save AI settings'}
           </Button>
           <p role="status" className="text-sm">
@@ -312,7 +313,7 @@ function BackupsCard() {
           as <code>qa_companion.db.pre-restore</code>.
         </p>
         <div className="flex items-center gap-3">
-          <Button onClick={() => void create()} disabled={busy}>
+          <Button onClick={() => void create()} loading={busy}>
             {busy ? 'Creating…' : 'Create backup now'}
           </Button>
           <p role="status" className="text-sm">

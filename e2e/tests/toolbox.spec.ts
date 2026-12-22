@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { expect, test, settle } from './fixtures'
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
@@ -543,6 +543,7 @@ for (const theme of ['light', 'dark'] as const) {
       await setUp(page)
       await page.waitForTimeout(150) // async results (hashes, SQL) settle
       await page.evaluate(() => window.scrollTo(0, 0))
+      await settle(page)
       const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       for (const v of r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'))
         problems.push(`${key}: ${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router'
+import TopProgress from '../components/TopProgress'
 import { SECTIONS } from '../sections'
 
 const COLLAPSE_KEY = 'qa-companion-sidebar-collapsed'
@@ -89,7 +90,8 @@ export default function Layout({ children }: { children: ReactNode }) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900">
+      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-sm supports-[backdrop-filter]:bg-white/80 dark:border-slate-800 dark:bg-slate-900/90 dark:supports-[backdrop-filter]:bg-slate-900/80">
+        <TopProgress />
         <button
           type="button"
           onClick={toggleMenu}
@@ -142,14 +144,14 @@ export default function Layout({ children }: { children: ReactNode }) {
       </header>
       <div className="flex">
         {!wide && drawerOpen && (
-          <div aria-hidden="true" className="fixed inset-0 top-14 z-30 bg-slate-900/30" onClick={() => setDrawerOpen(false)} />
+          <div aria-hidden="true" className="fixed inset-0 top-14 z-30 animate-[qa-fade_200ms_ease-out_both] bg-slate-900/30" onClick={() => setDrawerOpen(false)} />
         )}
         <nav
           id="sidebar"
           aria-label="Main"
           hidden={collapsed}
           className={
-            (wide ? 'sticky' : 'fixed left-0 z-40 shadow-lg') +
+            (wide ? 'sticky' : 'fixed left-0 z-40 animate-[qa-drawer_220ms_var(--ease-out-quart)_both] shadow-lg') +
             ' top-14 h-[calc(100dvh-3.5rem)] w-60 shrink-0 overflow-y-auto border-r border-slate-200 bg-slate-50 px-3 py-5 dark:border-slate-800 dark:bg-slate-950'
           }
         >
@@ -171,7 +173,7 @@ export default function Layout({ children }: { children: ReactNode }) {
                     to={s.path}
                     end={s.path === '/'}
                     className={({ isActive }) =>
-                      'relative flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition-colors duration-100 ' +
+                      'relative flex items-center justify-between rounded-md px-3 py-1.5 text-sm transition-[background-color,color,box-shadow,transform] duration-150 active:scale-[0.98] ' +
                       (isActive
                         ? 'bg-white font-medium text-slate-900 shadow-[inset_2px_0_0_var(--color-accent-700)] ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-50 dark:shadow-[inset_2px_0_0_var(--color-accent-300)] dark:ring-slate-800'
                         : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-slate-50')
@@ -188,7 +190,9 @@ export default function Layout({ children }: { children: ReactNode }) {
           </ul>
         </nav>
         <main id="content" ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-          <div className="mx-auto w-full max-w-[112rem] px-4 py-6 sm:px-6 md:px-8 md:py-8 xl:px-10">{children}</div>
+          <div key={location.pathname} className="mx-auto w-full max-w-[112rem] animate-enter px-4 py-6 sm:px-6 md:px-8 md:py-8 xl:px-10">
+            {children}
+          </div>
         </main>
       </div>
     </div>

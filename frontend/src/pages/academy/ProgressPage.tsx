@@ -6,6 +6,7 @@ import StatusBadge from '../../components/StatusBadge'
 import { api, ApiError, type Progress } from '../../lib/api'
 import { formatDate, formatDay } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 export default function ProgressPage() {
   usePageTitle('Progress')
@@ -22,7 +23,7 @@ export default function ProgressPage() {
     <div className="space-y-6">
       <h1>Progress</h1>
       {error && <Notice tone="error">{error}</Notice>}
-      {!p && !error && <p>Loading progress…</p>}
+      {!p && !error && <Loading label="Loading progress…" lines={5} />}
       {p && (
         <>
           <p>{p.rule} Opening a lesson does not count; only quiz results do.</p>

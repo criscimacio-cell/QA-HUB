@@ -3,6 +3,7 @@ import Button from '../../components/Button'
 import Notice from '../../components/Notice'
 import { api, ApiError, type Answer, type AttemptResult, type Question, type Quiz, type ReviewOutcome } from '../../lib/api'
 import { formatDay } from '../../lib/format'
+import Loading from '../../components/Loading'
 
 /** Quiz with hints before answers and an explanation for every answer. Graded on the server. */
 export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string; onFinished: (r: AttemptResult) => void }) {
@@ -56,7 +57,7 @@ export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string
   }
 
   if (error && !quiz) return <Notice tone="error">{error}</Notice>
-  if (!quiz) return <p>Loading quiz…</p>
+  if (!quiz) return <Loading label="Loading quiz…" lines={4} />
   const unanswered = quiz.questions.filter((q) => !(answers[q.id]?.length)).length
 
   return (
@@ -74,7 +75,7 @@ export default function QuizPanel({ lessonKey, onFinished }: { lessonKey: string
       {error && <Notice tone="error">{error}</Notice>}
       {!result ? (
         <div className="flex flex-wrap items-center gap-3">
-          <Button onClick={() => void submit()} disabled={busy}>
+          <Button onClick={() => void submit()} loading={busy}>
             {busy ? 'Checking…' : 'Check my answers'}
           </Button>
           {unanswered > 0 && <span className="text-sm">{unanswered} question(s) not answered yet; they count as not correct.</span>}

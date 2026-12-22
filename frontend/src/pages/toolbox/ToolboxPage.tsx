@@ -15,6 +15,7 @@ import TableCompareTool from './TableCompareTool'
 import UploadFilesTool from './UploadFilesTool'
 import RedactTool from './RedactTool'
 import SqlTool from './SqlTool'
+import Loading from '../../components/Loading'
 
 const TOOLS = [
   { key: 'boundary', group: 'Test design', label: 'Boundary values', el: <BoundaryTool /> },
@@ -89,7 +90,7 @@ export default function ToolboxPage() {
                     aria-pressed={t.key === active}
                     onClick={() => choose(t.key)}
                     className={
-                      'rounded-md border px-3 py-1 text-sm transition-colors duration-100 ' +
+                      'rounded-md border px-3 py-1 text-sm transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.96] ' +
                       (t.key === active
                         ? 'border-slate-900 bg-slate-900 text-white dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900'
                         : 'border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800')
@@ -133,7 +134,7 @@ export default function ToolboxPage() {
           </select>
         </div>
       </nav>
-      <section aria-labelledby="tool-title" className="rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+      <section key={active} aria-labelledby="tool-title" className="animate-enter rounded-lg border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <h2 id="tool-title" className="mb-3 text-lg font-semibold">
           {title}
         </h2>
@@ -142,7 +143,7 @@ export default function ToolboxPage() {
         ) : mineError ? (
           <p role="alert">{mineError}</p>
         ) : mine === null ? (
-          <p role="status">Loading your tools…</p>
+          <Loading label="Loading your tools…" lines={2} card={false} />
         ) : myId === '' ? (
           <MyToolsHelp folder={mine.folder} />
         ) : myTool ? (

@@ -96,7 +96,7 @@ export default function MentorPage() {
             ]}
           />
           <TextField label="Your question" value={question} onChange={setQuestion} multiline rows={3} />
-          <Button onClick={() => void ask()} disabled={busy}>
+          <Button onClick={() => void ask()} loading={busy}>
             {busy ? 'Thinking… (up to a minute)' : settings?.ai_enabled ? 'Ask' : 'Search the lessons'}
           </Button>
           {error && <Notice tone="error">{error}</Notice>}

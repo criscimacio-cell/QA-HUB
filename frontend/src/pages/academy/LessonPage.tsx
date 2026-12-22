@@ -9,6 +9,7 @@ import { formatDay } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import NotesPanel from './NotesPanel'
 import QuizPanel from './Quiz'
+import Loading from '../../components/Loading'
 
 export default function LessonPage() {
   const { key = '' } = useParams()
@@ -45,7 +46,7 @@ export default function LessonPage() {
       </div>
     )
   }
-  if (!lesson) return <p>Loading lesson…</p>
+  if (!lesson) return <Loading label="Loading lesson…" lines={8} card={false} />
 
   const missing = lesson.prerequisite_titles.filter((p) => !p.mastered)
   return (

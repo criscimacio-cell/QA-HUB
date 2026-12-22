@@ -9,6 +9,7 @@ import { api, ApiError, type LabSession } from '../../lib/api'
 import { SEVERITY_LABELS } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import { ApiSim, ClaimsSim, LoginSim, type Act } from './Simulators'
+import Loading from '../../components/Loading'
 
 export default function LabSessionPage() {
   const { id = '' } = useParams()
@@ -46,7 +47,7 @@ export default function LabSessionPage() {
   }
 
   if (error && !s) return <Notice tone="error">{error}</Notice>
-  if (!s) return <p>Loading lab…</p>
+  if (!s) return <Loading label="Loading lab…" />
   const Sim = s.lab.key === 'login' ? LoginSim : s.lab.key === 'eligibility-api' ? ApiSim : ClaimsSim
 
   return (

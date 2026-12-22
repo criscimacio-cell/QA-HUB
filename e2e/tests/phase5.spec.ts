@@ -1,10 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures'
+import { expect, test, settle } from './fixtures'
 
 async function axe(page: import('@playwright/test').Page) {
   // Scanned from the top: after scrolling, the sticky header partly covers the first row of tool
   // buttons and axe would count them as too small (target-size), which is a scroll state, not a defect.
   await page.evaluate(() => window.scrollTo(0, 0))
+  await settle(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return r.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')

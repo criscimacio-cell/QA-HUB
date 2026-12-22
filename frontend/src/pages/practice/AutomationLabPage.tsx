@@ -6,6 +6,7 @@ import Notice from '../../components/Notice'
 import StatusBadge from '../../components/StatusBadge'
 import { ApiError, api, type AutomationDefect, type AutomationLab, type RunResult, type RunnerStatus } from '../../lib/api'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 const CODE_KEY = 'qa-companion-automation-code'
 
@@ -70,7 +71,7 @@ export default function AutomationLabPage() {
     }
   }
 
-  if (!lab) return error ? <Notice tone="error">{error}</Notice> : <p>Loading…</p>
+  if (!lab) return error ? <Notice tone="error">{error}</Notice> : <Loading label="Loading…" />
 
   return (
     <div className="space-y-6">
@@ -109,7 +110,7 @@ export default function AutomationLabPage() {
                 </p>
               </details>
             )}
-            <Button variant="secondary" onClick={() => void recheck()} disabled={checking}>
+            <Button variant="secondary" onClick={() => void recheck()} loading={checking}>
               {checking ? 'Checking…' : 'Check again'}
             </Button>
           </div>
@@ -155,7 +156,7 @@ export default function AutomationLabPage() {
           Tab indents. Press Escape, then Tab, to leave the editor. Your code is kept in this browser.
         </p>
         <div className="flex items-center gap-3">
-          <Button onClick={() => void run()} disabled={busy || !runner?.available || !code.trim()}>
+          <Button onClick={() => void run()} loading={busy} disabled={!runner?.available || !code.trim()}>
             {busy ? 'Running…' : 'Run code'}
           </Button>
           {!runner?.available && <span className="text-sm">Run is off until the code runner is ready.</span>}

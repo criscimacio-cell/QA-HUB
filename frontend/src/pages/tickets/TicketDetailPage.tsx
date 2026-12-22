@@ -20,6 +20,7 @@ import AttachmentsCard from './AttachmentsCard'
 import TicketCheckPanel from './TicketCheckPanel'
 import { cleanBody, FieldsEditor, SensitiveWarning, sensitiveMatches } from './TicketEditor'
 import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
+import Loading from '../../components/Loading'
 
 const FORMATS: { value: RenderFormat; label: string }[] = [
   { value: 'plain', label: 'Plain text' },
@@ -76,7 +77,7 @@ export default function TicketDetailPage() {
       </div>
     )
   }
-  if (!ticket || !template) return <p>Loading ticket…</p>
+  if (!ticket || !template) return <Loading label="Loading ticket…" lines={6} />
 
   return (
     <div className="space-y-6">
@@ -232,7 +233,7 @@ function Edit({ ticket, template, onSaved }: { ticket: Ticket; template: Templat
             />
           ) : (
             <div className="flex gap-2">
-              <Button onClick={() => void save()} disabled={busy}>
+              <Button onClick={() => void save()} loading={busy}>
                 {busy ? 'Saving…' : 'Save new version'}
               </Button>
               <Button variant="secondary" onClick={() => setOpen(false)}>

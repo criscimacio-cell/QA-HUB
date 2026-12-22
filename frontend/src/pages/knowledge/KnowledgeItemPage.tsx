@@ -9,6 +9,7 @@ import { KINDS, KIND_LABEL } from '../../lib/knowledgeKinds'
 import { formatBytes, formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
 import { useUnsavedChanges } from '../../lib/useUnsavedChanges'
+import Loading from '../../components/Loading'
 
 export default function KnowledgeItemPage() {
   const { id = '' } = useParams()
@@ -48,7 +49,7 @@ export default function KnowledgeItemPage() {
         </Link>
       </div>
     )
-  if (!item) return <p>Loading…</p>
+  if (!item) return <Loading label="Loading…" lines={6} />
 
   const save = async () => {
     setError('')

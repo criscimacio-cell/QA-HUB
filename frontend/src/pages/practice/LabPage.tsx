@@ -6,6 +6,7 @@ import Notice from '../../components/Notice'
 import { api, ApiError, type LabDetail } from '../../lib/api'
 import { formatDate } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 export default function LabPage() {
   const { key = '' } = useParams()
@@ -31,7 +32,7 @@ export default function LabPage() {
   }
 
   if (error) return <Notice tone="error">{error}</Notice>
-  if (!lab) return <p>Loading lab…</p>
+  if (!lab) return <Loading label="Loading lab…" />
   return (
     <div className="max-w-3xl space-y-6">
       <p>

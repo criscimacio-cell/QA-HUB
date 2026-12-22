@@ -28,3 +28,18 @@ export const test = base.extend<{ consoleErrors: string[] }>({
 })
 
 export { expect }
+
+/**
+ * Waits until one-off animations (page and panel fade-ins) have finished, so accessibility scans
+ * measure colours at rest rather than half-way through a fade. Endless ones (spinners) are skipped.
+ */
+export async function settle(page: import('@playwright/test').Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => null)),
+    ),
+  )
+}

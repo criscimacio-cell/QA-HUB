@@ -15,7 +15,7 @@ export default function Notice({ tone = 'info', title, children }: { tone?: Tone
   return (
     <div
       role={tone === 'error' ? 'alert' : undefined}
-      className={`rounded-r-md border-l-[3px] px-4 py-3 text-sm leading-relaxed ${TONES[tone]}`}
+      className={`animate-enter rounded-r-md border-l-[3px] px-4 py-3 text-sm leading-relaxed ${TONES[tone]}`}
     >
       {title && <p className="mb-0.5 font-semibold">{title}</p>}
       <div className="space-y-1">{children}</div>

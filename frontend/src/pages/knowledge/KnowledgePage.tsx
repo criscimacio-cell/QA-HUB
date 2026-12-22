@@ -262,7 +262,7 @@ function AskCard() {
     <Card title="Ask your knowledge base">
       <form onSubmit={(e) => void ask(e)} className="space-y-3">
         <TextField label="Question" value={question} onChange={setQuestion} />
-        <Button type="submit" disabled={busy || !question.trim()}>
+        <Button type="submit" loading={busy} disabled={!question.trim()}>
           {busy ? 'Searching…' : 'Ask'}
         </Button>
       </form>

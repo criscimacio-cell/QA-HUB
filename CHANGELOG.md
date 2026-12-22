@@ -1,4 +1,14 @@
 # Changelog
+## App 0.14.0 — Motion and loading states (2026-12-22)
+- Buttons lift 1px on hover, press in on click and ease back; tool and menu chips press in too. Disabled buttons stay still.
+- Buttons that wait for the server (save, draft with AI, ask, check, run, create backup and others) show a spinner, keep their words and cannot be pressed twice.
+- Pages and toolbox panels fade in when opened; notices ease in; the phone menu slides in; the copy button shows a tick.
+- Pages that load data show a spinner with words and grey placeholder lines in the shape of what is coming, instead of a bare "Loading…".
+- A thin bar under the header moves while the app waits for the server; it appears only after 250 ms, so quick requests do not flicker it.
+- The header is slightly translucent over scrolled content.
+- People whose system asks for reduced motion get none of this (tested).
+- Tests now wait for fade-ins to finish before accessibility scans, so contrast is measured at rest.
+- 303 backend, 204 frontend and 79 end-to-end tests pass.
 ## App 0.13.0 — Toolbox: five everyday QA tools (2026-12-22)
 - HAR analyser (API and logs): load a HAR saved from DevTools; summary of requests, failed (4xx, 5xx, no response), slow (threshold you set) and repeated requests (same method, URL and body); filter and search; per request: headers, query, bodies, timing ("most of the time was waiting for the server"); Copy for ticket and Copy as cURL with tokens, cookies and passwords hidden; download the list as CSV; download a cleaned HAR (secret headers, cookies, query values and JSON keys hidden; response bodies removed by default).
 - Log viewer (API and logs): paste or load a log; stack traces stay with the line that started them; level and time read from common formats (ISO, Apache, syslog, JSON lines); filter by level, text or regex, time range and "only with a stack trace"; most repeated errors and warnings with numbers and IDs ignored; passwords, tokens, Bearer values and JWTs hidden by default; copy or download the shown entries.

@@ -6,6 +6,7 @@ import Notice from '../../components/Notice'
 import { ApiError, api, type ReferenceDoc } from '../../lib/api'
 import { copyText } from '../../lib/format'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 /** A built-in checklist or template. Read-only: "Save a copy" makes an editable note. */
 export default function ReferencePage() {
@@ -38,7 +39,7 @@ export default function ReferencePage() {
         </Link>
       </div>
     )
-  if (!doc) return <p>Loading…</p>
+  if (!doc) return <Loading label="Loading…" lines={6} />
 
   const saveCopy = async () => {
     try {

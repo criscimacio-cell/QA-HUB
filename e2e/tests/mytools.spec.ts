@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures'
+import { expect, test, settle } from './fixtures'
 
 // "My tools": the user's own tools in their private data folder, shown under a Toolbox dropdown.
 // These are synthetic tools written into the test's temporary data folder: the real tools are
@@ -82,6 +82,7 @@ test('my tools appear in a dropdown and open unchanged', async ({ page, consoleE
   await expect(frame.getByText('Count: 2')).toBeVisible()
   await page.reload()
   await expect(page.frameLocator('iframe').getByText('Count: 2')).toBeVisible()
+  await settle(page)
   const results = await new AxeBuilder({ page }).exclude('iframe').analyze()
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
 

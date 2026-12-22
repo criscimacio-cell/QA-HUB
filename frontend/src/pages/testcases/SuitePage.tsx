@@ -9,6 +9,7 @@ import { api, ApiError, type Gap, type ReviewStatus, type Suite, type TestCase }
 import { formatDate } from '../../lib/format'
 import { useSettings } from '../../lib/settings'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 const CASE_TYPES = [
   'positive',
@@ -54,7 +55,7 @@ export default function SuitePage() {
       </div>
     )
   }
-  if (!suite) return <p>Loading suite…</p>
+  if (!suite) return <Loading label="Loading suite…" lines={6} />
 
   const reviewed = suite.cases.filter((c) => c.review_status === 'reviewed').length
   return (
@@ -175,7 +176,7 @@ function Cases({ suite, onChange }: { suite: Suite; onChange: (s: Suite) => void
         <Button variant="secondary" onClick={() => void addManual()}>
           Add a case
         </Button>
-        <Button onClick={() => void aiCases()} disabled={busy || !settings?.ai_enabled}>
+        <Button onClick={() => void aiCases()} loading={busy} disabled={!settings?.ai_enabled}>
           {busy ? 'Drafting… (up to a minute)' : 'Add AI-drafted cases'}
         </Button>
       </div>

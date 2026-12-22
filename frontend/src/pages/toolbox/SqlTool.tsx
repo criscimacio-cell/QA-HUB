@@ -135,7 +135,7 @@ export default function SqlTool() {
               Ctrl+Enter runs the query. Click a table name to look at its rows.
             </p>
           </div>
-          <Button onClick={run} disabled={busy || !sql.trim()}>
+          <Button onClick={run} loading={busy} disabled={!sql.trim()}>
             {busy ? 'Running…' : 'Run'}
           </Button>
           {error && <Notice tone="error">{error}</Notice>}

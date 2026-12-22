@@ -1,7 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures'
+import { expect, test, settle } from './fixtures'
 
 async function serious(page: import('@playwright/test').Page) {
+  await settle(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
   return r.violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')

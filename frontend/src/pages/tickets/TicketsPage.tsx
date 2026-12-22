@@ -181,10 +181,10 @@ function NewTicket({ templates }: { templates: Template[] }) {
           The expected result is a confirmed rule (do not mark it Proposed)
         </label>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => void fillFromTemplate()} disabled={busy !== ''}>
+          <Button variant="secondary" onClick={() => void fillFromTemplate()} loading={busy === 'template'} disabled={busy !== ''}>
             {busy === 'template' ? 'Filling…' : 'Fill with template'}
           </Button>
-          <Button onClick={() => void draftWithAi()} disabled={busy !== '' || !aiOn}>
+          <Button onClick={() => void draftWithAi()} loading={busy === 'ai'} disabled={busy !== '' || !aiOn}>
             {busy === 'ai' ? 'Drafting… (up to a minute)' : 'Draft with AI'}
           </Button>
         </div>
@@ -219,7 +219,7 @@ function NewTicket({ templates }: { templates: Template[] }) {
             onCancel={() => setSensitive(null)}
           />
         ) : (
-          <Button onClick={() => void save()} disabled={busy !== ''}>
+          <Button onClick={() => void save()} loading={busy === 'save'} disabled={busy !== ''}>
             {busy === 'save' ? 'Saving…' : 'Save ticket'}
           </Button>
         )}

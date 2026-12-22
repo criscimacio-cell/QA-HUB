@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test } from './fixtures'
+import { expect, test, settle } from './fixtures'
 
 const PAGES = ['/', '/tickets', '/testcases', '/knowledge', '/toolbox', '/academy', '/practice', '/mentor', '/progress', '/settings']
 
@@ -34,6 +34,7 @@ test('phone: the menu opens over the page, closes after choosing a page, and pas
   await expect(nav).toBeHidden()
   await page.getByRole('button', { name: 'Show menu' }).click()
   await expect(nav).toBeVisible()
+  await settle(page)
   const r = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   expect(r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([])
   await nav.getByRole('link', { name: 'Toolbox' }).click()

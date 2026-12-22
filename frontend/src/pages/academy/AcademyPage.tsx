@@ -5,6 +5,7 @@ import Notice from '../../components/Notice'
 import StatusBadge from '../../components/StatusBadge'
 import { api, ApiError, type Track } from '../../lib/api'
 import { usePageTitle } from '../PageTitle'
+import Loading from '../../components/Loading'
 
 export default function AcademyPage() {
   usePageTitle('Academy')
@@ -46,7 +47,7 @@ export default function AcademyPage() {
           </ul>
         </Notice>
       )}
-      {!tracks && !error && <p>Loading lessons…</p>}
+      {!tracks && !error && <Loading label="Loading lessons…" lines={5} />}
       {tracks?.map((t) => (
         <Card key={t.key} title={`Track ${t.number}: ${t.title}`}>
           <p className="mb-3">{t.description}</p>

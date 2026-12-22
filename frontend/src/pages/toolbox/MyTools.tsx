@@ -119,7 +119,7 @@ function ScriptPanel({ tool }: { tool: MyTool }) {
         ))}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={run} disabled={busy}>
+        <Button onClick={run} loading={busy}>
           {busy ? 'Running…' : `Run ${tool.name}`}
         </Button>
         {busy && (
@@ -264,7 +264,7 @@ function ServerPanel({ tool }: { tool: MyTool }) {
               : `Not running. It will use port ${tool.port}.`}
         </p>
         {status && !status.running && (
-          <Button onClick={() => act(api.startMyToolServer)} disabled={busy}>
+          <Button onClick={() => act(api.startMyToolServer)} loading={busy}>
             {busy ? 'Starting…' : 'Start'}
           </Button>
         )}

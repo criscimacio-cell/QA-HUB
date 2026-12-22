@@ -206,7 +206,7 @@ function TemplateForm({ template, onSaved }: { template: Template; onSaved: (t: 
             </ul>
           </Notice>
         )}
-        <Button onClick={() => void save()} disabled={busy}>
+        <Button onClick={() => void save()} loading={busy}>
           {busy ? 'Saving…' : 'Save template'}
         </Button>
       </div>

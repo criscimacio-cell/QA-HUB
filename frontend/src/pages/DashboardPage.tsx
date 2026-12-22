@@ -6,6 +6,7 @@ import StatusBadge from '../components/StatusBadge'
 import { api, ApiError, type AiStatus, type Backup, type Health, type Reviews, type TicketSummary } from '../lib/api'
 import { dueText, formatDate, formatDay, TICKET_TYPE_LABELS } from '../lib/format'
 import { usePageTitle } from './PageTitle'
+import Loading from '../components/Loading'
 
 const AI_LABEL: Record<AiStatus, { text: string; tone: 'good' | 'warn' | 'bad' | 'neutral' }> = {
   available: { text: 'Ready', tone: 'good' },
@@ -122,7 +123,7 @@ export default function DashboardPage() {
               {healthError}
             </p>
           )}
-          {!health && !healthError && <p>Checking…</p>}
+          {!health && !healthError && <Loading label="Checking…" lines={3} card={false} />}
           {health && (
             <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-3">
               <dt className="font-medium">Database</dt>
@@ -152,7 +153,7 @@ export default function DashboardPage() {
             </dl>
           )}
         </div>
-        <Button className="mt-4" onClick={() => void check()} disabled={checking}>
+        <Button className="mt-4" onClick={() => void check()} loading={checking}>
           {checking ? 'Checking…' : 'Check again'}
         </Button>
       </Card>
@@ -187,7 +188,7 @@ function ReviewsCard({ reviews }: { reviews: Reviews | null | undefined }) {
   const next = reviews?.upcoming[0]
   return (
     <Card title="Due for review">
-      {reviews === undefined && <p className={muted}>Loading…</p>}
+      {reviews === undefined && <Loading label="Loading…" lines={2} card={false} />}
       {reviews === null && <p className={muted}>Review list not loaded.</p>}
       {reviews && reviews.scheduled_total === 0 && (
         <p className={muted}>

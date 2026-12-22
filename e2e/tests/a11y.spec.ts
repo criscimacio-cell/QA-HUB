@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, SECTIONS, test } from './fixtures'
+import { expect, SECTIONS, test, settle } from './fixtures'
 
 for (const theme of ['light', 'dark'] as const) {
   for (const s of SECTIONS) {
@@ -10,6 +10,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByRole('heading', { level: 1, name: s.label })).toBeVisible()
       if (s.path === '/') await expect(page.getByText('Not reachable', { exact: true })).toBeVisible()
       if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/)
+      await settle(page)
       const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()
       const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
       expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])

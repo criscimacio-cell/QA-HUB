@@ -59,7 +59,7 @@ export default function TicketCheckPanel({
         Checks the wording against what the Academy teaches about good tickets. It cannot tell whether the facts are
         right.
       </p>
-      <Button variant="secondary" onClick={() => void run()} disabled={busy}>
+      <Button variant="secondary" onClick={() => void run()} loading={busy}>
         {busy ? 'Checking…' : result ? 'Check again' : 'Check my ticket'}
       </Button>
       {error && <Notice tone="error">{error}</Notice>}
