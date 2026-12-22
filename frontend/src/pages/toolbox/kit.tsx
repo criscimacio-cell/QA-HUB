@@ -20,7 +20,7 @@ export function CopyButton({ text, label = 'Copy' }: { text: string; label?: str
     >
       {copied ? (
         <>
-          <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 animate-pop text-accent-700 dark:text-accent-300">
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5 animate-pop text-emerald-700 dark:text-emerald-400">
             <path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           Copied

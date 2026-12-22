@@ -1,4 +1,11 @@
 # Changelog
+## App 0.15.0 — Accent colours; plum by default (2026-12-22)
+- The accent (links, focus rings, the selected menu item, checkboxes, the loading bar) is now plum by default. The earlier green was close to the green of passed results, so a link or the selected item could read as a status.
+- Settings → Appearance → Accent colour: Plum, Indigo, Petrol, Graphite or Green (the earlier look). Saved with your settings and in backups; applied before the page is drawn, so there is no flash of the old colour.
+- Passed and "good" states (status dots, success messages, the copy tick, an under-limit bar) now always use their own green, whatever the accent.
+- Contrast checked for every accent: link and text shades at least 6.7:1 on the paper and on dark. The accessibility scan runs on Settings, Toolbox and Academy for each accent in light and dark.
+- Database: settings gets an accent column (migration 008); existing settings become plum.
+- 304 backend, 204 frontend and 81 end-to-end tests pass.
 ## App 0.14.0 — Motion and loading states (2026-12-22)
 - Buttons lift 1px on hover, press in on click and ease back; tool and menu chips press in too. Disabled buttons stay still.
 - Buttons that wait for the server (save, draft with AI, ask, check, run, create backup and others) show a spinner, keep their words and cannot be pressed twice.

@@ -1,6 +1,7 @@
-import type { Theme } from '../lib/api'
+import type { Accent, Theme } from '../lib/api'
 
 export const THEME_CACHE_KEY = 'qa-companion-theme'
+export const ACCENT_CACHE_KEY = 'qa-companion-accent'
 
 export function prefersDark(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -26,4 +27,15 @@ export function followSystemTheme(getTheme: () => Theme): () => void {
   }
   query.addEventListener('change', listener)
   return () => query.removeEventListener('change', listener)
+}
+
+/** Apply an accent to <html> (plum needs no attribute: it is the default) and cache it for theme-init.js. */
+export function applyAccent(accent: Accent): void {
+  if (accent === 'plum') delete document.documentElement.dataset.accent
+  else document.documentElement.dataset.accent = accent
+  try {
+    localStorage.setItem(ACCENT_CACHE_KEY, accent)
+  } catch {
+    // Storage can be blocked; the accent still applies for this page.
+  }
 }

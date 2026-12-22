@@ -2,9 +2,11 @@
 // backend's error format (docs/planning/13_API_CONTRACTS.md).
 
 export type Theme = 'light' | 'dark' | 'system'
+export type Accent = 'plum' | 'indigo' | 'petrol' | 'graphite' | 'green'
 
 export interface Settings {
   theme: Theme
+  accent: Accent
   ai_enabled: boolean
   ai_model: string
   ai_timeout_s: number
@@ -13,7 +15,7 @@ export interface Settings {
   updated_at: string
 }
 
-export type SettingsPatch = Partial<Pick<Settings, 'theme' | 'ai_enabled' | 'ai_model' | 'ai_timeout_s' | 'ai_vision_model'>>
+export type SettingsPatch = Partial<Pick<Settings, 'theme' | 'accent' | 'ai_enabled' | 'ai_model' | 'ai_timeout_s' | 'ai_vision_model'>>
 
 export type AiStatus = 'disabled' | 'unavailable' | 'model_missing' | 'available'
 

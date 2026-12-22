@@ -2,7 +2,7 @@
 type Tone = 'good' | 'warn' | 'bad' | 'neutral'
 
 const DOTS: Record<Tone, string> = {
-  good: 'bg-accent-600 dark:bg-accent-300',
+  good: 'bg-emerald-600 dark:bg-emerald-400',
   warn: 'bg-amber-600 dark:bg-amber-400',
   bad: 'bg-red-700 dark:bg-red-400',
   neutral: 'bg-slate-400',

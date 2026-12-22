@@ -14,12 +14,14 @@ from app.errors import ApiError
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 
 Theme = Literal["light", "dark", "system"]
+Accent = Literal["plum", "indigo", "petrol", "graphite", "green"]
 # Ollama model names: letters, digits, and . _ : / - (e.g. qwen3:4b-instruct-2507-q4_K_M).
 ModelName = Annotated[str, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$")]
 
 
 class Settings(BaseModel):
     theme: Theme
+    accent: Accent
     ai_enabled: bool
     ai_model: str
     ai_timeout_s: int
@@ -32,6 +34,7 @@ class SettingsPatch(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     theme: Theme | None = None
+    accent: Accent | None = None
     ai_enabled: StrictBool | None = None
     ai_model: ModelName | None = None
     ai_timeout_s: Annotated[StrictInt, Field(ge=5, le=300)] | None = None
@@ -40,13 +43,14 @@ class SettingsPatch(BaseModel):
 
 def read_settings(conn: sqlite3.Connection) -> Settings:
     row = conn.execute(
-        "SELECT theme, ai_enabled, ai_model, ai_timeout_s, ai_vision_model, updated_at FROM settings"
+        "SELECT theme, accent, ai_enabled, ai_model, ai_timeout_s, ai_vision_model, updated_at FROM settings"
         " WHERE id = 'singleton'"
     ).fetchone()
     if row is None:
         raise ApiError(500, "internal_error", "Settings row is missing.")
     return Settings(
         theme=row["theme"],
+        accent=row["accent"],
         ai_enabled=bool(row["ai_enabled"]),
         ai_model=row["ai_model"],
         ai_timeout_s=row["ai_timeout_s"],

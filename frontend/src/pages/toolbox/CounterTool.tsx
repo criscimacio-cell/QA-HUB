@@ -151,7 +151,7 @@ export default function CounterTool() {
             <div className="space-y-1">
               <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800" aria-hidden="true">
                 <div
-                  className={'h-full ' + (used > max ? 'bg-red-600' : used / Math.max(max, 1) >= 0.9 ? 'bg-amber-500' : 'bg-accent-600')}
+                  className={'h-full ' + (used > max ? 'bg-red-600' : used / Math.max(max, 1) >= 0.9 ? 'bg-amber-500' : 'bg-emerald-600')}
                   style={{ width: `${max === 0 ? (used ? 100 : 0) : Math.min(100, (used / max) * 100)}%` }}
                 />
               </div>

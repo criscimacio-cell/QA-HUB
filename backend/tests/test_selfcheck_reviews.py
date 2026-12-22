@@ -221,7 +221,7 @@ def test_migration_007_schedules_lessons_mastered_before_it(tmp_path):
             "INSERT INTO attempts VALUES (?, ?, 'h', '{}', ?, ?, ?)",
             (id_, key, 100 if passed else 0, passed, at),
         )
-    assert migrate(conn) == 7
+    assert migrate(conn) == 8
     got = [dict(r) for r in conn.execute("SELECT lesson_key, stage, due_on FROM lesson_reviews")]
     assert got == [{"lesson_key": KEY, "stage": 0, "due_on": "2026-02-06"}]
 

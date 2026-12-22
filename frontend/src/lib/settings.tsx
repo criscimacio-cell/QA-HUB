@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { applyTheme, followSystemTheme } from '../theme/theme'
+import { applyAccent, applyTheme, followSystemTheme } from '../theme/theme'
 import { api, ApiError, type Settings, type SettingsPatch, type Theme } from './api'
 
 interface SettingsState {
@@ -19,6 +19,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const accept = useCallback((s: Settings) => {
     themeRef.current = s.theme
     applyTheme(s.theme)
+    applyAccent(s.accent ?? 'plum')
     setSettings(s)
   }, [])
 

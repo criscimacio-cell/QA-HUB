@@ -8,6 +8,8 @@
       ((saved === null || saved === 'system') &&
         window.matchMedia('(prefers-color-scheme: dark)').matches)
     document.documentElement.classList.toggle('dark', dark)
+    var accent = localStorage.getItem('qa-companion-accent')
+    if (accent && accent !== 'plum' && /^[a-z]+$/.test(accent)) document.documentElement.dataset.accent = accent
   } catch (e) {
     /* storage blocked: fall back to light until settings load */
   }

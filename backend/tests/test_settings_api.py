@@ -86,3 +86,14 @@ def test_malformed_json_is_rejected(client):
     r = client.patch("/api/v1/settings", content="{not json", headers={"content-type": "application/json"})
     assert r.status_code == 422
     assert r.json()["error"]["code"] == "validation_error"
+
+
+def test_accent_defaults_to_plum_and_can_be_changed(client):
+    assert client.get("/api/v1/settings").json()["accent"] == "plum"
+    for accent in ("indigo", "petrol", "graphite", "green", "plum"):
+        r = client.patch("/api/v1/settings", json={"accent": accent})
+        assert r.status_code == 200 and r.json()["accent"] == accent
+    r = client.patch("/api/v1/settings", json={"accent": "terracotta"})
+    assert r.status_code == 422
+    assert r.json()["error"]["code"] == "validation_error"
+    assert client.get("/api/v1/settings").json()["accent"] == "plum"

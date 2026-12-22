@@ -2,7 +2,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { useLocation } from 'react-router'
 import Button from '../components/Button'
 import Card from '../components/Card'
-import { api, ApiError, type Backup, type Theme, type VerifyResult } from '../lib/api'
+import { api, ApiError, type Accent, type Backup, type Theme, type VerifyResult } from '../lib/api'
 import { formatBytes, formatDate } from '../lib/format'
 import { useSettings } from '../lib/settings'
 import { usePageTitle } from './PageTitle'
@@ -12,6 +12,14 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
   { value: 'system', label: 'Same as my computer' },
+]
+// Swatches show each accent's light and dark shade; the names say what to expect.
+const ACCENTS: { value: Accent; label: string; hint: string; light: string; dark: string }[] = [
+  { value: 'plum', label: 'Plum', hint: 'Default. No status uses purple.', light: '#5b3a6e', dark: '#c7a9d8' },
+  { value: 'indigo', label: 'Indigo', hint: 'Close to the blue of info messages.', light: '#3730a3', dark: '#aab0ec' },
+  { value: 'petrol', label: 'Petrol', hint: 'Blue-green.', light: '#1f5c70', dark: '#8cc4d3' },
+  { value: 'graphite', label: 'Graphite', hint: 'No colour: links are harder to spot.', light: '#2e3440', dark: '#b6bdc9' },
+  { value: 'green', label: 'Green', hint: 'The earlier look; close to the green of passed results.', light: '#22573d', dark: '#84b996' },
 ]
 const MODEL_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._:/-]{0,199}$/
 
@@ -51,8 +59,24 @@ function ThemeCard() {
   const [error, setError] = useState('')
   // Shows the choice at once; the server answer confirms it or the choice is undone.
   const [selected, setSelected] = useState<Theme | null>(null)
+  const [accentPick, setAccentPick] = useState<Accent | null>(null)
   if (!settings) return null
   const current = selected ?? settings.theme
+  const accent = accentPick ?? settings.accent ?? 'plum'
+
+  async function chooseAccent(next: Accent) {
+    const previous = accent
+    setAccentPick(next)
+    setMessage('')
+    setError('')
+    try {
+      await update({ accent: next })
+      setMessage('Accent colour saved.')
+    } catch (e) {
+      setAccentPick(previous)
+      setError(`Accent colour not saved: ${(e as ApiError).message}`)
+    }
+  }
 
   async function choose(theme: Theme) {
     const previous = current
@@ -83,6 +107,42 @@ function ThemeCard() {
                 onChange={() => void choose(t.value)}
               />
               {t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset className="mt-5">
+        <legend className="mb-1 font-medium">Accent colour</legend>
+        <p className="mb-2 text-sm text-slate-600 dark:text-slate-300">
+          Used for links, focus and the selected menu item. Passed, failed and warning results keep their own colours.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+          {ACCENTS.map((a) => (
+            <label
+              key={a.value}
+              className={
+                'flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 transition-colors duration-150 ' +
+                (accent === a.value
+                  ? 'border-slate-900 bg-white dark:border-slate-100 dark:bg-slate-900'
+                  : 'border-slate-300 hover:border-slate-500 dark:border-slate-700 dark:hover:border-slate-500')
+              }
+            >
+              <input
+                type="radio"
+                name="accent"
+                value={a.value}
+                checked={accent === a.value}
+                onChange={() => void chooseAccent(a.value)}
+                className="mt-1"
+              />
+              <span aria-hidden="true" className="mt-0.5 flex shrink-0 overflow-hidden rounded ring-1 ring-slate-300 dark:ring-slate-700">
+                <span className="h-5 w-4" style={{ background: a.light }} />
+                <span className="h-5 w-4" style={{ background: a.dark }} />
+              </span>
+              <span>
+                <span className="block text-sm font-medium">{a.label}</span>
+                <span className="block text-xs text-slate-600 dark:text-slate-300">{a.hint}</span>
+              </span>
             </label>
           ))}
         </div>
